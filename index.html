@@ -67,6 +67,7 @@
     font-family:var(--font); font-size:16px; font-weight:500; background:var(--input-bg); color:var(--text);
     box-sizing:border-box; -webkit-appearance:none; appearance:none;
   }
+  .field input[type=checkbox], .field input[type=radio]{ width:20px; height:20px; min-width:20px; padding:0; margin:0; border:none; -webkit-appearance:auto; appearance:auto; accent-color:var(--brand); flex:0 0 auto; }
   .field select{
     padding-right:36px;
     background-image: linear-gradient(45deg, transparent 50%, var(--text-soft) 50%), linear-gradient(135deg, var(--text-soft) 50%, transparent 50%);
@@ -385,6 +386,9 @@
   .mini.plan{ background:rgba(var(--brand-rgb),.12); color:var(--brand); }
   html[data-modo="oscuro"] .mini.plan{ background:var(--seg-bg); color:var(--text); }
   .mini.flag{ background:#FCE3D2; color:#A9471B; }
+  .mini.ahorro{ background:#DDF1E4; color:#21704A; }
+  html[data-modo="oscuro"] .mini.ahorro{ background:#1E3E2C; color:#9FDCB6; }
+  .hc-barra-tc{ font-size:13px; color:var(--text-soft); margin-top:4px; display:flex; gap:6px; align-items:flex-start; line-height:1.35; }
   html[data-modo="oscuro"] .mini.flag{ background:#4A2C1E; color:#F4B08A; }
   .hc-flag{ color:#C2571F; display:inline-flex; vertical-align:-1px; margin-right:4px; }
   .hc-grupo-flag{ display:flex; align-items:center; justify-content:space-between; color:#B4501E; }
@@ -611,6 +615,32 @@
   .ocr-mov-txt small{ color:var(--text-soft); font-weight:600; font-size:12px; margin-top:2px; }
   .ocr-dup{ color:var(--warn-fg); font-weight:700; }
   .field .ocr-lleno{ border-color:var(--ok); background-color:var(--ok-bg); }
+  .ocr-mov.marcable{ cursor:pointer; }
+  .ocr-mov .ocr-chk{ width:20px; height:20px; flex:0 0 auto; accent-color:var(--brand); margin:0; }
+  .ocr-mov-izq{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .ocr-acciones{ display:flex; gap:8px; margin-top:4px; }
+  .ocr-acciones .btn{ flex:1; }
+  .lote-todos{ background:var(--seg-bg); border-radius:14px; padding:10px 12px; margin-bottom:14px; }
+  .lote-todos-t{ font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--text-soft); margin-bottom:8px; }
+  .lote-fila{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .lote-fila:last-child{ margin-bottom:0; }
+  .lote-fila > label{ font-size:13px; font-weight:700; color:var(--text-soft); width:64px; flex:0 0 auto; }
+  .lote-fila select{ flex:1; min-width:0; padding:8px 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:var(--font); font-size:15px; font-weight:600; }
+  .lote-item{ background:var(--card); border-radius:16px; box-shadow:var(--shadow-sm); padding:12px; margin-bottom:12px; border-left:5px solid var(--bar, var(--line)); }
+  .lote-cab{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .lote-cab input{ flex:1; min-width:0; font-weight:700; }
+  .lote-quitar{ flex:0 0 auto; width:36px; height:36px; border-radius:10px; border:none; background:var(--seg-bg); color:var(--text-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .lote-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .lote-grid > div{ min-width:0; }
+  .lote-grid label, .lote-item .lote-lbl{ display:block; font-size:11.5px; font-weight:700; color:var(--text-soft); margin-bottom:3px; }
+  .lote-grid input, .lote-grid select, .lote-cab input{ width:100%; box-sizing:border-box; padding:9px 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--input-bg, var(--card)); color:var(--text); font-family:var(--font); font-size:15px; }
+  .lote-grid select{ padding-right:4px; }
+  .lote-item .segmented{ margin:0 0 8px; }
+  .lote-item .segmented button{ font-size:13px; padding:7px 4px; }
+  .lote-pie{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .casilla-pd{ display:flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:var(--text); cursor:pointer; }
+  .casilla-pd input{ width:18px; height:18px; accent-color:var(--brand); margin:0; }
+  .lote-dup{ font-size:12px; font-weight:700; color:var(--warn-fg); margin-bottom:6px; }
 </style>
 </head>
 <body>
@@ -2113,16 +2143,27 @@ function msCreado(x){
   if(c.seconds!=null) return c.seconds*1000;
   const t = new Date(c).getTime(); return isNaN(t) ? 0 : t;
 }
+// Para ordenar dentro del mismo día: la hora de la compra si se sabe, si no, cuándo se anotó.
+function msOrden(x){
+  if(x && x.hora && x.fecha){ const t = new Date(x.fecha + 'T' + x.hora).getTime(); if(!isNaN(t)) return t; }
+  return msCreado(x);
+}
 function ordenarRecientes(lista){
   return lista.slice().sort((a,b)=>{
     const fa=a.fecha||'', fb=b.fecha||'';
     if(fa!==fb) return fa<fb ? 1 : -1;
-    return msCreado(b) - msCreado(a);
+    return msOrden(b) - msOrden(a);
   });
 }
 // "12 oct 2026 · 5:04 p. m." — la hora solo se muestra si se anotó el mismo día de la fecha del registro.
+function horaBonita(hhmm){
+  const [h, m] = String(hhmm).split(':').map(Number);
+  if(isNaN(h) || isNaN(m)) return '';
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString('es-GT',{hour:'numeric', minute:'2-digit'});
+}
 function fechaHora(x){
   const base = fmtFecha(x.fecha);
+  if(x.hora){ const h = horaBonita(x.hora); if(h) return base + ' · ' + h; }   // hora real de la compra (p. ej. leída de la captura)
   const ms = msCreado(x); if(!ms) return base;
   const d = new Date(ms);
   if(ocrISO(d)!==x.fecha) return base;
@@ -2213,6 +2254,27 @@ function catsDelFormulario(){
   }
   return [[c1.value, 1]];
 }
+function campoOrigenGasto(valor){
+  const v = valor==='ahorro' ? 'ahorro' : 'normal';
+  return `<div class="field"><label>¿De dónde salió el dinero?</label>
+    <div class="segmented" id="origenSeg" style="margin:0;">
+      <button type="button" data-o="normal" class="${v==='normal'?'active':''}" onclick="setOrigenGasto('normal')">De su dinero</button>
+      <button type="button" data-o="ahorro" class="${v==='ahorro'?'active':''}" onclick="setOrigenGasto('ahorro')">${ic('ahorro',14)} De su ahorro</button>
+    </div><input type="hidden" id="f_origen" value="${v}">
+    <div class="hint" style="margin-top:6px;">"De su ahorro" baja lo ahorrado de esa cuenta y no toca su disponible.</div></div>`;
+}
+function setOrigenGasto(o){
+  const h = document.getElementById('f_origen'); if(!h) return;
+  h.value = o;
+  document.querySelectorAll('#origenSeg button').forEach(b=>b.classList.toggle('active', b.dataset.o===o));
+}
+// Devuelve la cuenta cuyo ahorro pagó, null si fue de su dinero, o false si no se puede (pagó más de una cuenta).
+function leerAhorroDe(quien){
+  const o = (document.getElementById('f_origen')||{}).value;
+  if(o!=='ahorro') return null;
+  if(quien.valor==='dividido'){ alert('"De su ahorro" solo se puede cuando paga una sola cuenta. Si luego hay que repartirlo, márcalo "Por dividir".'); return false; }
+  return quien.valor;
+}
 function casillaPorDividir(marcada){
   return `<label class="field-check"><input type="checkbox" id="f_pordividir" ${marcada?'checked':''}>
     <span>${ic('bandera',15)} Por dividir después<br><small style="color:var(--text-soft); font-weight:600;">Lo pagó una cuenta pero se va a repartir. Saldrá primero en "Hacer cuentas".</small></span></label>`;
@@ -2238,12 +2300,17 @@ function etiquetaGeneral(){ return ajustes.visualAlcance==='todo' ? '🌐 Todo' 
 function gastosParaVista(v){ return v==='Pareja' ? gastosGenerales() : gastosConCompras(); }
 function gastoDeVista(g, v){ return v==='Pareja' ? Number(g.monto||0) : parteDe(g.quienPaga, g.division, g.monto, v, g.porcentajes); }
 
+// Gastos anotados en Gastos pero pagados con el ahorro de una cuenta (ahorroDe = esa cuenta).
+// Se tratan como si se sacara ese dinero del ahorro y con eso se pagara: baja el ahorro,
+// y el gasto se resta del dinero de la cuenta como cualquier otro, así que su total no cambia.
+function gastosDesdeAhorro(id){ return gastos.filter(g=>g.ahorroDe===id).reduce((s,g)=>s+Number(g.monto||0),0); }
 function calcularAhorro(id){
   const movs = ahorros.filter(a=>a.quien===id);
   const aportes = movs.filter(a=>a.tipo==='Aporte').reduce((s,a)=>s+Number(a.monto||0),0);
   const retiros = movs.filter(a=>a.tipo==='Retiro').reduce((s,a)=>s+Number(a.monto||0),0);
   const gastosAhorro = movs.filter(a=>a.tipo==='GastoAhorro').reduce((s,a)=>s+Number(a.monto||0),0);
-  return { aportes, retiros, gastosAhorro, saldoAhorro: aportes - retiros - gastosAhorro };
+  const desdeGastos = gastosDesdeAhorro(id);
+  return { aportes, retiros, gastosAhorro, desdeGastos, saldoAhorro: aportes - retiros - gastosAhorro - desdeGastos };
 }
 // TOTAL = dinero real que hay. DISPONIBLE = total - lo planificado pendiente.
 // "Gasto desde ahorro" resta del ahorro pero no del disponible (ese dinero ya salió al aportarlo).
@@ -2267,9 +2334,9 @@ function subsPendientesCuenta(id){
 function calcularSaldo(id){
   const totalIngresos = ingresos.filter(i=>i.persona===id).reduce((s,i)=>s+Number(i.monto||0),0);
   const totalGastos = gastos.reduce((s,g)=>s+parteDe(g.quienPaga, g.division, g.monto, id, g.porcentajes),0);
-  const {aportes, retiros, saldoAhorro} = calcularAhorro(id);
+  const {aportes, retiros, desdeGastos, saldoAhorro} = calcularAhorro(id);
   const inicial = Number(saldosIniciales[id]||0);
-  const total = inicial + totalIngresos - totalGastos - aportes + retiros;
+  const total = inicial + totalIngresos - totalGastos - aportes + retiros + desdeGastos;
   const porPagarPlanes = planes
     .filter(p=>p.persona===id && p.estado==='Planificado' && p.incluirEnSaldo!==false)
     .reduce((s,p)=>s+Number(p.monto||0),0);
@@ -2482,6 +2549,7 @@ function etiquetasGasto(g){
   if(g.origen==='tarjeta') t.push(`<span class="mini" title="No cuenta como gasto nuevo">${g.abonoId?'Abono TC':'Pago TC'}</span>`);
   if(g.origen==='reembolso') t.push('<span class="mini">Transferencia</span>');
   if(g.origen==='ajuste') t.push('<span class="mini">Ajuste</span>');
+  if(g.ahorroDe) t.push(`<span class="mini ahorro" title="Pagado con el ahorro de ${esc(nombreCuenta(g.ahorroDe))}">${ic('ahorro',11)} Ahorro</span>`);
   if(g.liquidacionId) t.push('<span class="mini">En cuentas</span>');
   return t.join('');
 }
@@ -2546,6 +2614,8 @@ function editarGasto(id){
     ${campoCapa(g.capa)}
     ${campoCategorias(CATEGORIAS, g)}
     <div id="sobreHint"></div>
+    <div class="field"><label>Hora de la compra (opcional)</label><input id="f_hora" type="time" value="${esc(g.hora||'')}"></div>
+    ${g.origen ? '' : campoOrigenGasto(g.ahorroDe ? 'ahorro' : 'normal')}
     ${g.liquidacionId ? '' : casillaPorDividir(g.porDividir)}
     ${g.origen ? `<p class="hint">Este gasto viene de: ${esc(g.origen)}. Editarlo aquí no cambia el registro original.</p>` : ''}
     <button class="btn btn-primary" onclick="guardarEdicionGasto('${id}')">Guardar cambios</button>`;
@@ -2561,7 +2631,16 @@ function guardarEdicionGasto(id){
   const cats=leerCategorias();
   const chk=document.getElementById('f_pordividir');
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
-  col('gastos').doc(id).update({ descripcion, monto, fecha, capa, quienPaga:quien.valor, division:quien.division, porcentajes:quien.porcentajes,
+  const g0 = gastos.find(x=>x.id===id) || {};
+  // Si ya se repartió en "Hacer cuentas", conserva de qué ahorro salió.
+  let ahorroDe = g0.ahorroDe || null;
+  if(document.getElementById('f_origen')){
+    ahorroDe = (document.getElementById('f_origen').value==='ahorro') ? (quien.valor==='dividido' ? (g0.ahorroDe || false) : quien.valor) : null;
+    if(ahorroDe===false){ alert('"De su ahorro" solo se puede cuando paga una sola cuenta.'); return; }
+  }
+  const hora=(document.getElementById('f_hora')||{}).value||'';
+  col('gastos').doc(id).update({
+    ahorroDe: ahorroDe || FieldValue.delete(), hora: hora || FieldValue.delete(), descripcion, monto, fecha, capa, quienPaga:quien.valor, division:quien.division, porcentajes:quien.porcentajes,
     categoria:cats.categoria, categorias: cats.categorias || FieldValue.delete(),
     ...(chk ? { porDividir: chk.checked ? true : FieldValue.delete() } : {}) });
   closeModal();
@@ -2780,11 +2859,27 @@ function renderAhorro(){
     </div>`).join("");
 
   const list = document.getElementById('ahorroList');
-  if(ahorros.length===0){
+  const desdeGastos = gastos.filter(g=>g.ahorroDe);
+  if(ahorros.length===0 && !desdeGastos.length){
     list.innerHTML = `<div class="empty-state"><span class="ic">🐷</span>Aún no hay movimientos de ahorro. Toca + para registrar el primero.</div>`;
     return;
   }
-  list.innerHTML = ahorros.map(a=>{
+  const filas = ordenarRecientes(ahorros.map(a=>({ a, fecha:a.fecha, createdAt:a.createdAt }))
+    .concat(desdeGastos.map(g=>({ g, fecha:g.fecha, createdAt:g.createdAt, hora:g.hora }))));
+  list.innerHTML = filas.map(f=>f.g ? `
+    <div class="receipt" style="--bar:${barBg(f.g.ahorroDe)}">
+      <div class="receipt-row">
+        <div class="rc-izq">
+          <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(f.g.descripcion)||'(sin descripción)'}</span><span class="mini ahorro">${ic('ahorro',11)} Pagado con ahorro</span></div>
+          <div class="receipt-sub">${fechaHora(f.g)} · ${esc(nombreCuenta(f.g.ahorroDe))}${f.g.categoria?(' · '+esc(f.g.categoria)):''}</div>
+        </div>
+        <div class="receipt-amount num" style="color:var(--text)">- ${qh(f.g.monto)}</div>
+      </div>
+      <div class="actions-row"><button class="btn btn-ghost btn-small" onclick="editarGasto('${f.g.id}')">${IC.edit} Editar en Gastos</button></div>
+    </div>` : filaAhorroHTML(f.a)).join('');
+}
+function filaAhorroHTML(a){
+  {
     const meta = metas.find(m=>m.id===a.metaId);
     const color = a.tipo==='Retiro' ? 'var(--danger)' : (a.tipo==='GastoAhorro' ? 'var(--text)' : 'var(--ok)');
     const signo = a.tipo==='Aporte' ? '+' : '-';
@@ -2806,7 +2901,7 @@ function renderAhorro(){
         <button class="btn btn-ghost btn-small" onclick="eliminarAhorro('${a.id}')">${IC.trash} Borrar</button>
       </div>
     </div>`;
-  }).join("");
+  }
 }
 function eliminarAhorro(id){
   const a = ahorros.find(x=>x.id===id);
@@ -3498,7 +3593,7 @@ function renderTarjeta(){
         <div class="receipt" style="--bar:${barBg(g.quien, g.division)};${g.pendienteProceso?'opacity:.5;':''}">
           <div class="receipt-row">
             <div>
-              <div class="receipt-title">${esc(g.descripcion)||'(sin descripción)'}</div>
+              <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||'(sin descripción)'}</span>${g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)} Por dividir</span>` : ''}${g.liquidacionId ? '<span class="mini">En cuentas</span>' : ''}</div>
               <div class="receipt-sub">${fechaHora(g)} · ${esc(etiquetaQuien(g.quien, g.division, g.porcentajes))} ${g.categoria?('· '+esc(g.categoria)):''}</div>
               ${g.pendienteProceso?'<span class="tag pendiente">🕓 Aún no procesa</span>':''}
               ${g.vinculoPlanId?'<span class="tag ejecutado">🗓️ Cumple un plan</span>':''}
@@ -3508,6 +3603,7 @@ function renderTarjeta(){
           <div class="actions-row">
             <button class="btn btn-ghost btn-small" onclick="togglePendienteTarjeta('${g.id}', ${!g.pendienteProceso})">
               ${g.pendienteProceso?'✅ Ya procesó':'🕓 Aún no procesa'}</button>
+            ${!g.liquidacionId && participantes(g.quien, g.division).length===1 ? `<button class="btn btn-ghost btn-small" onclick="togglePorDividirTC('${g.id}')" aria-label="${g.porDividir?'Quitar marca':'Por dividir'}">${ic('bandera',15)}${g.porDividir?' Quitar':''}</button>` : ''}
             <button class="btn btn-ghost btn-small" onclick="editarTarjetaGasto('${g.id}')" aria-label="Editar">${IC.edit}</button>
             <button class="btn btn-ghost btn-small" onclick="eliminarTarjetaGasto('${g.id}')" aria-label="Borrar">${IC.trash}</button>
           </div>
@@ -3546,6 +3642,10 @@ function renderTarjeta(){
       </div>
     </div>`;
   }).join("");
+}
+function togglePorDividirTC(id){
+  const g = tarjetaGastos.find(x=>x.id===id); if(!g) return;
+  col('tarjeta_gastos').doc(id).update({ porDividir: g.porDividir ? FieldValue.delete() : true });
 }
 function togglePendienteTarjeta(id, pendiente){ col('tarjeta_gastos').doc(id).update({ pendienteProceso: pendiente }); }
 function debitarPeriodoTarjeta(label){
@@ -3597,6 +3697,8 @@ function editarTarjetaGasto(id){
     <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${g.fecha}"></div>
     <div class="field"><label>¿A qué cuenta le toca pagarla?</label>${selectorQuien('f_quien', g.quien, g.division, true, '', { porcentajes:g.porcentajes })}</div>
     <div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS, g.categoria)}</select></div>
+    <div class="field"><label>Hora de la compra (opcional)</label><input id="f_hora" type="time" value="${esc(g.hora||'')}"></div>
+    ${g.liquidacionId || g.pagado ? '' : casillaPorDividir(g.porDividir)}
     <button class="btn btn-primary" onclick="guardarEdicionTarjetaGasto('${id}')">Guardar cambios</button>`;
   document.getElementById('modalOverlay').classList.add('active');
 }
@@ -3607,7 +3709,9 @@ function guardarEdicionTarjetaGasto(id){
   const quien=leerQuien('f_quien'); if(!quien) return;
   const categoria=document.getElementById('f_cat').value;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
-  col('tarjeta_gastos').doc(id).update({ descripcion, monto, fecha, quien:quien.valor, division:quien.division, porcentajes:quien.porcentajes, categoria });
+  const chk=document.getElementById('f_pordividir'), hora=(document.getElementById('f_hora')||{}).value||'';
+  col('tarjeta_gastos').doc(id).update({ descripcion, monto, fecha, quien:quien.valor, division:quien.division, porcentajes:quien.porcentajes, categoria,
+    hora: hora || FieldValue.delete(), ...(chk ? { porDividir: chk.checked ? true : FieldValue.delete() } : {}) });
   closeModal();
 }
 
@@ -4043,7 +4147,7 @@ function renderAjustesForm(){
     ${ESPACIO_CIFRADO ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirPrivacidad()">${ic('candado',16)} Privacidad y clave</button>` : ''}
     ${ESPACIO_LEGACY ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirInvitaciones()">${ic('invitar',16)} Invitar a alguien</button>` : ''}
     <button class="btn btn-primary" onclick="guardarAjustes()">Guardar ajustes</button>
-    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 24 nov 2026 · v6 · gastos más limpios${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
+    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 28 nov 2026 · v7 · varios desde captura${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
 }
 function agregarCuentaBorrador(){
   const b = ajustesBorrador; if(b.cuentas.length>=MAX_CUENTAS) return;
@@ -4295,6 +4399,7 @@ function openAddModal(){
       ${campoCapa('Personal')}
       ${campoCategorias(CATEGORIAS, null)}
       <div id="sobreHint"></div>
+      ${campoOrigenGasto('normal')}
       ${casillaPorDividir(false)}
       <button class="btn btn-primary" onclick="guardarGasto()">Guardar gasto</button>`;
   }
@@ -4363,6 +4468,7 @@ function openAddModal(){
       <div class="field"><label>¿A qué cuenta le toca pagarla?</label>${selectorQuien('f_quien', ultimaCuenta(), null, true)}</div>
       <div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS, null)}</select></div>
       <div id="sobreHint"></div>
+      ${casillaPorDividir(false)}
       <div class="field" id="campoPlanTC"><label>¿Cumple algún plan? (opcional)</label>
         <select id="f_plan"><option value="">No</option>
           ${planesAbiertos.map(p=>`<option value="${p.id}">${esc(p.concepto)} (${esc(nombreCuenta(p.persona))}) — ${q(p.monto)}</option>`).join("")}
@@ -4385,6 +4491,13 @@ function closeModal(){
 }
 
 // ================= GUARDAR =================
+// La hora leída de la captura solo se guarda si la fecha sigue siendo la de la captura.
+function horaDeCaptura(fecha){
+  const h = (document.getElementById('f_hora_ocr')||{}).value;
+  if(!h || !ocrResultado) return null;
+  const m = (ocrResultado.movs||[]).find(x=>x.hora===h);
+  return (!m || !m.fecha || m.fecha===fecha) ? h : null;
+}
 function guardarIngreso(){
   const descripcion=document.getElementById('f_desc').value.trim();
   const monto=parseFloat(document.getElementById('f_monto').value);
@@ -4392,7 +4505,8 @@ function guardarIngreso(){
   const persona=document.getElementById('f_persona').value;
   const categoria=document.getElementById('f_cat').value;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
-  col('ingresos').add({ descripcion, monto, fecha, persona, categoria, createdAt: FieldValue.serverTimestamp() });
+  const hora=horaDeCaptura(fecha);
+  col('ingresos').add({ descripcion, monto, fecha, persona, categoria, ...(hora ? { hora } : {}), createdAt: FieldValue.serverTimestamp() });
   recordarCuenta(persona);
   closeModal();
 }
@@ -4405,8 +4519,10 @@ function guardarGasto(){
   const cats=leerCategorias();
   const porDividir=!!(document.getElementById('f_pordividir')||{}).checked;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
+  const ahorroDe=leerAhorroDe(quien); if(ahorroDe===false) return;
   col('gastos').add({ descripcion, monto, fecha, quienPaga:quien.valor, division:quien.division, porcentajes:quien.porcentajes, categoria:cats.categoria, capa,
-    ...(cats.categorias ? { categorias:cats.categorias } : {}), ...(porDividir ? { porDividir:true } : {}),
+    ...(cats.categorias ? { categorias:cats.categorias } : {}), ...(porDividir ? { porDividir:true } : {}), ...(ahorroDe ? { ahorroDe } : {}),
+    ...(horaDeCaptura(fecha) ? { hora:horaDeCaptura(fecha) } : {}),
     createdAt: FieldValue.serverTimestamp() });
   recordarCuenta(quien.valor);
   closeModal();
@@ -4482,8 +4598,10 @@ function guardarTarjetaGasto(){
   const quien=leerQuien('f_quien'); if(!quien) return;
   const categoria=document.getElementById('f_cat').value;
   const planId=document.getElementById('f_plan').value || null;
+  const porDividir=!!(document.getElementById('f_pordividir')||{}).checked;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
   col('tarjeta_gastos').add({ descripcion, monto, fecha, quien:quien.valor, division:quien.division, porcentajes:quien.porcentajes, categoria, vinculoPlanId: planId,
+    ...(porDividir ? { porDividir:true } : {}), ...(horaDeCaptura(fecha) ? { hora:horaDeCaptura(fecha) } : {}),
     createdAt: FieldValue.serverTimestamp() }).then(()=>{ if(planId) aplicarVinculoPlanDesdeTarjeta(planId, monto); });
   recordarCuenta(quien.valor);
   closeModal();
@@ -4563,6 +4681,26 @@ function ocrFecha(texto, ref){
   return null;
 }
 
+// Hora de la compra (HH:MM, 24 h): de "hace 25 min" / "hace 2 horas" (contra la hora de la captura)
+// o de una hora escrita ("10:35 a. m.", "14:20"). "Ayer" o "hace 3 días" no dan hora.
+function ocrHora(texto, ref){
+  const t = ocrQuitarAcentos(texto).toLowerCase();
+  const dos = n=>String(n).padStart(2,'0');
+  let m = t.match(/hace\s+(\d+)\s*(min|h|hora)/);
+  if(m){
+    const d = new Date(ref.getTime() - Number(m[1]) * (m[2]==='min' ? 60000 : 3600000));
+    return dos(d.getHours()) + ':' + dos(d.getMinutes());
+  }
+  if(/hace\s+(un|una)\s+(minuto|momento)|justo ahora|^ahora\b/.test(t)) return dos(ref.getHours()) + ':' + dos(ref.getMinutes());
+  m = t.match(/(?:^|[^\d.,])(\d{1,2}):(\d{2})(?::\d{2})?\s*(a\.?\s*m|p\.?\s*m)?/);
+  if(m){
+    let h = Number(m[1]); const mi = Number(m[2]);
+    if(h>23 || mi>59) return null;
+    if(m[3]){ const pm = m[3][0]==='p'; if(h===12) h = pm ? 12 : 0; else if(pm) h += 12; }
+    return dos(h) + ':' + dos(mi);
+  }
+  return null;
+}
 function ocrLimpiarDescripcion(s){
   s = String(s||'')
     .replace(/[\\|].*$/,'')              // direcciones tipo "DISNEYPLUS.COM\2400 West..."
@@ -4621,8 +4759,10 @@ function ocrLeerComprobante(L, ref){
   }
   if(descripcion) descripcion = descripcion.charAt(0).toUpperCase() + descripcion.slice(1);
   for(const l of L){ const f = ocrFecha(l.text, ref); if(f){ fecha = f; break; } }
+  let hora = null;
+  for(const l of L){ const h = ocrHora(l.text, ref); if(h){ hora = h; break; } }
   const tipo = /recibiste|te enviaron|te transfirieron|deposito recibido|acreditad/.test(todo) ? 'credito' : 'debito';
-  return { monto, tipo, descripcion, fecha, y:0, comprobante:true };
+  return { monto, tipo, descripcion, fecha, hora, y:0, comprobante:true };
 }
 
 function ocrLeerMovimientos(lineasOCR, refFecha){
@@ -4668,14 +4808,14 @@ function ocrLeerMovimientos(lineasOCR, refFecha){
 
   const haySignos = anclas.some(a=>a.negativo);
   return anclas.map(a=>{
-    let fecha = null;
+    let fecha = null, hora = null;
     const textos = [];
     const candidatas = [];
     if(a.inline) candidatas.push({ text:a.inline, yc:a.linea.yc, inline:true });
     a.adjuntas.forEach(l=>candidatas.push(l));
     candidatas.sort((x,y)=>x.yc-y.yc).forEach(l=>{
       const f = ocrFecha(l.text, ref);
-      if(f){ if(!fecha) fecha = f; return; }
+      if(f){ if(!fecha) fecha = f; if(!hora) hora = ocrHora(l.text, ref); return; }
       if(ocrEsTextoUtil(l.text, l.inline?2:3)) textos.push(l.text);
     });
     let descripcion = ocrLimpiarDescripcion(textos[0]||'');
@@ -4685,7 +4825,7 @@ function ocrLeerMovimientos(lineasOCR, refFecha){
     let tipo = 'debito';
     if(/credito|abono|deposito|recibid|acreditad/.test(todo) && !a.negativo) tipo = 'credito';
     else if(haySignos && !a.negativo && !/debito|compra|pago/.test(todo)) tipo = 'credito';
-    return { monto:a.monto, tipo, descripcion, fecha, y:a.linea.yc };
+    return { monto:a.monto, tipo, descripcion, fecha, hora, y:a.linea.yc };
   });
 }
 
@@ -4693,8 +4833,8 @@ function ocrLeerMovimientos(lineasOCR, refFecha){
 const OCR_CATEGORIAS = [
   [/netflix|spotify|disney|hbo|\bmax\b|crunchyroll|youtube|apple\.com|icloud|claude|anthropic|openai|chatgpt|prime video|amazon prime|paramount|deezer|xbox|playstation|steam|google one|canva/, "🔁 Suscripciones"],
   [/walmart|paiz|la torre|pricesmart|maxi ?despensa|despensa|super ?(mercado)?|econosuper|la barata|carniceria|verduleria|mercado/, "🛒 Despensa / Súper"],
-  [/estacion de servicio|gasolin|puma|shell|texaco|\buno\b|uber|indrive|parqueo|parking|peaje|taller|llantas|repuestos|transmetro|taxi/, "🚗 Transporte"],
-  [/restaurante|cafe|coffee|starbucks|campero|mcdonald|burger|pizza|domino|taco|arepa|sushi|postre|panaderia|pollo|wendy|subway|kfc|comida|almuerzo|desayuno|cena|refaccion|bar\b|brio/, "🍔 Comida Fuera"],
+  [/estacion de servicio|gasolin|puma|shell|texaco|\buno\b|uber(?! ?eats)|indrive|parqueo|parking|peaje|taller|llantas|repuestos|transmetro|taxi/, "🚗 Transporte"],
+  [/restaurante|cafe|coffee|starbucks|campero|mcdonald|burger|pizza|domino|taco|arepa|sushi|postre|panaderia|pollo|wendy|subway|kfc|comida|churrasc|asador|grill|parrill|mariscos|cevich|pupus|steak|uber ?eats|pedidos ?ya|hugo|almuerzo|desayuno|cena|refaccion|bar\b|brio/, "🍔 Comida Fuera"],
   [/farmacia|cruz verde|galeno|meykos|batres|clinica|hospital|laboratorio|dentist|ortodonc|optica|gym|gimnasio|smart ?fit|salon|barberia/, "💊 Salud y Cuidado Personal"],
   [/cine|cinepolis|cinemark|concierto|ticket|boleto|juego|irtra|parque|museo|eventbrite/, "🎭 Diversión y Ocio"],
   [/h8m|h&m|\bhm\b|zara|shein|temu|amazon|aliexpress|siman|cemaco|pull ?and ?bear|bershka|nike|adidas|tienda|mall|store/, "🛍️ Compras Personales"],
@@ -4744,6 +4884,7 @@ function bloqueCaptura(modo){
       <input type="file" id="ocrArchivo" accept="image/*" style="display:none" onchange="leerCaptura(this, '${modo}')">
       <button class="btn btn-ghost" style="width:100%;" onclick="document.getElementById('ocrArchivo').click()">📷 Llenar desde captura del banco</button>
       <div id="ocrZona"></div>
+      <input type="hidden" id="f_hora_ocr" value="">
     </div>`;
 }
 function cargarTesseract(){
@@ -4851,6 +4992,7 @@ function renderOcrLista(){
   }
   const utiles = movs.map((m,i)=>({m,i})).filter(x=>ocrEsSeleccionable(x.m, modo));
   if(utiles.length===1 && movs.length===1){ aplicarMovimientoOcr(utiles[0].i); return; }
+  if(modo!=='ingreso' && utiles.length>1){ renderOcrMarcables(); return; }
   const otroTipo = modo==='ingreso' ? 'Es un gasto' : 'Es una entrada';
   z.innerHTML = `
     <div class="ocr-titulo">Encontré ${movs.length} movimiento(s). Toca el que quieres anotar:</div>
@@ -4863,6 +5005,131 @@ function renderOcrLista(){
       </button>`;
     }).join('')}
     ${!utiles.length?`<div class="ocr-estado">Ninguno de estos es ${modo==='ingreso'?'una entrada':'un gasto'}.</div>`:''}`;
+}
+// Gastos: varios movimientos de una captura se pueden marcar y anotar de una vez.
+function renderOcrMarcables(){
+  const z = document.getElementById('ocrZona'); if(!z || !ocrResultado) return;
+  const { modo, movs } = ocrResultado;
+  if(!ocrResultado.marcados){
+    ocrResultado.marcados = {};
+    movs.forEach((m,i)=>{ if(ocrEsSeleccionable(m, modo) && !ocrYaAnotado(m, modo)) ocrResultado.marcados[i] = true; });
+  }
+  const n = Object.values(ocrResultado.marcados).filter(Boolean).length;
+  z.innerHTML = `
+    <div class="ocr-titulo">Encontré ${movs.length} movimientos. Marca los que quieres anotar:</div>
+    ${movs.map((m,i)=>{
+      const ok = ocrEsSeleccionable(m, modo), dup = ok && ocrYaAnotado(m, modo);
+      return `<label class="ocr-mov ${ok?'marcable':'off'}">
+        <span class="ocr-mov-izq">${ok?`<input type="checkbox" class="ocr-chk" ${ocrResultado.marcados[i]?'checked':''} onchange="ocrResultado.marcados[${i}]=this.checked; renderOcrMarcables()">`:''}
+        <span class="ocr-mov-txt"><b>${esc(m.descripcion||'(sin nombre)')}</b>
+          <small>${m.fecha?fmtFecha(m.fecha):'Sin fecha'}${m.hora?' · '+horaBonita(m.hora):''}${!ok?' · Es una entrada':''}${dup?' · <span class="ocr-dup">ya anotado</span>':''}</small></span></span>
+        <span class="num">${m.tipo==='credito'?'+':'−'} ${q(m.monto)}</span>
+      </label>`;
+    }).join('')}
+    <div class="ocr-acciones">
+      <button class="btn btn-primary" ${n?'':'disabled'} onclick="ocrAnotarMarcados()">${n>1?`Revisar y anotar ${n}`:(n===1?'Llenar con este':'Marca alguno')}</button>
+    </div>`;
+}
+function ocrAnotarMarcados(){
+  const idx = Object.keys(ocrResultado.marcados).filter(k=>ocrResultado.marcados[k]).map(Number).sort((a,b)=>a-b);
+  if(!idx.length) return;
+  if(idx.length===1){ aplicarMovimientoOcr(idx[0]); return; }
+  abrirLoteOcr(idx);
+}
+
+// ----- Revisar varios gastos antes de guardarlos -----
+// origen: 'normal' (de su dinero), 'ahorro' (de su ahorro) o 'tarjeta' (compra con la tarjeta de crédito).
+let ocrLote = null;
+function loteDefaultsKey(){ return 'caparados_lote_' + (currentUser ? currentUser.uid : ''); }
+function loteDefaults(){ try{ return JSON.parse(localStorage.getItem(loteDefaultsKey())||'{}') || {}; }catch(e){ return {}; } }
+function abrirLoteOcr(idx){
+  const { modo, movs, cuenta } = ocrResultado;
+  const pref = loteDefaults();
+  const cuentaId = cuenta || (cuentaPorId(pref.cuenta) ? pref.cuenta : null) || ultimaCuenta() || (cuentas[0]||{}).id;
+  const origen = modo==='tarjeta' ? 'tarjeta' : (pref.origen==='ahorro' ? 'ahorro' : 'normal');
+  const historial = gastos.concat(tarjetaGastos);
+  ocrLote = { modo, filas: idx.map(i=>{
+    const m = movs[i];
+    return { descripcion:m.descripcion||'', monto:m.monto, fecha:m.fecha||hoyISO(), hora:m.hora||'',
+      categoria: ocrSugerirCategoria(m.descripcion||'', historial) || CATEGORIAS[0], cuenta:cuentaId, origen, porDividir:false,
+      dup: ocrYaAnotado(m, modo) };
+  }) };
+  document.getElementById('modalTitle').textContent = 'Revisar gastos';
+  renderLoteOcr();
+  const caja = document.getElementById('modalBody').parentElement; if(caja) caja.scrollTop = 0;
+}
+function loteSet(i, campo, valor){
+  if(!ocrLote || !ocrLote.filas[i]) return;
+  ocrLote.filas[i][campo] = campo==='monto' ? parseFloat(valor) : valor;
+  if(campo==='cuenta' || campo==='origen' || campo==='porDividir') renderLoteOcr();
+}
+function loteTodos(campo, valor){
+  if(!ocrLote || !valor) return;
+  ocrLote.filas.forEach(f=>f[campo] = valor);
+  const pref = loteDefaults(); pref[campo] = valor;
+  try{ localStorage.setItem(loteDefaultsKey(), JSON.stringify(pref)); }catch(e){}
+  renderLoteOcr();
+}
+function loteQuitar(i){
+  ocrLote.filas.splice(i,1);
+  if(!ocrLote.filas.length){ closeModal(); return; }
+  renderLoteOcr();
+}
+const LOTE_ORIGENES = [['normal','Normal'],['ahorro','Ahorro'],['tarjeta','Tarjeta']];
+function renderLoteOcr(){
+  const body = document.getElementById('modalBody'); if(!body || !ocrLote) return;
+  const caja = body.parentElement, scroll = caja ? caja.scrollTop : 0;
+  const F = ocrLote.filas;
+  const igual = campo => F.every(f=>f[campo]===F[0][campo]) ? F[0][campo] : '';
+  const total = F.reduce((t,f)=>t+(Number(f.monto)||0),0);
+  body.innerHTML = `
+    <div class="lote-todos">
+      <div class="lote-todos-t">Para todos</div>
+      <div class="lote-fila"><label>Cuenta</label>
+        <select onchange="loteTodos('cuenta', this.value)">${igual('cuenta')?'':'<option value="">Varias</option>'}${cuentas.map(c=>`<option value="${c.id}" ${c.id===igual('cuenta')?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+      <div class="lote-fila"><label>Salió de</label>
+        <select onchange="loteTodos('origen', this.value)">${igual('origen')?'':'<option value="">Varios</option>'}${LOTE_ORIGENES.map(([v,t])=>`<option value="${v}" ${v===igual('origen')?'selected':''}>${t==='Normal'?'Su dinero (normal)':(t==='Ahorro'?'Su ahorro':'Tarjeta de crédito')}</option>`).join('')}</select></div>
+    </div>
+    ${F.map((f,i)=>`
+      <div class="lote-item" style="--bar:${barBg(f.cuenta)}">
+        ${f.dup?'<div class="lote-dup">Ojo: parece que este ya está anotado.</div>':''}
+        <div class="lote-cab">
+          <input value="${esc(f.descripcion)}" placeholder="Descripción" aria-label="Descripción" oninput="loteSet(${i},'descripcion',this.value)">
+          <button class="lote-quitar" onclick="loteQuitar(${i})" aria-label="Quitar">${IC.trash}</button>
+        </div>
+        <div class="lote-grid">
+          <div><label>Monto (Q)</label><input type="number" step="0.01" inputmode="decimal" value="${f.monto}" oninput="loteSet(${i},'monto',this.value)"></div>
+          <div><label>Cuenta</label><select onchange="loteSet(${i},'cuenta',this.value)">${cuentas.map(c=>`<option value="${c.id}" ${c.id===f.cuenta?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+          <div><label>Fecha</label><input type="date" value="${f.fecha}" onchange="loteSet(${i},'fecha',this.value)"></div>
+          <div><label>Hora</label><input type="time" value="${f.hora}" onchange="loteSet(${i},'hora',this.value)"></div>
+        </div>
+        <div class="lote-grid" style="grid-template-columns:1fr;"><div><label>Categoría</label><select onchange="loteSet(${i},'categoria',this.value)">${opcionesCategoria(CATEGORIAS, f.categoria)}</select></div></div>
+        <span class="lote-lbl">¿De dónde salió?</span>
+        <div class="segmented">${LOTE_ORIGENES.map(([v,t])=>`<button type="button" class="${f.origen===v?'active':''}" onclick="loteSet(${i},'origen','${v}')">${t}</button>`).join('')}</div>
+        <div class="lote-pie">
+          <label class="casilla-pd"><input type="checkbox" ${f.porDividir?'checked':''} onchange="loteSet(${i},'porDividir',this.checked)"> ${ic('bandera',14)} Por dividir</label>
+        </div>
+      </div>`).join('')}
+    <button class="btn btn-primary" onclick="guardarLoteOcr()">Guardar ${F.length} gasto${F.length===1?'':'s'} · ${q(total)}</button>
+    <button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="closeModal()">Cancelar</button>`;
+  if(caja) caja.scrollTop = scroll;
+}
+function guardarLoteOcr(){
+  if(!ocrLote) return;
+  const F = ocrLote.filas;
+  const mal = F.findIndex(f=>!(Number(f.monto)>0) || !f.fecha || !cuentaPorId(f.cuenta));
+  if(mal>=0){ alert(`Revisa el gasto ${mal+1}: falta el monto, la fecha o la cuenta.`); return; }
+  const batch = lote();
+  F.forEach(f=>{
+    const base = { descripcion:(f.descripcion||'').trim(), monto:Math.round(Number(f.monto)*100)/100, fecha:f.fecha, division:null, porcentajes:null,
+      categoria:f.categoria, ...(f.hora ? { hora:f.hora } : {}), ...(f.porDividir ? { porDividir:true } : {}), createdAt: FieldValue.serverTimestamp() };
+    if(f.origen==='tarjeta') batch.set(col('tarjeta_gastos').doc(), { ...base, quien:f.cuenta, vinculoPlanId:null });
+    else batch.set(col('gastos').doc(), { ...base, quienPaga:f.cuenta, capa:'Personal', ...(f.origen==='ahorro' ? { ahorroDe:f.cuenta } : {}) });
+  });
+  recordarCuenta(F[F.length-1].cuenta);
+  batch.commit().catch(e=>alert('No se pudieron guardar: ' + (e.message||e)));
+  ocrLote = null;
+  closeModal();
 }
 function ocrMarcar(id, valor){
   const el = document.getElementById(id); if(!el || valor==null || valor==='') return false;
@@ -4880,6 +5147,7 @@ function aplicarMovimientoOcr(i){
   ocrMarcar('f_desc', m.descripcion);
   ocrMarcar('f_monto', String(m.monto));
   if(m.fecha) ocrMarcar('f_fecha', m.fecha);
+  const hOcr = document.getElementById('f_hora_ocr'); if(hOcr) hOcr.value = m.hora || '';
   const cat = modo==='ingreso'
     ? ocrSugerirCategoria(m.descripcion, ingresos)
     : ocrSugerirCategoria(m.descripcion, gastos.concat(tarjetaGastos));
@@ -4894,7 +5162,7 @@ function aplicarMovimientoOcr(i){
   document.getElementById('ocrZona').innerHTML = `
     <div class="ocr-estado">✓ Llené los campos en verde con <b>${esc(m.descripcion||'el movimiento')}</b> (${q(m.monto)}). Revísalos antes de guardar.
       ${dup?'<br><span class="ocr-dup">Ojo: parece que este movimiento ya está anotado.</span>':''}
-      ${movs.length>1?`<br><button class="btn btn-ghost btn-small" style="margin-top:8px;" onclick="renderOcrLista()">Elegir otro movimiento</button>`:''}
+      ${movs.length>1?`<br><button class="btn btn-ghost btn-small" style="margin-top:8px;" onclick="renderOcrLista()">${modo==='ingreso'?'Elegir otro movimiento':'Elegir otros movimientos'}</button>`:''}
     </div>`;
 }
 
@@ -4908,9 +5176,15 @@ let hc = null; // estado de la herramienta mientras está abierta
 function gastosParaCuentas(){
   const desde = new Date(); desde.setDate(desde.getDate()-60);
   const desdeISO = ocrISO(desde);
-  return gastos.filter(g=>!esTransfer(g) && !g.liquidacionId && (g.fecha>=desdeISO || g.porDividir)
+  const gs = gastos.filter(g=>!esTransfer(g) && !g.liquidacionId && (g.fecha>=desdeISO || g.porDividir)
     && participantes(g.quienPaga, g.division).length===1 && cuentaPorId(g.quienPaga));
+  // Compras con tarjeta que aún no se han pagado en un corte: se reparten cambiando quién paga en la tarjeta.
+  const tc = tarjetaGastos.filter(t=>!t.pagado && !t.liquidacionId && (t.fecha||'')<=hoyISO() && (t.fecha>=desdeISO || t.porDividir)
+    && participantes(t.quien, t.division).length===1 && cuentaPorId(t.quien))
+    .map(t=>({ ...t, quienPaga:t.quien, esTC:true }));
+  return tc.length ? ordenarRecientes(gs.concat(tc)) : gs;
 }
+function hcSeleccionadosTC(){ return gastosParaCuentas().filter(g=>g.esTC && hc.sel[g.id]); }
 function abrirHacerCuentas(){
   if(cuentas.length<2){ alert("Necesitas al menos 2 cuentas para hacer cuentas."); return; }
   hc = { part: cuentas.map(c=>c.id), modo:'libre', global:{}, sel:{}, propio:{}, min:false, q:'', detalle:false };
@@ -4964,7 +5238,9 @@ function hcCalcular(){
       if(m>0.004){ deudas.push({ de:d.id, a:c.id, monto:Math.round(m*100)/100 }); d.v-=m; c.v-=m; }
     });
   });
-  return { sel, pago, toca, antes, despues, deudas, total: sel.reduce((t,g)=>t+Number(g.monto||0),0) };
+  const tc = hcSeleccionadosTC();
+  const totalTC = tc.reduce((t,g)=>t+Number(g.monto||0),0);
+  return { sel, tc, totalTC, pago, toca, antes, despues, deudas, total: sel.reduce((t,g)=>t+Number(g.monto||0),0) + totalTC };
 }
 function renderHacerCuentas(){
   const lista = gastosParaCuentas();
@@ -5011,7 +5287,7 @@ function hcGastoHTML(g){
   const on = !!hc.sel[g.id], pc = hcPctsDe(g.id), dos = hc.part.length===2;
   return `<div class="hc-gasto ${on?'on':''}">
     <label class="hc-fila"><input type="checkbox" ${on?'checked':''} onchange="hcToggle('${g.id}', this.checked)">
-      <span class="hc-txt"><b>${g.porDividir?`<span class="hc-flag">${ic('bandera',12)}</span>`:''}${esc(g.descripcion)||'(sin descripción)'}</b>
+      <span class="hc-txt"><b>${g.porDividir?`<span class="hc-flag">${ic('bandera',12)}</span>`:''}${esc(g.descripcion)||'(sin descripción)'}${g.esTC?' <span class="mini">Tarjeta</span>':''}${g.ahorroDe?' <span class="mini ahorro">Ahorro</span>':''}</b>
         <small>${fechaHora(g)} · pagó <span class="dot" style="background:${colorCuenta(g.quienPaga)[0]}"></span> ${esc(nombreCuenta(g.quienPaga))}</small></span>
       <span class="num">${qh(g.monto)}</span></label>
     ${on ? `<div class="hc-reparto">${repartoMonto('dividido', hc.part, pc, Number(g.monto||0)).map(x=>
@@ -5051,16 +5327,18 @@ function renderHcLista(){
 }
 // Barra fija abajo: siempre se ve cómo va quedando, sin tener que bajar.
 function hcBarraHTML(r){
-  if(!r.sel.length) return `<div class="hc-barra"><div class="hc-barra-vacia">Elige gastos y aquí verás quién le pasa cuánto a quién.</div></div>`;
+  const nSel = r.sel.length + r.tc.length;
+  if(!nSel) return `<div class="hc-barra"><div class="hc-barra-vacia">Elige gastos y aquí verás quién le pasa cuánto a quién.</div></div>`;
   const quienes = cuentas.filter(c=>hc.part.includes(c.id) || r.pago[c.id]>0);
   return `<div class="hc-barra">
     <button class="hc-barra-top" onclick="hcDetalle()" aria-expanded="${hc.detalle}">
-      <span>${r.sel.length} gasto${r.sel.length===1?'':'s'} · <b class="num">${qh(r.total)}</b></span>
+      <span>${nSel} gasto${nSel===1?'':'s'} · <b class="num">${qh(r.total)}</b></span>
       <span class="hc-barra-ver">${hc.detalle ? 'Menos' : 'Detalle'} ${ic('chev',14).replace('class="ico"', `class="ico" style="transform:rotate(${hc.detalle?180:0}deg); transition:transform .2s;"`)}</span>
     </button>
     <div class="hc-barra-final">${r.deudas.length
       ? r.deudas.map(d=>`<b>${esc(nombreCuenta(d.de))}</b> le pasa <b class="num">${q(d.monto)}</b> a <b>${esc(nombreCuenta(d.a))}</b>`).join('<br>')
-      : '✓ Ya están a mano con estos gastos.'}</div>
+      : (r.sel.length ? '✓ Ya están a mano con estos gastos.' : '')}
+      ${r.tc.length ? `<div class="hc-barra-tc">${ic('tarjeta',14)} ${r.tc.length} compra${r.tc.length===1?'':'s'} con tarjeta (${q(r.totalTC)}): cada uno paga su parte cuando se debite el corte.</div>` : ''}</div>
     <div class="hc-barra-libres">${quienes.map(c=>`<span><span class="dot" style="background:${colorCuenta(c.id)[0]}"></span>${esc(c.nombre)} <b class="num" style="${r.despues[c.id]<0?'color:var(--danger)':''}">${q(r.despues[c.id])}</b></span>`).join('')}<small>libre después</small></div>
     ${hc.detalle ? `<div class="hc-barra-det">${quienes.map(c=>`<div><b>${esc(c.nombre)}</b>: pagó ${q(r.pago[c.id])} · le toca ${q(r.toca[c.id])} · libre ${q(r.antes[c.id])} → ${q(r.despues[c.id])}</div>`).join('')}</div>` : ''}
     ${cuentas.some(c=>r.despues[c.id]<0)?`<div class="ocr-dup" style="margin-top:4px;">Alguien queda en negativo. Prueba moviendo los porcentajes.</div>`:''}
@@ -5108,8 +5386,8 @@ function hcToggle(gid, on){
 }
 function aplicarHacerCuentas(estado){
   const r = hcCalcular();
-  if(!r.sel.length) return;
-  if(!hcSumaOk(hc.global) && r.sel.some(g=>!hc.propio[g.id])){ alert(`Los porcentajes suman ${hcSuma(hc.global)}%. Ajústalos para que sumen 100%.`); return; }
+  if(!r.sel.length && !r.tc.length) return;
+  if(!hcSumaOk(hc.global) && r.sel.concat(r.tc).some(g=>!hc.propio[g.id])){ alert(`Los porcentajes suman ${hcSuma(hc.global)}%. Ajústalos para que sumen 100%.`); return; }
   const ref = col('liquidaciones').doc();
   const batch = lote();
   const detalle = r.sel.map(g=>{
@@ -5117,6 +5395,13 @@ function aplicarHacerCuentas(estado){
     batch.update(col('gastos').doc(g.id), { quienPaga:'dividido', division:hc.part.slice(), porcentajes:pc, capa:'Pareja', liquidacionId:ref.id, porDividir:FieldValue.delete() });
     return { id:g.id, descripcion:g.descripcion||'', monto:Number(g.monto||0), fecha:g.fecha,
       prev:{ quienPaga:g.quienPaga, division:g.division||null, porcentajes:g.porcentajes||null, capa:g.capa||'Pareja', porDividir:!!g.porDividir }, porcentajes:pc };
+  });
+  // Compras con tarjeta: se cambia a quién le toca pagarlas; el dinero se mueve al debitar el corte.
+  r.tc.forEach(g=>{
+    const pc = { ...hcPctsDe(g.id) };
+    batch.update(col('tarjeta_gastos').doc(g.id), { quien:'dividido', division:hc.part.slice(), porcentajes:pc, liquidacionId:ref.id, porDividir:FieldValue.delete() });
+    detalle.push({ id:g.id, coleccion:'tarjeta_gastos', descripcion:(g.descripcion||'') + ' (tarjeta)', monto:Number(g.monto||0), fecha:g.fecha,
+      prev:{ quien:g.quien, division:g.division||null, porcentajes:g.porcentajes||null, porDividir:!!g.porDividir }, porcentajes:pc });
   });
   batch.set(ref, { fecha:hoyISO(), estado: r.deudas.length ? estado : 'pagado', deudas:r.deudas, gastos:detalle,
     total:Math.round(r.total*100)/100, participantes:hc.part.slice(), createdAt: FieldValue.serverTimestamp() });
@@ -5144,6 +5429,12 @@ function deshacerCuentas(lid){
   if(!confirm("¿Deshacer estas cuentas? Cada gasto vuelve a como estaba antes (quién lo pagó y su reparto).")) return;
   const batch = lote();
   (l.gastos||[]).forEach(x=>{
+    if(x.coleccion==='tarjeta_gastos'){
+      if(!tarjetaGastos.some(t=>t.id===x.id && !t.pagado)) return;
+      batch.update(col('tarjeta_gastos').doc(x.id), { quien:x.prev.quien, division:x.prev.division||null, porcentajes:x.prev.porcentajes||null,
+        liquidacionId:FieldValue.delete(), porDividir: x.prev.porDividir ? true : FieldValue.delete() });
+      return;
+    }
     if(!gastos.some(g=>g.id===x.id)) return;
     batch.update(col('gastos').doc(x.id), { quienPaga:x.prev.quienPaga, division:x.prev.division||null,
       porcentajes:x.prev.porcentajes||null, capa:x.prev.capa||'Pareja', liquidacionId:FieldValue.delete(),
