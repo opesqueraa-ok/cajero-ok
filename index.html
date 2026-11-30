@@ -387,6 +387,7 @@
   html[data-modo="oscuro"] .mini.plan{ background:var(--seg-bg); color:var(--text); }
   .mini.flag{ background:#FCE3D2; color:#A9471B; }
   .mini.ahorro{ background:#DDF1E4; color:#21704A; }
+  .mini.meta{ background:var(--seg-bg); color:var(--text-soft); }
   html[data-modo="oscuro"] .mini.ahorro{ background:#1E3E2C; color:#9FDCB6; }
   .hc-barra-tc{ font-size:13px; color:var(--text-soft); margin-top:4px; display:flex; gap:6px; align-items:flex-start; line-height:1.35; }
   html[data-modo="oscuro"] .mini.flag{ background:#4A2C1E; color:#F4B08A; }
@@ -462,7 +463,17 @@
     box-shadow: var(--shadow-sm); display:flex; gap:14px; align-items:center;
   }
   .meta-photo{ width:56px; height:56px; border-radius:12px; object-fit:cover; background:var(--seg-bg); flex-shrink:0; }
-  .meta-photo.placeholder{ display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .meta-photo.placeholder{ display:flex; align-items:center; justify-content:center; font-size:28px; }
+  .emoji-elegir{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .emoji-elegir button{ width:40px; height:40px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); font-size:20px; cursor:pointer; padding:0; }
+  .emoji-elegir button.on{ border-color:var(--brand); background:var(--seg-bg); }
+  .archivadas{ margin-top:6px; }
+  .archivadas > summary{ list-style:none; cursor:pointer; font-size:14px; font-weight:700; color:var(--text-soft); padding:10px 4px; display:flex; align-items:center; gap:6px; }
+  .archivadas > summary::-webkit-details-marker{ display:none; }
+  .archivadas[open] > summary .chev-ar{ transform:rotate(0deg); }
+  .chev-ar{ display:inline-flex; transition:transform .2s; transform:rotate(-90deg); }
+  .meta-card.archivada{ opacity:.75; padding:10px 12px; }
+  .meta-card.archivada .meta-photo{ width:40px; height:40px; font-size:20px; }
   .meta-info{ flex:1; min-width:0; }
   .meta-info .title{ font-weight:700; font-size:15px; }
   .meta-info .prog-text{ font-size:12px; color:var(--text-soft); font-weight:600; margin-top:2px; }
@@ -2263,6 +2274,19 @@ function campoOrigenGasto(valor){
     </div><input type="hidden" id="f_origen" value="${v}">
     <div class="hint" style="margin-top:6px;">"De su ahorro" baja lo ahorrado de esa cuenta y no toca su disponible.</div></div>`;
 }
+function campoDestinoIngreso(valor){
+  const v = valor==='ahorro' ? 'ahorro' : 'normal';
+  return `<div class="field"><label>¿A dónde entra?</label>
+    <div class="segmented" id="destinoSeg" style="margin:0;">
+      <button type="button" data-o="normal" class="${v==='normal'?'active':''}" onclick="setDestinoIngreso('normal')">A su dinero</button>
+      <button type="button" data-o="ahorro" class="${v==='ahorro'?'active':''}" onclick="setDestinoIngreso('ahorro')">${ic('ahorro',14)} A su ahorro</button>
+    </div><input type="hidden" id="f_destino_ing" value="${v}"></div>`;
+}
+function setDestinoIngreso(o){
+  const h = document.getElementById('f_destino_ing'); if(!h) return;
+  h.value = o;
+  document.querySelectorAll('#destinoSeg button').forEach(b=>b.classList.toggle('active', b.dataset.o===o));
+}
 function setOrigenGasto(o){
   const h = document.getElementById('f_origen'); if(!h) return;
   h.value = o;
@@ -2304,13 +2328,15 @@ function gastoDeVista(g, v){ return v==='Pareja' ? Number(g.monto||0) : parteDe(
 // Se tratan como si se sacara ese dinero del ahorro y con eso se pagara: baja el ahorro,
 // y el gasto se resta del dinero de la cuenta como cualquier otro, así que su total no cambia.
 function gastosDesdeAhorro(id){ return gastos.filter(g=>g.ahorroDe===id).reduce((s,g)=>s+Number(g.monto||0),0); }
+// Ingresos que entran directo al ahorro (ahorroA = esa cuenta): suben el ahorro y no el dinero de la cuenta.
+function ingresosAlAhorro(id){ return ingresos.filter(i=>i.ahorroA===id).reduce((s,i)=>s+Number(i.monto||0),0); }
 function calcularAhorro(id){
   const movs = ahorros.filter(a=>a.quien===id);
   const aportes = movs.filter(a=>a.tipo==='Aporte').reduce((s,a)=>s+Number(a.monto||0),0);
   const retiros = movs.filter(a=>a.tipo==='Retiro').reduce((s,a)=>s+Number(a.monto||0),0);
   const gastosAhorro = movs.filter(a=>a.tipo==='GastoAhorro').reduce((s,a)=>s+Number(a.monto||0),0);
-  const desdeGastos = gastosDesdeAhorro(id);
-  return { aportes, retiros, gastosAhorro, desdeGastos, saldoAhorro: aportes - retiros - gastosAhorro - desdeGastos };
+  const desdeGastos = gastosDesdeAhorro(id), ingresosAhorro = ingresosAlAhorro(id);
+  return { aportes, retiros, gastosAhorro, desdeGastos, ingresosAhorro, saldoAhorro: aportes - retiros - gastosAhorro - desdeGastos + ingresosAhorro };
 }
 // TOTAL = dinero real que hay. DISPONIBLE = total - lo planificado pendiente.
 // "Gasto desde ahorro" resta del ahorro pero no del disponible (ese dinero ya salió al aportarlo).
@@ -2334,9 +2360,9 @@ function subsPendientesCuenta(id){
 function calcularSaldo(id){
   const totalIngresos = ingresos.filter(i=>i.persona===id).reduce((s,i)=>s+Number(i.monto||0),0);
   const totalGastos = gastos.reduce((s,g)=>s+parteDe(g.quienPaga, g.division, g.monto, id, g.porcentajes),0);
-  const {aportes, retiros, desdeGastos, saldoAhorro} = calcularAhorro(id);
+  const {aportes, retiros, desdeGastos, ingresosAhorro, saldoAhorro} = calcularAhorro(id);
   const inicial = Number(saldosIniciales[id]||0);
-  const total = inicial + totalIngresos - totalGastos - aportes + retiros + desdeGastos;
+  const total = inicial + totalIngresos - totalGastos - aportes + retiros + desdeGastos - ingresosAhorro;
   const porPagarPlanes = planes
     .filter(p=>p.persona===id && p.estado==='Planificado' && p.incluirEnSaldo!==false)
     .reduce((s,p)=>s+Number(p.monto||0),0);
@@ -2354,6 +2380,9 @@ function saldoMetaPorCuenta(metaId){
     const signo = a.tipo==='Aporte' ? 1 : -1;
     neto[a.quien] = (neto[a.quien]||0) + signo*Number(a.monto||0);
   });
+  // Gastos pagados con el ahorro de una meta e ingresos que entraron a una meta
+  gastos.filter(g=>g.metaId===metaId && g.ahorroDe).forEach(g=>{ neto[g.ahorroDe] = (neto[g.ahorroDe]||0) - Number(g.monto||0); });
+  ingresos.filter(i=>i.metaId===metaId && i.ahorroA).forEach(i=>{ neto[i.ahorroA] = (neto[i.ahorroA]||0) + Number(i.monto||0); });
   return Object.entries(neto).filter(([,v])=>v>0.004).map(([id,v])=>({ id, monto:Math.round(v*100)/100 }));
 }
 function saldoMeta(metaId){ return Math.round(saldoMetaPorCuenta(metaId).reduce((t,x)=>t+x.monto,0)*100)/100; }
@@ -2361,7 +2390,8 @@ function calcularAvanceMeta(metaId){
   const movs = ahorros.filter(a=>a.metaId===metaId);
   const ap = movs.filter(a=>a.tipo==='Aporte').reduce((s,a)=>s+Number(a.monto||0),0);
   const re = movs.filter(a=>a.tipo==='Retiro').reduce((s,a)=>s+Number(a.monto||0),0);
-  return ap-re;
+  const ing = ingresos.filter(i=>i.metaId===metaId && i.ahorroA).reduce((s,i)=>s+Number(i.monto||0),0);
+  return ap-re+ing;
 }
 function contarReferencias(id){
   let n = 0;
@@ -2464,6 +2494,7 @@ function renderIngresos(){
           ${i.origen==='reembolso'?'<span class="tag">↔️ Transferencia</span>':''}
           ${i.origen==='deuda'?'<span class="tag">🤝 Cobro de deuda</span>':''}
           ${i.origen==='ajuste'?'<span class="tag">⚖️ Ajuste de saldo</span>':''}
+          ${i.ahorroA?`<span class="mini ahorro">${ic('ahorro',11)} Al ahorro</span>`:''}
         </div>
         <div class="receipt-amount num">+ ${qh(i.monto)}</div>
       </div>
@@ -2483,6 +2514,8 @@ function editarIngreso(id){
     <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${i.fecha}"></div>
     <div class="field"><label>¿A qué cuenta entra?</label>${selectorCuentaSimple('f_persona', i.persona)}</div>
     <div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS_INGRESO, i.categoria)}</select></div>
+    ${i.origen ? '' : campoDestinoIngreso(i.ahorroA ? 'ahorro' : 'normal')}
+    ${i.ahorroA ? campoMetaAhorro(i.metaId) : ''}
     ${i.origen==='reembolso'?'<p class="hint">Este ingreso viene de una transferencia; edítalo desde Transferir para que ambos lados queden iguales.</p>':''}
     <button class="btn btn-primary" onclick="guardarEdicionIngreso('${id}')">Guardar cambios</button>`;
   document.getElementById('modalOverlay').classList.add('active');
@@ -2494,7 +2527,13 @@ function guardarEdicionIngreso(id){
   const persona=document.getElementById('f_persona').value;
   const categoria=document.getElementById('f_cat').value;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
-  col('ingresos').doc(id).update({ descripcion, monto, fecha, persona, categoria });
+  const dest=document.getElementById('f_destino_ing');
+  const i0=ingresos.find(x=>x.id===id)||{};
+  const alAhorro = dest ? dest.value==='ahorro' : !!i0.ahorroA;
+  const metaEl=document.getElementById('f_meta');
+  const metaId = alAhorro ? (metaEl ? metaEl.value : (i0.metaId||'')) : '';
+  col('ingresos').doc(id).update({ descripcion, monto, fecha, persona, categoria,
+    ahorroA: alAhorro ? persona : FieldValue.delete(), metaId: metaId || FieldValue.delete() });
   closeModal();
 }
 
@@ -2616,6 +2655,7 @@ function editarGasto(id){
     <div id="sobreHint"></div>
     <div class="field"><label>Hora de la compra (opcional)</label><input id="f_hora" type="time" value="${esc(g.hora||'')}"></div>
     ${g.origen ? '' : campoOrigenGasto(g.ahorroDe ? 'ahorro' : 'normal')}
+    ${g.ahorroDe ? campoMetaAhorro(g.metaId) : ''}
     ${g.liquidacionId ? '' : casillaPorDividir(g.porDividir)}
     ${g.origen ? `<p class="hint">Este gasto viene de: ${esc(g.origen)}. Editarlo aquí no cambia el registro original.</p>` : ''}
     <button class="btn btn-primary" onclick="guardarEdicionGasto('${id}')">Guardar cambios</button>`;
@@ -2640,7 +2680,8 @@ function guardarEdicionGasto(id){
   }
   const hora=(document.getElementById('f_hora')||{}).value||'';
   col('gastos').doc(id).update({
-    ahorroDe: ahorroDe || FieldValue.delete(), hora: hora || FieldValue.delete(), descripcion, monto, fecha, capa, quienPaga:quien.valor, division:quien.division, porcentajes:quien.porcentajes,
+    ahorroDe: ahorroDe || FieldValue.delete(), hora: hora || FieldValue.delete(),
+    metaId: (ahorroDe && (document.getElementById('f_meta') ? document.getElementById('f_meta').value : g0.metaId)) || FieldValue.delete(), descripcion, monto, fecha, capa, quienPaga:quien.valor, division:quien.division, porcentajes:quien.porcentajes,
     categoria:cats.categoria, categorias: cats.categorias || FieldValue.delete(),
     ...(chk ? { porDividir: chk.checked ? true : FieldValue.delete() } : {}) });
   closeModal();
@@ -2859,49 +2900,97 @@ function renderAhorro(){
     </div>`).join("");
 
   const list = document.getElementById('ahorroList');
-  const desdeGastos = gastos.filter(g=>g.ahorroDe);
-  if(ahorros.length===0 && !desdeGastos.length){
+  const filas = filasAhorro();
+  if(!filas.length){
     list.innerHTML = `<div class="empty-state"><span class="ic">🐷</span>Aún no hay movimientos de ahorro. Toca + para registrar el primero.</div>`;
     return;
   }
-  const filas = ordenarRecientes(ahorros.map(a=>({ a, fecha:a.fecha, createdAt:a.createdAt }))
-    .concat(desdeGastos.map(g=>({ g, fecha:g.fecha, createdAt:g.createdAt, hora:g.hora }))));
-  list.innerHTML = filas.map(f=>f.g ? `
-    <div class="receipt" style="--bar:${barBg(f.g.ahorroDe)}">
+  list.innerHTML = filas.map(filaAhorroHTML).join('');
+}
+// Une en una sola fila lo que es un solo movimiento: un paso entre metas (retiro + aporte)
+// o el uso de una meta que se repartió entre varias cuentas.
+function filasAhorro(){
+  const grupos = new Map(), filas = [];
+  ahorros.forEach(a=>{
+    let clave = null;
+    if(a.traspasoId) clave = 't:' + a.traspasoId;
+    else if(a.grupoId) clave = 'g:' + a.grupoId;
+    else if(a.origen==='uso-meta') clave = 'u:' + a.metaId + '|' + a.fecha + '|' + (a.nota||'') + '|' + Math.round(msCreado(a)/10000);
+    if(!clave){ filas.push({ tipo:a.tipo, movs:[a], fecha:a.fecha, createdAt:a.createdAt, hora:a.hora }); return; }
+    if(!grupos.has(clave)){ const f = { tipo:a.traspasoId ? 'Traspaso' : a.tipo, movs:[], fecha:a.fecha, createdAt:a.createdAt, hora:a.hora }; grupos.set(clave, f); filas.push(f); }
+    grupos.get(clave).movs.push(a);
+  });
+  gastos.filter(g=>g.ahorroDe).forEach(g=>filas.push({ tipo:'Gasto', g, fecha:g.fecha, createdAt:g.createdAt, hora:g.hora }));
+  ingresos.filter(i=>i.ahorroA).forEach(i=>filas.push({ tipo:'Ingreso', i, fecha:i.fecha, createdAt:i.createdAt, hora:i.hora }));
+  return ordenarRecientes(filas);
+}
+function miniMeta(metaId){
+  const m = metas.find(x=>x.id===metaId); if(!m) return '';
+  return `<span class="mini meta">${esc(m.emoji||'🎯')} ${esc(m.nombre)}</span>`;
+}
+// Descripción [meta] / cuenta / fecha y hora · a la derecha el monto y debajo qué fue.
+function filaAhorroHTML(f){
+  const btn = (accion, icono, etiqueta)=>`<button class="btn btn-ghost btn-small" onclick="${accion}" aria-label="${etiqueta}">${icono}</button>`;
+  const quienHTML = (ids)=>`<div class="receipt-sub rc-linea">${ids.map(id=>`<span class="dot" style="background:${colorCuenta(id)[0]}"></span>`).join('')}<span>${ids.map(id=>esc(nombreCuenta(id))).join(' y ')}</span></div>`;
+  const recibo = ({ bar, titulo, minis, quien, fecha, monto, signo, color, que, acciones })=>`
+    <div class="receipt" style="--bar:${bar}">
       <div class="receipt-row">
         <div class="rc-izq">
-          <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(f.g.descripcion)||'(sin descripción)'}</span><span class="mini ahorro">${ic('ahorro',11)} Pagado con ahorro</span></div>
-          <div class="receipt-sub">${fechaHora(f.g)} · ${esc(nombreCuenta(f.g.ahorroDe))}${f.g.categoria?(' · '+esc(f.g.categoria)):''}</div>
+          <div class="rc-titulo"><span class="receipt-title rc-desc">${titulo}</span>${minis||''}</div>
+          ${quien}
+          <div class="receipt-sub">${fecha}</div>
         </div>
-        <div class="receipt-amount num" style="color:var(--text)">- ${qh(f.g.monto)}</div>
-      </div>
-      <div class="actions-row"><button class="btn btn-ghost btn-small" onclick="editarGasto('${f.g.id}')">${IC.edit} Editar en Gastos</button></div>
-    </div>` : filaAhorroHTML(f.a)).join('');
-}
-function filaAhorroHTML(a){
-  {
-    const meta = metas.find(m=>m.id===a.metaId);
-    const color = a.tipo==='Retiro' ? 'var(--danger)' : (a.tipo==='GastoAhorro' ? 'var(--text)' : 'var(--ok)');
-    const signo = a.tipo==='Aporte' ? '+' : '-';
-    const etiquetaTipo = a.tipo==='GastoAhorro' ? '💸 Gasto desde ahorro' : a.tipo;
-    return `
-    <div class="receipt" style="--bar:${barBg(a.quien)}">
-      <div class="receipt-row">
-        <div>
-          <div class="receipt-title">${esc(etiquetaTipo)}${a.nota?(' · '+esc(a.nota)):''}</div>
-          <div class="receipt-sub">${fechaHora(a)} · ${esc(nombreCuenta(a.quien))} ${a.categoria?('· '+esc(a.categoria)):''}${meta?(' · Meta: '+esc(meta.nombre)):''}</div>
-          ${a.tipo==='GastoAhorro'?'<span class="tag">No toca el disponible</span>':''}
-          ${a.origen==='uso-meta'?'<span class="tag pagado">🛍️ Uso de meta</span>':''}
-          ${a.origen==='traspaso-meta'?'<span class="tag">↔️ Entre metas</span>':''}
+        <div class="rc-der">
+          <div class="receipt-amount num" style="color:${color}">${signo} ${qh(monto)}</div>
+          <div class="rc-cat">${que}</div>
         </div>
-        <div class="receipt-amount num" style="color:${color}">${signo} ${qh(a.monto)}</div>
       </div>
-      <div class="actions-row">
-        <button class="btn btn-ghost btn-small" onclick="editarAhorro('${a.id}')">${IC.edit} Editar</button>
-        <button class="btn btn-ghost btn-small" onclick="eliminarAhorro('${a.id}')">${IC.trash} Borrar</button>
-      </div>
+      <div class="actions-row">${acciones}</div>
     </div>`;
+  if(f.g){
+    const g = f.g;
+    return recibo({ bar:barBg(g.ahorroDe), titulo:esc(g.descripcion)||'(sin descripción)', minis:(g.metaId?miniMeta(g.metaId):'') + (g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)}</span>` : ''),
+      quien:quienHTML([g.ahorroDe]), fecha:fechaHora(g), monto:g.monto, signo:'−', color:'var(--text)', que:esc(g.categoria||'Gasto'),
+      acciones: btn(`editarGasto('${g.id}')`, IC.edit, 'Editar') + btn(`eliminarGasto('${g.id}')`, IC.trash, 'Borrar') });
   }
+  if(f.i){
+    const i = f.i;
+    return recibo({ bar:barBg(i.ahorroA), titulo:esc(i.descripcion)||'Ingreso', minis:i.metaId?miniMeta(i.metaId):'',
+      quien:quienHTML([i.ahorroA]), fecha:fechaHora(i), monto:i.monto, signo:'+', color:'var(--ok)', que:'Ingreso',
+      acciones: btn(`editarIngreso('${i.id}')`, IC.edit, 'Editar') + btn(`eliminarIngreso('${i.id}')`, IC.trash, 'Borrar') });
+  }
+  const movs = f.movs, a = movs[0];
+  const ids = [...new Set(movs.map(x=>x.quien))];
+  if(f.tipo==='Traspaso'){
+    const ret = movs.filter(x=>x.tipo==='Retiro'), apo = movs.filter(x=>x.tipo==='Aporte');
+    const de = metas.find(m=>m.id===(ret[0]||{}).metaId), a2 = metas.find(m=>m.id===(apo[0]||{}).metaId);
+    const nom = m=>m ? esc((m.emoji||'🎯')+' '+m.nombre) : 'Ahorro general';
+    return recibo({ bar:barBg(ids[0]), titulo:`${nom(de)} → ${nom(a2)}`, quien:quienHTML(ids), fecha:fechaHora(a),
+      monto:apo.reduce((t,x)=>t+Number(x.monto||0),0), signo:'', color:'var(--text-soft)', que:'Entre metas',
+      acciones: btn(`eliminarAhorro('${a.id}')`, IC.trash, 'Deshacer') });
+  }
+  const total = movs.reduce((t,x)=>t+Number(x.monto||0),0);
+  const meta = metas.find(m=>m.id===a.metaId);
+  let titulo = a.nota || '';
+  // Las notas viejas de "Usar meta" empiezan con el nombre de la meta, que ya sale como etiqueta.
+  if(meta && a.origen==='uso-meta' && titulo.startsWith(meta.nombre)) titulo = titulo.slice(meta.nombre.length).replace(/^\s*·\s*/, '');
+  const que = { Aporte:'Aporte', Retiro:'Retiro', GastoAhorro: a.origen==='uso-meta' ? 'Uso de meta' : 'Gasto' }[a.tipo] || a.tipo;
+  // Sin nota, el título es la meta (o "Ahorro general") y ya no se repite como etiqueta.
+  let conMini = !!meta;
+  if(!titulo){ titulo = meta ? (meta.emoji||'🎯') + ' ' + meta.nombre : (a.tipo==='GastoAhorro' ? 'Gasto desde ahorro' : 'Ahorro general'); conMini = false; }
+  const signo = a.tipo==='Aporte' ? '+' : '−';
+  const color = a.tipo==='Aporte' ? 'var(--ok)' : (a.tipo==='Retiro' ? 'var(--danger)' : 'var(--text)');
+  const reparto = movs.length>1 ? `<div class="receipt-sub">${movs.map(x=>esc(nombreCuenta(x.quien))+' '+q(x.monto)).join(' · ')}</div>` : '';
+  const acciones = (movs.length===1 ? btn(`editarAhorro('${a.id}')`, IC.edit, 'Editar') : '') +
+    btn(movs.length===1 ? `eliminarAhorro('${a.id}')` : `eliminarGrupoAhorro('${movs.map(x=>x.id).join(',')}')`, IC.trash, 'Borrar');
+  return recibo({ bar:barBg(ids.length>1 ? 'dividido' : ids[0], ids.length>1 ? ids : null), titulo:esc(titulo), minis:conMini?miniMeta(meta.id):'',
+    quien:quienHTML(ids) + reparto, fecha:fechaHora(a), monto:total, signo, color, que, acciones });
+}
+function eliminarGrupoAhorro(idsTxt){
+  if(!confirm("¿Borrar este movimiento? Se borra la parte de cada cuenta.")) return;
+  const batch = lote();
+  idsTxt.split(',').forEach(id=>batch.delete(col('ahorros').doc(id)));
+  batch.commit();
 }
 function eliminarAhorro(id){
   const a = ahorros.find(x=>x.id===id);
@@ -2928,7 +3017,7 @@ function formAhorroCampos(a){
     <div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS, a.categoria||'🐷 Ahorro / Inversión')}</select></div>
     <div class="field"><label>¿Es para una meta? (opcional)</label>
       <select id="f_meta"><option value="">No, ahorro general</option>
-        ${metas.map(m=>`<option value="${m.id}" ${a.metaId===m.id?'selected':''}>${esc(m.nombre)}</option>`).join("")}
+        ${metas.filter(m=>!m.archivada || m.id===a.metaId).map(m=>`<option value="${m.id}" ${a.metaId===m.id?'selected':''}>${esc(m.nombre)}</option>`).join("")}
       </select></div>
     <div class="field"><label>Nota (opcional)</label><input id="f_nota" value="${esc(a.nota||'')}" placeholder="Ej. Ahorro de quincena"></div>`;
 }
@@ -2959,20 +3048,54 @@ function guardarEdicionAhorro(id){
 }
 
 // ================= METAS =================
+const EMOJIS_META = ['🎯','✈️','🏠','🚗','💻','📱','🎮','🎁','🎓','💍','🐶','🏖️','🛋️','🩺','💰'];
+function iconoMeta(m, usada){
+  if(m.fotoURL) return `<img class="meta-photo" src="${esc(m.fotoURL)}" alt="">`;
+  return `<div class="meta-photo placeholder">${esc(m.emoji || (usada?'🛍️':'🎯'))}</div>`;
+}
+function campoEmojiMeta(valor){
+  const v = valor || '';
+  return `<div class="field"><label>Emoji (si no hay foto)</label>
+    <input id="f_emoji" value="${esc(v)}" placeholder="🎯" maxlength="8" style="font-size:20px;" oninput="marcarEmojiMeta(this.value)">
+    <div class="emoji-elegir">${EMOJIS_META.map(e=>`<button type="button" class="${e===v?'on':''}" onclick="document.getElementById('f_emoji').value='${e}'; marcarEmojiMeta('${e}')">${e}</button>`).join('')}</div></div>`;
+}
+function marcarEmojiMeta(v){ document.querySelectorAll('.emoji-elegir button').forEach(b=>b.classList.toggle('on', b.textContent===v)); }
+function archivarMeta(id){
+  const m = metas.find(x=>x.id===id); if(!m) return;
+  col('metas').doc(id).update({ archivada:true });
+}
+function desarchivarMeta(id){ col('metas').doc(id).update({ archivada:FieldValue.delete() }); }
+function metaArchivadaHTML(m){
+  const guardado = saldoMeta(m.id);
+  return `<div class="meta-card archivada">
+      ${iconoMeta(m, m.estado==='Usada')}
+      <div class="meta-info">
+        <div class="title">${esc(m.nombre)}</div>
+        <div class="prog-text">${guardado>0.004 ? `Todavía guarda ${q(guardado)}` : (m.estado==='Usada' ? 'Usada' : 'Sin dinero guardado')}</div>
+        <div class="actions-row">
+          <button class="btn btn-ghost btn-small" onclick="desarchivarMeta('${m.id}')">Sacar del archivo</button>
+          <button class="btn btn-ghost btn-small" onclick="eliminarMeta('${m.id}')" aria-label="Borrar">${IC.trash}</button>
+        </div>
+      </div>
+    </div>`;
+}
 function renderMetas(){
   const list = document.getElementById('metasList');
   if(metas.length===0){
     list.innerHTML = `<div class="empty-state"><span class="ic">🎯</span>Aún no hay metas. Toca + para crear una (una compra, un viaje, un fondo...).</div>`;
     return;
   }
-  const ordenadas = [...metas].sort((a,b)=>(a.estado==='Usada'?1:0)-(b.estado==='Usada'?1:0));
+  const archivadas = metas.filter(m=>m.archivada);
+  const ordenadas = metas.filter(m=>!m.archivada).sort((a,b)=>(a.estado==='Usada'?1:0)-(b.estado==='Usada'?1:0));
   const hayOtras = metas.filter(x=>x.estado!=='Usada').length > 1;
+  const cajaArchivo = archivadas.length ? `<details class="archivadas"><summary><span class="chev-ar">${ic('chev',14)}</span> Archivadas (${archivadas.length})</summary>${archivadas.map(metaArchivadaHTML).join('')}</details>` : '';
+  if(!ordenadas.length){ list.innerHTML = `<div class="empty-state" style="padding:18px;"><span class="ic">🎯</span>No hay metas activas.</div>` + cajaArchivo; return; }
   list.innerHTML = ordenadas.map(m=>{
     const usada = m.estado==='Usada';
     const llevo = usada ? calcularAvanceMeta(m.id) : saldoMeta(m.id);
     const guardado = saldoMeta(m.id);
     const sobra = usada ? guardado : Math.max(0, Math.round((guardado - Number(m.montoObjetivo||0))*100)/100);
-    const destinos = metas.filter(x=>x.id!==m.id && x.estado!=='Usada').length;
+    const destinos = metas.filter(x=>x.id!==m.id && x.estado!=='Usada' && !x.archivada).length;
     const pct = m.montoObjetivo>0 ? Math.min(100, Math.round((llevo/m.montoObjetivo)*100)) : 0;
     const estadoTag = usada ? `<span class="tag pagado">🛍️ Usada${m.fechaUso?' el '+fmtFecha(m.fechaUso):''}</span>`
       : m.estado==='Pausada' ? '<span class="tag">⏸️ Pausada</span>'
@@ -2984,6 +3107,7 @@ function renderMetas(){
     const botones = usada ? `
           ${sobra>0.004 && destinos?`<button class="btn btn-ok btn-small" onclick="abrirPasarMeta('${m.id}')">↔️ Pasar lo que sobró (${q(sobra)})</button>`:''}
           <button class="btn btn-ghost btn-small" onclick="deshacerUsoMeta('${m.id}')">↩️ Deshacer uso</button>
+          <button class="btn btn-ghost btn-small" onclick="archivarMeta('${m.id}')">📦 Archivar</button>
           <button class="btn btn-ghost btn-small" onclick="eliminarMeta('${m.id}')" aria-label="Borrar">${IC.trash}</button>` : `
           ${llevo>0?`<button class="btn btn-ok btn-small" onclick="abrirUsarMeta('${m.id}')">🛍️ Usar ahorro</button>`:''}
           <button class="btn ${llevo>0?'btn-ghost':'btn-ok'} btn-small" onclick="openAportarMeta('${m.id}')">💰 Aportar</button>
@@ -2992,10 +3116,11 @@ function renderMetas(){
           ${m.estado!=='Pausada'
             ? `<button class="btn btn-ghost btn-small" onclick="pausarMeta('${m.id}')" aria-label="Pausar">⏸️</button>`
             : `<button class="btn btn-ghost btn-small" onclick="reactivarMeta('${m.id}')">▶️ Reactivar</button>`}
+          <button class="btn btn-ghost btn-small" onclick="archivarMeta('${m.id}')" aria-label="Archivar">📦</button>
           <button class="btn btn-ghost btn-small" onclick="eliminarMeta('${m.id}')" aria-label="Borrar">${IC.trash}</button>`;
     return `
     <div class="meta-card" ${usada?'style="opacity:.7;"':''}>
-      ${m.fotoURL ? `<img class="meta-photo" src="${esc(m.fotoURL)}" alt="">` : `<div class="meta-photo placeholder">${usada?'🛍️':'🎯'}</div>`}
+      ${iconoMeta(m, usada)}
       <div class="meta-info">
         <div class="title">${esc(m.nombre)} ${estadoTag}</div>
         <div class="prog-text">${texto}</div>
@@ -3003,7 +3128,7 @@ function renderMetas(){
         <div class="actions-row">${botones}</div>
       </div>
     </div>`;
-  }).join("");
+  }).join("") + cajaArchivo;
 }
 
 // ----- Usar el dinero de una meta -----
@@ -3085,9 +3210,10 @@ function confirmarUsoMeta(metaId){
     reparto = [{ id: sel.value, monto }];
   }
   const batch = lote();
+  const grupoId = 'u' + Date.now().toString(36);
   reparto.forEach(r=>{
     batch.set(col('ahorros').doc(), {
-      tipo:'GastoAhorro', quien:r.id, monto:r.monto, fecha, categoria:'🐷 Ahorro / Inversión',
+      tipo:'GastoAhorro', quien:r.id, monto:r.monto, fecha, categoria:'🐷 Ahorro / Inversión', grupoId,
       nota: m.nombre + (nota?(' · '+nota):''), metaId, origen:'uso-meta',
       createdAt: FieldValue.serverTimestamp()
     });
@@ -3104,7 +3230,7 @@ function confirmarUsoMeta(metaId){
 function faltanteMeta(m){ return Math.max(0, Math.round((Number(m.montoObjetivo||0) - saldoMeta(m.id))*100)/100); }
 function abrirPasarMeta(origenId){
   const o = metas.find(x=>x.id===origenId); if(!o) return;
-  const destinos = metas.filter(x=>x.id!==origenId && x.estado!=='Usada');
+  const destinos = metas.filter(x=>x.id!==origenId && x.estado!=='Usada' && !x.archivada);
   if(!destinos.length){ alert("No hay otra meta activa a donde pasar el dinero. Crea una primero."); return; }
   const usada = o.estado==='Usada';
   document.getElementById('modalTitle').textContent = "Pasar dinero de: " + o.nombre;
@@ -3206,7 +3332,7 @@ function deshacerUsoMeta(metaId){
 function pausarMeta(id){ col('metas').doc(id).update({estado:'Pausada'}); }
 function reactivarMeta(id){ col('metas').doc(id).update({estado:'Activa'}); }
 function eliminarMeta(id){
-  if(confirm("¿Borrar esta meta? Lo que ya aportaste se queda como ahorro general.")) col('metas').doc(id).delete();
+  if(confirm("¿Borrar esta meta? Lo que ya aportaste se queda como ahorro general. Si solo quieres que no ocupe espacio, mejor archívala.")) col('metas').doc(id).delete();
 }
 function openAportarMeta(metaId){
   const m = metas.find(x=>x.id===metaId); if(!m) return;
@@ -3234,6 +3360,7 @@ function openEditarMeta(metaId){
     <div class="field"><label>Nombre</label><input id="f_nombre" value="${esc(m.nombre)}"></div>
     <div class="field"><label>Monto objetivo (Q)</label><input id="f_objetivo" type="number" step="0.01" inputmode="decimal" value="${m.montoObjetivo}"></div>
     <div class="field"><label>¿En cuántos meses?</label><input id="f_meses" type="number" value="${m.meses}"></div>
+    ${campoEmojiMeta(m.emoji)}
     <div class="field"><label>Foto (link, opcional)</label><input id="f_foto" value="${esc(m.fotoURL||'')}"></div>
     <button class="btn btn-primary" onclick="guardarEdicionMeta('${metaId}')">Guardar cambios</button>`;
   document.getElementById('modalOverlay').classList.add('active');
@@ -3244,7 +3371,8 @@ function guardarEdicionMeta(metaId){
   const meses = parseInt(document.getElementById('f_meses').value);
   const fotoURL = document.getElementById('f_foto').value.trim();
   if(!nombre || !montoObjetivo){ alert("Falta el nombre o el monto."); return; }
-  col('metas').doc(metaId).update({ nombre, montoObjetivo, meses: meses||1, fotoURL });
+  const emoji = (document.getElementById('f_emoji')||{}).value||'';
+  col('metas').doc(metaId).update({ nombre, montoObjetivo, meses: meses||1, fotoURL, emoji: emoji.trim() || FieldValue.delete() });
   closeModal();
 }
 
@@ -4147,7 +4275,7 @@ function renderAjustesForm(){
     ${ESPACIO_CIFRADO ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirPrivacidad()">${ic('candado',16)} Privacidad y clave</button>` : ''}
     ${ESPACIO_LEGACY ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirInvitaciones()">${ic('invitar',16)} Invitar a alguien</button>` : ''}
     <button class="btn btn-primary" onclick="guardarAjustes()">Guardar ajustes</button>
-    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 28 nov 2026 · v7 · varios desde captura${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
+    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 30 nov 2026 · v8 · ahorro como cuenta${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
 }
 function agregarCuentaBorrador(){
   const b = ajustesBorrador; if(b.cuentas.length>=MAX_CUENTAS) return;
@@ -4387,6 +4515,7 @@ function openAddModal(){
       <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${hoyISO()}"></div>
       <div class="field"><label>¿A qué cuenta entra?</label>${selectorCuentaSimple('f_persona', ultimaCuenta())}</div>
       <div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS_INGRESO, null)}</select></div>
+      ${campoDestinoIngreso('normal')}
       <button class="btn btn-primary" onclick="guardarIngreso()">Guardar ingreso</button>`;
   }
   else if(currentView==='movimientos' && currentMovSegment==='gastos'){
@@ -4417,10 +4546,11 @@ function openAddModal(){
     }
   }
   else if(currentView==='ahorro' && currentAhoSegment==='movs'){
-    title.textContent="Nuevo movimiento de ahorro";
-    body.innerHTML = formAhorroCampos({ tipo:'Aporte' }) + `
-      ${ayuda('<b>Aporte</b>: resta del disponible y suma al ahorro. <b>Retiro</b>: regresa dinero del ahorro al disponible. <b>Gasto desde ahorro</b>: pagas algo con lo ahorrado sin tocar tu disponible.', 'Tipos de movimiento')}
-      <button class="btn btn-primary" onclick="guardarAhorro()">Guardar movimiento</button>`;
+    title.textContent="Movimiento de ahorro";
+    body.innerHTML = `<div class="segmented" id="ahTipoSeg" style="margin:0 0 6px;">
+        ${AH_TIPOS.map(([v,t])=>`<button type="button" data-t="${v}" onclick="formAhorroNuevo('${v}')">${t}</button>`).join('')}
+      </div><div id="ahCampos"></div>`;
+    formAhorroNuevo(ahTipoRecordado());
   }
   else if(currentView==='ahorro' && currentAhoSegment==='metas'){
     title.textContent="Nueva meta";
@@ -4428,6 +4558,7 @@ function openAddModal(){
       <div class="field"><label>Nombre</label><input id="f_nombre" placeholder="Ej. Viaje, TV nueva, fondo de emergencia..."></div>
       <div class="field"><label>Monto objetivo (Q)</label><input id="f_objetivo" type="number" step="0.01" inputmode="decimal" placeholder="0.00"></div>
       <div class="field"><label>¿En cuántos meses?</label><input id="f_meses" type="number" placeholder="Ej. 4"></div>
+      ${campoEmojiMeta('')}
       <div class="field"><label>Foto (link de imagen, opcional)</label><input id="f_foto" placeholder="https://..."></div>
       <button class="btn btn-primary" onclick="guardarMeta()">Guardar meta</button>`;
   }
@@ -4506,7 +4637,8 @@ function guardarIngreso(){
   const categoria=document.getElementById('f_cat').value;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
   const hora=horaDeCaptura(fecha);
-  col('ingresos').add({ descripcion, monto, fecha, persona, categoria, ...(hora ? { hora } : {}), createdAt: FieldValue.serverTimestamp() });
+  const alAhorro=(document.getElementById('f_destino_ing')||{}).value==='ahorro';
+  col('ingresos').add({ descripcion, monto, fecha, persona, categoria, ...(hora ? { hora } : {}), ...(alAhorro ? { ahorroA:persona } : {}), createdAt: FieldValue.serverTimestamp() });
   recordarCuenta(persona);
   closeModal();
 }
@@ -4532,6 +4664,63 @@ function guardarPlan(){
   col('planificacion').add({ ...d, estado:'Planificado', vecesPospuesto:0, createdAt: FieldValue.serverTimestamp() });
   closeModal();
 }
+// El ahorro de cada cuenta funciona como otra cuenta del banco: le entra y le sale dinero igual que a la principal.
+const AH_TIPOS = [['Aporte','Aporte'],['Retiro','Retiro'],['Gasto','Gasto'],['Ingreso','Ingreso']];
+const AH_AYUDA = {
+  Aporte:'Pasas dinero de tu cuenta a tu ahorro.',
+  Retiro:'Regresas dinero del ahorro a tu cuenta.',
+  Gasto:'Pagas algo directo con el ahorro. También sale en Gastos.',
+  Ingreso:'Te entra dinero directo al ahorro (intereses, un pago…). También sale en Ingresos.'
+};
+function ahTipoRecordado(){ try{ const t = localStorage.getItem('caparados_ah_tipo'); return AH_TIPOS.some(x=>x[0]===t) ? t : 'Aporte'; }catch(e){ return 'Aporte'; } }
+function campoMetaAhorro(valor){
+  const lista = metas.filter(m=>!m.archivada || m.id===valor);
+  return `<div class="field"><label>¿De qué meta? (opcional)</label>
+    <select id="f_meta"><option value="">Ahorro general</option>
+      ${lista.map(m=>`<option value="${m.id}" ${valor===m.id?'selected':''}>${esc((m.emoji||'🎯')+' '+m.nombre)}</option>`).join('')}
+    </select></div>`;
+}
+function formAhorroNuevo(tipo){
+  try{ localStorage.setItem('caparados_ah_tipo', tipo); }catch(e){}
+  document.querySelectorAll('#ahTipoSeg button').forEach(b=>b.classList.toggle('active', b.dataset.t===tipo));
+  const cuenta = ultimaCuenta();
+  const comunes = `
+    <div class="field"><label>Monto (Q)</label><input id="f_monto" type="number" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${hoyISO()}"></div>
+    <div class="field"><label>¿De quién es el ahorro?</label>${selectorCuentaSimple('f_persona', cuenta)}</div>`;
+  let campos = '';
+  if(tipo==='Gasto') campos = `
+    <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Regalo, reparación..."></div>
+    ${comunes}${campoCategorias(CATEGORIAS, null)}${campoMetaAhorro(null)}${casillaPorDividir(false)}`;
+  else if(tipo==='Ingreso') campos = `
+    <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Intereses, pago..."></div>
+    ${comunes}<div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS_INGRESO, null)}</select></div>${campoMetaAhorro(null)}`;
+  else campos = `${comunes}${campoMetaAhorro(null)}
+    <div class="field"><label>Nota (opcional)</label><input id="f_nota" placeholder="${tipo==='Aporte'?'Ej. Ahorro de quincena':'Ej. Para pagar la renta'}"></div>`;
+  document.getElementById('ahCampos').innerHTML = `<p class="hint" style="margin:4px 0 12px;">${AH_AYUDA[tipo]}</p>${campos}
+    <button class="btn btn-primary" onclick="guardarAhorroNuevo('${tipo}')">Guardar ${tipo.toLowerCase()}</button>`;
+}
+function guardarAhorroNuevo(tipo){
+  const v = id=>(document.getElementById(id)||{}).value;
+  const monto = parseFloat(v('f_monto')), fecha = v('f_fecha'), quien = v('f_persona'), metaId = v('f_meta') || null;
+  if(!monto || monto<=0 || !fecha){ alert("Falta el monto o la fecha."); return; }
+  if(!cuentaPorId(quien)){ alert("Elige de quién es el ahorro."); return; }
+  const ts = FieldValue.serverTimestamp();
+  if(tipo==='Gasto'){
+    const cats = leerCategorias();
+    const porDividir = !!(document.getElementById('f_pordividir')||{}).checked;
+    col('gastos').add({ descripcion:(v('f_desc')||'').trim(), monto, fecha, quienPaga:quien, division:null, porcentajes:null, categoria:cats.categoria,
+      ...(cats.categorias ? { categorias:cats.categorias } : {}), capa:'Personal', ahorroDe:quien, ...(metaId ? { metaId } : {}),
+      ...(porDividir ? { porDividir:true } : {}), createdAt:ts });
+  } else if(tipo==='Ingreso'){
+    col('ingresos').add({ descripcion:(v('f_desc')||'').trim(), monto, fecha, persona:quien, ahorroA:quien, categoria:v('f_cat'),
+      ...(metaId ? { metaId } : {}), createdAt:ts });
+  } else {
+    col('ahorros').add({ tipo, quien, monto, fecha, categoria:'🐷 Ahorro / Inversión', metaId, nota:(v('f_nota')||'').trim(), createdAt:ts });
+  }
+  recordarCuenta(quien);
+  closeModal();
+}
 function guardarAhorro(){
   const d = leerFormAhorro(); if(!d) return;
   col('ahorros').add({ ...d, createdAt: FieldValue.serverTimestamp() });
@@ -4543,7 +4732,8 @@ function guardarMeta(){
   const meses=parseInt(document.getElementById('f_meses').value);
   const fotoURL=document.getElementById('f_foto').value.trim();
   if(!nombre||!montoObjetivo){ alert("Falta el nombre o el monto objetivo."); return; }
-  col('metas').add({ nombre, montoObjetivo, meses: meses||1, fotoURL, estado:'Activa',
+  const emoji=((document.getElementById('f_emoji')||{}).value||'').trim();
+  col('metas').add({ nombre, montoObjetivo, meses: meses||1, fotoURL, ...(emoji ? { emoji } : {}), estado:'Activa',
     fechaInicio: hoyISO(), createdAt: FieldValue.serverTimestamp() });
   closeModal();
 }
@@ -5840,7 +6030,7 @@ function cqNuevo(tipo, extra){
   const c1 = (cuentas.find(c=>c.id!==c0)||cuentas[0]||{}).id;
   if(tipo==='gasto') Object.assign(base, { descripcion:'', categoria:CATEGORIAS[0], duenio:c0, pagador:c0 });
   if(tipo==='ingreso') Object.assign(base, { descripcion:'', categoria:CATEGORIAS_INGRESO[0], cuenta:c0 });
-  if(tipo==='transfer') Object.assign(base, { motivo:'', desde:c0, hacia:c1 });
+  if(tipo==='transfer') Object.assign(base, { motivo:'', desde:c0, hacia: cuentas.length>1 ? c1 : 'ah:'+c0 });
   Object.assign(base, extra||{});
   cq.items.push(base);
   cqGuardarLocal(); renderCuadre();
@@ -5856,7 +6046,21 @@ function cqSet(id, campo, valor, repintar){
   cqGuardarLocal();
   if(repintar) renderCuadre(); else pintarResumenCuadre();
 }
-function cqSetReal(cuenta, valor){ cq.reales[cuenta] = valor; cqGuardarLocal(); pintarResumenCuadre(); }
+// Cada cuenta tiene su dinero ("X") y su ahorro ("ah:X"); en el cuadre son dos cuentas del banco aparte.
+const cqEsAh = k => String(k).startsWith('ah:');
+const cqPersona = k => cqEsAh(k) ? k.slice(3) : k;
+const cqNombre = k => cqEsAh(k) ? 'Ahorro de ' + nombreCuenta(cqPersona(k)) : nombreCuenta(k);
+const cqDom = k => String(k).replace(':','_');
+function tieneAhorro(id){
+  return Math.abs(calcularAhorro(id).saldoAhorro)>0.004 || ahorros.some(a=>a.quien===id) || gastos.some(g=>g.ahorroDe===id) || ingresos.some(i=>i.ahorroA===id);
+}
+function cqLlaves(){ return cuentas.flatMap(c=>tieneAhorro(c.id) ? [c.id, 'ah:'+c.id] : [c.id]); }
+function cqSetReal(cuenta, valor){
+  const antes = (cq.reales[cuenta]??'')==='';
+  cq.reales[cuenta] = valor; cqGuardarLocal();
+  // La casilla "incluye lo ahorrado" solo tiene sentido si el ahorro no se cuadra aparte.
+  if(cqEsAh(cuenta) && antes !== (valor==='')) renderCuadre(); else pintarResumenCuadre();
+}
 function cqSetFlag(campo, cuenta, valor){ cq[campo][cuenta] = valor; cqGuardarLocal(); pintarResumenCuadre(); }
 // Cómo cambia el "Total que hay" de cada cuenta con un movimiento del borrador.
 function cqEfectos(it){
@@ -5871,16 +6075,19 @@ function cqEfectos(it){
   }
   return ef;
 }
+function cqAhorroAparte(id){ const t = cq.reales['ah:'+id]; return t!=null && t!=='' && !isNaN(parseFloat(t)); }
 function cqCalcular(){
-  return cuentas.map(c=>{
-    const s = calcularSaldo(c.id);
-    const efecto = cq.items.reduce((t,it)=>t+(cqEfectos(it)[c.id]||0), 0);
-    const despues = Math.round((s.total + efecto)*100)/100;
-    const realTxt = cq.reales[c.id];
+  return cqLlaves().map(k=>{
+    const id = cqPersona(k), s = calcularSaldo(id);
+    const antes = cqEsAh(k) ? Math.round(s.saldoAhorro*100)/100 : s.total;
+    const efecto = cq.items.reduce((t,it)=>t+(cqEfectos(it)[k]||0), 0);
+    const despues = Math.round((antes + efecto)*100)/100;
+    const realTxt = cq.reales[k];
     const hayReal = realTxt!=null && realTxt!=='' && !isNaN(parseFloat(realTxt));
-    const real = hayReal ? parseFloat(realTxt) - (cq.inclAhorro[c.id] ? s.saldoAhorro : 0) : null;
+    const incl = !cqEsAh(k) && cq.inclAhorro[k] && !cqAhorroAparte(k);
+    const real = hayReal ? parseFloat(realTxt) - (incl ? s.saldoAhorro : 0) : null;
     const dif = hayReal ? Math.round((real - despues)*100)/100 : null;
-    return { id:c.id, antes:s.total, efecto:Math.round(efecto*100)/100, despues, real, dif, saldoAhorro:s.saldoAhorro };
+    return { id:k, antes, efecto:Math.round(efecto*100)/100, despues, real, dif, saldoAhorro:s.saldoAhorro };
   });
 }
 function pintarResumenCuadre(){
@@ -5893,8 +6100,8 @@ function pintarResumenCuadre(){
         : f.dif>0 ? `<span class="cq-mal">Hay <b>${q(f.dif)}</b> de más en el banco</span><small>Falta anotar un ingreso, o sobra un gasto</small>`
         : `<span class="cq-mal">Faltan <b>${q(-f.dif)}</b> en el banco</span><small>Falta anotar un gasto, o sobra un ingreso</small>`;
     }
-    return `<div class="cq-cuenta" style="${fondoCuenta(f.id)}">
-      <div class="cq-nombre">${esc(nombreCuenta(f.id))}</div>
+    return `<div class="cq-cuenta ${cqEsAh(f.id)?'ah':''}" style="${fondoCuenta(cqPersona(f.id))}">
+      <div class="cq-nombre">${cqEsAh(f.id)?ic('ahorro',14)+' ':''}${esc(cqNombre(f.id))}</div>
       <div class="cq-linea"><span>En la app</span><span class="num">${q(f.antes)}${Math.abs(f.efecto)>=0.01?` → <b>${q(f.despues)}</b>`:''}</span></div>
       <div class="cq-linea"><span>En el banco</span><span class="num">${f.real!=null?q(f.real):'—'}</span></div>
       <div class="cq-estado">${estado}</div>
@@ -5903,14 +6110,16 @@ function pintarResumenCuadre(){
   const n = cq.items.length;
   const pend = filas.filter(f=>f.dif!=null && Math.abs(f.dif)>=0.01);
   const aj = document.getElementById('cuadreAjustes');
-  if(aj) aj.innerHTML = pend.map(f=>`<div class="field-check"><input type="checkbox" id="cq_aj_${f.id}" ${cq.ajustar[f.id]?'checked':''} onchange="cqSetFlag('ajustar','${f.id}',this.checked)">
-      <label for="cq_aj_${f.id}">Anotar la diferencia que queda en ${esc(nombreCuenta(f.id))} (${q(f.dif)}) como ajuste de saldo</label></div>`).join('');
+  if(aj) aj.innerHTML = pend.map(f=>`<div class="field-check"><input type="checkbox" id="cq_aj_${cqDom(f.id)}" ${cq.ajustar[f.id]?'checked':''} onchange="cqSetFlag('ajustar','${f.id}',this.checked)">
+      <label for="cq_aj_${cqDom(f.id)}">Anotar la diferencia que queda en ${esc(cqNombre(f.id))} (${q(f.dif)}) como ajuste de saldo</label></div>`).join('');
   const btn = document.getElementById('cuadreGuardar');
   const nAj = pend.filter(f=>cq.ajustar[f.id]).length;
   if(btn){ btn.disabled = !(n||nAj); btn.textContent = `Guardar todo${n?` (${n} movimiento${n===1?'':'s'})`:''}${nAj?` + ${nAj} ajuste${nAj===1?'':'s'}`:''}`; }
 }
-function cqSelCuenta(itemId, campo, valor){
-  return `<select onchange="cqSet('${itemId}','${campo}',this.value)">${cuentas.map(c=>`<option value="${c.id}" ${c.id===valor?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select>`;
+// Lista de cuentas del banco: el dinero de cada uno y, aparte, su ahorro.
+function cqSelCuenta(itemId, campo, valor, repintar){
+  const llaves = cuentas.flatMap(c=>[c.id, 'ah:'+c.id]);
+  return `<select onchange="cqSet('${itemId}','${campo}',this.value${repintar?',true':''})">${llaves.map(k=>`<option value="${k}" ${k===valor?'selected':''}>${esc(cqNombre(k))}</option>`).join('')}</select>`;
 }
 function cqItemHTML(it){
   const quitar = `<button class="btn btn-ghost btn-small" onclick="cqQuitar('${it.id}')" aria-label="Quitar">${IC.trash}</button>`;
@@ -5931,14 +6140,14 @@ function cqItemHTML(it){
       <div class="cq-grid"><label>Monto Q${monto}</label><label>Fecha${fecha}</label>
       <label>¿A qué cuenta?${cqSelCuenta(it.id,'cuenta',it.cuenta)}</label>
       <label>Categoría<select onchange="cqSet('${it.id}','categoria',this.value)">${opcionesCategoria(CATEGORIAS_INGRESO, it.categoria)}</select></label></div></div>`;
-  const otro = it.pagador && it.pagador!==it.duenio;
+  const otro = it.pagador && cqPersona(it.pagador)!==it.duenio;
   return `<div class="cq-item"><div class="cq-item-top"><b>🧾 Gasto</b>${quitar}</div>
       <label class="cq-full">Descripción<input value="${esc(it.descripcion)}" placeholder="Ej. Gasolina" onchange="cqSet('${it.id}','descripcion',this.value)"></label>
       <div class="cq-grid"><label>Monto Q${monto}</label><label>Fecha${fecha}</label>
       <label>¿De quién es?<select onchange="cqSet('${it.id}','duenio',this.value,true)">${cuentas.map(c=>`<option value="${c.id}" ${c.id===it.duenio?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></label>
-      <label>¿De qué cuenta salió?<select onchange="cqSet('${it.id}','pagador',this.value,true)">${cuentas.map(c=>`<option value="${c.id}" ${c.id===(it.pagador||it.duenio)?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></label></div>
+      <label>¿De qué cuenta salió?${cqSelCuenta(it.id,'pagador',it.pagador||it.duenio,true)}</label></div>
       <label class="cq-full">Categoría<select onchange="cqSet('${it.id}','categoria',this.value)">${opcionesCategoria(CATEGORIAS, it.categoria)}</select></label>
-      ${otro?`<small class="cq-nota">Se paga con la cuenta de ${esc(nombreCuenta(it.pagador))}, pero el gasto es de ${esc(nombreCuenta(it.duenio))}: ${esc(nombreCuenta(it.duenio))} le queda debiendo ese monto. Cuando se lo pase, anótalo como transferencia.</small>`:''}</div>`;
+      ${otro?`<small class="cq-nota">Se paga con ${esc(cqNombre(it.pagador))}, pero el gasto es de ${esc(nombreCuenta(it.duenio))}: se anota como que ${esc(nombreCuenta(cqPersona(it.pagador)))} le pasó ese dinero y ${esc(nombreCuenta(it.duenio))} lo gastó.</small>`:''}</div>`;
 }
 function renderCuadre(){
   const body = document.getElementById('modalBody'); if(!body || !cq) return;
@@ -5948,11 +6157,13 @@ function renderCuadre(){
   body.innerHTML = `
     ${ayuda('1) Escribe cuánto hay de verdad en el banco de cada cuenta. 2) Agrega lo que faltaba anotar: gastos, ingresos, transferencias o suscripciones que ya se cobraron. Arriba ves cómo se mueve la diferencia con cada cosa. 3) Cuando cuadre, toca "Guardar todo". Nada se anota antes. Si cierras esta ventana, tu borrador se queda guardado en este celular. Las compras con tarjeta de crédito no salen del banco: esas se anotan en Pagos → Tarjeta.', '¿Cómo funciona?')}
     <div class="cq-reales">${cuentas.map(c=>{
-      const ah = calcularSaldo(c.id).saldoAhorro;
+      const ah = calcularSaldo(c.id).saldoAhorro, conAh = tieneAhorro(c.id);
       return `<div class="field" style="margin-bottom:8px;"><label>Banco de ${esc(c.nombre)} (Q)</label>
         <input type="number" step="0.01" inputmode="decimal" placeholder="¿Cuánto hay?" value="${cq.reales[c.id]??''}" oninput="cqSetReal('${c.id}', this.value)">
-        ${ah>0.004?`<div class="field-check" style="margin:6px 0 0;"><input type="checkbox" id="cq_ah_${c.id}" ${cq.inclAhorro[c.id]?'checked':''} onchange="cqSetFlag('inclAhorro','${c.id}',this.checked)"><label for="cq_ah_${c.id}">Ese monto incluye lo ahorrado (${q(ah)})</label></div>`:''}
-      </div>`;
+        ${ah>0.004 && !cqAhorroAparte(c.id)?`<div class="field-check" style="margin:6px 0 0;"><input type="checkbox" id="cq_ah_${c.id}" ${cq.inclAhorro[c.id]?'checked':''} onchange="cqSetFlag('inclAhorro','${c.id}',this.checked)"><label for="cq_ah_${c.id}">Ese monto incluye lo ahorrado (${q(ah)})</label></div>`:''}
+      </div>
+      ${conAh?`<div class="field cq-real-ah" style="margin-bottom:8px;"><label>${ic('ahorro',13)} Ahorro de ${esc(c.nombre)} (Q)</label>
+        <input type="number" step="0.01" inputmode="decimal" placeholder="Si tu ahorro está en otra cuenta del banco" value="${cq.reales['ah:'+c.id]??''}" oninput="cqSetReal('ah:${c.id}', this.value)"></div>`:''}`;
     }).join('')}</div>
     <div id="cuadreResumen" class="cq-resumen"></div>
 
@@ -5961,7 +6172,7 @@ function renderCuadre(){
     <div class="actions-row" style="margin-bottom:12px;">
       <button class="btn btn-ghost btn-small" onclick="cqNuevo('gasto')">＋ Gasto</button>
       <button class="btn btn-ghost btn-small" onclick="cqNuevo('ingreso')">＋ Ingreso</button>
-      ${cuentas.length>1?`<button class="btn btn-ghost btn-small" onclick="cqNuevo('transfer')">＋ Transferencia</button>`:''}
+      <button class="btn btn-ghost btn-small" onclick="cqNuevo('transfer')">＋ Transferencia</button>
     </div>
     ${subsPend.length?`<div class="cq-subs"><div class="aj-mini" style="margin-bottom:6px;">¿Ya se cobró alguna suscripción?</div>
       ${subsPend.map(s=>`<button class="chip" onclick="cqAgregarSub('${s.id}')">＋ ${esc(s.servicio)} · ${q(s.monto)}</button>`).join('')}</div>`:''}
@@ -5982,6 +6193,9 @@ function cqTransferBatch(batch, d){
   batch.set(rRef, { fecha:d.fecha, pagador:d.desde, beneficiario:d.hacia, monto:d.monto, categoria:CAT_TRANSFER, motivo:d.motivo||'',
     gastoId:gRef.id, ingresoId:iRef.id, createdAt: FieldValue.serverTimestamp() });
 }
+function cqAhorroBatch(batch, tipo, quien, monto, fecha, nota){
+  batch.set(col('ahorros').doc(), { tipo, quien, monto, fecha, categoria:'🐷 Ahorro / Inversión', metaId:null, nota:nota||'', createdAt:FieldValue.serverTimestamp() });
+}
 function guardarCuadre(){
   if(!cq) return;
   const items = cq.items.map(it=>({ ...it, monto:Math.round((parseFloat(it.monto)||0)*100)/100 }));
@@ -5994,15 +6208,25 @@ function guardarCuadre(){
   const batch = lote(), ts = ()=>FieldValue.serverTimestamp();
   items.forEach(it=>{
     if(it.tipo==='gasto'){
+      const pag = it.pagador || it.duenio, pagP = cqPersona(pag);
+      const mismoAhorro = cqEsAh(pag) && pagP===it.duenio;
       batch.set(col('gastos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, quienPaga:it.duenio, division:null, porcentajes:null,
-        categoria:it.categoria, capa:'Personal', createdAt:ts() });
-      if(it.pagador && it.pagador!==it.duenio)
-        cqTransferBatch(batch, { desde:it.pagador, hacia:it.duenio, monto:it.monto, fecha:it.fecha,
-          motivo:`Pagó ${nombreCuenta(it.pagador)}: ${it.descripcion||'gasto'}` });
+        categoria:it.categoria, capa:'Personal', ...(mismoAhorro ? { ahorroDe:it.duenio } : {}), createdAt:ts() });
+      if(!mismoAhorro && pag!==it.duenio){
+        if(cqEsAh(pag)) cqAhorroBatch(batch, 'Retiro', pagP, it.monto, it.fecha, `Para pagar: ${it.descripcion||'gasto'}`);
+        if(pagP!==it.duenio) cqTransferBatch(batch, { desde:pagP, hacia:it.duenio, monto:it.monto, fecha:it.fecha,
+          motivo:`Pagó ${cqNombre(pag)}: ${it.descripcion||'gasto'}` });
+      }
     } else if(it.tipo==='ingreso'){
-      batch.set(col('ingresos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, persona:it.cuenta, categoria:it.categoria, createdAt:ts() });
+      const p = cqPersona(it.cuenta);
+      batch.set(col('ingresos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, persona:p, categoria:it.categoria,
+        ...(cqEsAh(it.cuenta) ? { ahorroA:p } : {}), createdAt:ts() });
     } else if(it.tipo==='transfer'){
-      cqTransferBatch(batch, it);
+      // Entre el dinero y el ahorro de una persona es un aporte o un retiro; entre personas, una transferencia.
+      const de = cqPersona(it.desde), a = cqPersona(it.hacia);
+      if(cqEsAh(it.desde)) cqAhorroBatch(batch, 'Retiro', de, it.monto, it.fecha, it.motivo || '');
+      if(de!==a) cqTransferBatch(batch, { ...it, desde:de, hacia:a });
+      if(cqEsAh(it.hacia)) cqAhorroBatch(batch, 'Aporte', a, it.monto, it.fecha, it.motivo || '');
     } else if(it.tipo==='sub'){
       const s = suscripciones.find(x=>x.id===it.subId); if(!s) return;
       batch.set(col('gastos').doc(), { fecha:it.fecha, descripcion:s.servicio+' (suscripción)', monto:it.monto,
@@ -6012,9 +6236,10 @@ function guardarCuadre(){
     }
   });
   ajustes.forEach(f=>{
-    const base = { descripcion:'Ajuste de saldo: cuadre con el banco', monto:Math.abs(f.dif), fecha:hoyISO(), categoria:CAT_AJUSTE, origen:'ajuste', createdAt:ts() };
-    if(f.dif>0) batch.set(col('ingresos').doc(), { ...base, persona:f.id });
-    else batch.set(col('gastos').doc(), { ...base, quienPaga:f.id, division:null, porcentajes:null, capa:'Personal' });
+    const p = cqPersona(f.id), ah = cqEsAh(f.id);
+    const base = { descripcion:'Ajuste de saldo: cuadre con el banco' + (ah ? ' (ahorro)' : ''), monto:Math.abs(f.dif), fecha:hoyISO(), categoria:CAT_AJUSTE, origen:'ajuste', createdAt:ts() };
+    if(f.dif>0) batch.set(col('ingresos').doc(), { ...base, persona:p, ...(ah ? { ahorroA:p } : {}) });
+    else batch.set(col('gastos').doc(), { ...base, quienPaga:p, division:null, porcentajes:null, capa:'Personal', ...(ah ? { ahorroDe:p } : {}) });
   });
   batch.commit().then(()=>{ cqBorrarLocal(); cq = null; closeModal(); }).catch(e=>alert("No se pudo guardar: "+e.message));
 }
