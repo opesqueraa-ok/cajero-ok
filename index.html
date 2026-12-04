@@ -2487,6 +2487,12 @@ function subPendienteMes(s, hoy){
 function subsPendientesCuenta(id){
   return suscripciones.filter(x=>subPendienteMes(x)).reduce((t,x)=>t+parteDe(x.quienPaga, x.division, x.monto, id, x.porcentajes),0);
 }
+// Un plan "toca" si su mes es el actual o uno anterior (atrasado). Los pospuestos a un mes futuro no se descuentan.
+function planTocaYa(p){
+  const hoy = new Date(), idx = MESES.indexOf(p.mes), anio = Number(p.anio);
+  if(idx<0 || !anio) return true;
+  return anio*12 + idx <= hoy.getFullYear()*12 + hoy.getMonth();
+}
 function calcularSaldo(id){
   const totalIngresos = ingresos.filter(i=>i.persona===id).reduce((s,i)=>s+Number(i.monto||0),0);
   const totalGastos = gastos.reduce((s,g)=>s+parteDe(g.quienPaga, g.division, g.monto, id, g.porcentajes),0);
@@ -2494,7 +2500,7 @@ function calcularSaldo(id){
   const inicial = Number(saldosIniciales[id]||0);
   const total = inicial + totalIngresos - totalGastos - aportes + retiros + desdeGastos - ingresosAhorro;
   const porPagarPlanes = planes
-    .filter(p=>p.persona===id && p.estado==='Planificado' && p.incluirEnSaldo!==false)
+    .filter(p=>p.persona===id && p.estado==='Planificado' && p.incluirEnSaldo!==false && planTocaYa(p))
     .reduce((s,p)=>s+Number(p.monto||0),0);
   const porPagarSubs = subsPendientesCuenta(id);
   const porPagar = porPagarPlanes + porPagarSubs;
@@ -2836,7 +2842,8 @@ function ordenCuenta(id){ const i=cuentas.findIndex(c=>c.id===id); return i<0 ? 
 function renderPlanificacion(){
   document.getElementById('planBalanceGrid').innerHTML = cuentas.map(c=>tarjetaSaldoHTML(c.id)).join('');
   const list = document.getElementById('planList');
-  const pendientes = planes.filter(p=>p.estado==='Planificado');
+  const pendientes = planes.filter(p=>p.estado==='Planificado' && planTocaYa(p));
+  const futuros = planes.filter(p=>p.estado==='Planificado' && !planTocaYa(p));
   const ordenados = [...planes].sort((a,b)=>{
     const d = ordenCuenta(a.persona) - ordenCuenta(b.persona);
     return d!==0 ? d : Number(b.monto||0) - Number(a.monto||0);
@@ -2850,7 +2857,7 @@ function renderPlanificacion(){
       <div class="balance-card" style="${fondoCuenta(c.id)}">
         <div class="name">${esc(c.nombre)} · pendiente</div>
         <div class="bc-block"><div class="big num">${q(total)}</div>
-        <div class="sub">${pend.length} plan(es) sin pagar</div></div>
+        <div class="sub">${pend.length} plan(es) sin pagar${(()=>{ const f=futuros.filter(p=>p.persona===c.id); return f.length?` · ${f.length} para meses siguientes (${q(f.reduce((s,p)=>s+Number(p.monto||0),0))})`:''; })()}</div></div>
       </div>`;
     }).join("") + `</div>`;
 
@@ -2894,6 +2901,7 @@ function renderPlanificacion(){
           <span class="tag ${tagClass}">${esc(p.estado)}</span>
           ${veces>0?`<span class="tag">Pospuesto x${veces}</span>`:''}
           ${p.incluirEnSaldo===false?'<span class="tag">No resta del disponible</span>':''}
+          ${p.estado==='Planificado' && !planTocaYa(p)?'<span class="tag">⏳ Se activa en '+esc(p.mes)+'</span>':''}
         </div>
         <div class="receipt-amount num">${qh(p.monto)}</div>
       </div>
