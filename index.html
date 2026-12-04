@@ -3914,10 +3914,11 @@ function calcularTarjetaBrutoSinPlan(id){
 }
 // Abonos a la tarjeta: dinero que ya se pagó y todavía no se usó para cerrar un corte.
 function creditoAbonos(id){
-  const abonado = tarjetaAbonos.filter(a=>a.cuenta===id).reduce((t,a)=>t+Number(a.monto||0),0);
+  const abonado = tarjetaAbonos.filter(a=>a.cuenta===id && !a.ignorar).reduce((t,a)=>t+Number(a.monto||0),0);
   const usado = tarjetaPagos.reduce((t,p)=>t+Number((p.abonosUsados||{})[id]||0),0);
   return Math.max(0, Math.round((abonado-usado)*100)/100);
 }
+function abonosLibresTotal(){ return cuentas.reduce((t,c)=>t+creditoAbonos(c.id),0); }
 function calcularTarjetaPendienteSinPlan(id){
   return Math.max(0, Math.round((calcularTarjetaBrutoSinPlan(id) - creditoAbonos(id))*100)/100);
 }
@@ -3935,6 +3936,9 @@ function renderTarjeta(){
   });
   const pActual = periodoCorte(hoyISO());
   const totalActual = grupos[pActual.label] ? grupos[pActual.label].total : 0;
+  // Los abonos que aún no cerraron un corte se restan del corte actual.
+  const abonadoActual = Math.round(Math.min(abonosLibresTotal(), totalActual)*100)/100;
+  const quedaActual = Math.round((totalActual-abonadoActual)*100)/100;
 
   const libreGrid = cuentas.map(c=>{
     const disp = calcularSaldo(c.id).disponible;
@@ -3954,7 +3958,8 @@ function renderTarjeta(){
     <div class="balance-grid" style="margin-bottom:16px;">${libreGrid}</div>
     <div class="balance-card" style="margin-bottom:16px;">
       <div class="name">Corte actual · ${pActual.label}</div>
-      <div class="bc-block"><div class="big num">${q(totalActual)}</div>
+      <div class="bc-block"><div class="big num">${q(quedaActual)}</div>
+      ${abonadoActual>0.004?`<div class="sub">Compras ${q(totalActual)} − ya abonado ${q(abonadoActual)}</div>`:''}
       <div class="sub">Corte el ${diaCorte()} · pago el ${diaPago()} del mes siguiente</div></div>
     </div>
     <button class="btn btn-primary" style="margin-bottom:12px;" onclick="abrirAbonoTC()">💳 Abonar a la tarjeta</button>
@@ -3967,7 +3972,7 @@ function renderTarjeta(){
     list.innerHTML = Object.entries(grupos).map(([label, data])=>{
       const hayPendientes = Math.abs(data.total - data.totalConfirmado) > 0.009;
       return `
-      <div class="section-title"><h2 style="font-size:15px;">${label} — ${q(data.total)}</h2></div>
+      <div class="section-title"><h2 style="font-size:15px;">${label} — ${q(label===pActual.label?quedaActual:data.total)}${label===pActual.label&&abonadoActual>0.004?` <span class="mini">abonado ${q(abonadoActual)}</span>`:''}</h2></div>
       ${ayuda(`Se paga aprox. el ${data.pago}.${hayPendientes?` ${q(data.totalConfirmado)} ya está confirmado; el resto aún no aparece en la tarjeta.`:''}`, 'Detalles del corte')}
       <button class="btn btn-ok btn-small" style="margin-bottom:12px;" onclick="debitarPeriodoTarjeta('${label}')">💸 Debitar ${q(data.totalConfirmado)} confirmado</button>
       ${data.items.map(g=>`
@@ -6860,20 +6865,27 @@ function guardarAbonoTC(){
 }
 function deshacerAbonoTC(abonoId){
   const a = tarjetaAbonos.find(x=>x.id===abonoId); if(!a) return;
-  if(creditoAbonos(a.cuenta) < Number(a.monto)-0.004){ alert("Este abono ya se usó para cerrar un corte, así que no se puede deshacer."); return; }
+  if(!a.ignorar && creditoAbonos(a.cuenta) < Number(a.monto)-0.004){ alert("Este abono ya se usó para cerrar un corte, así que no se puede deshacer."); return; }
   if(!confirm(`¿Deshacer el abono de ${q(a.monto)} de ${nombreCuenta(a.cuenta)}?${a.gastoId?' Se borra también su salida del banco.':''}`)) return;
   const batch = lote();
   batch.delete(col('tarjeta_abonos').doc(abonoId));
   if(a.gastoId) batch.delete(col('gastos').doc(a.gastoId));
   batch.commit();
 }
+function toggleIgnorarAbonoTC(abonoId){
+  const a = tarjetaAbonos.find(x=>x.id===abonoId); if(!a) return;
+  if(!a.ignorar && creditoAbonos(a.cuenta) < Number(a.monto)-0.004){ alert("Este abono ya se usó para cerrar un corte."); return; }
+  col('tarjeta_abonos').doc(abonoId).update({ ignorar: !a.ignorar });
+}
 function abonosRecientesHTML(){
-  const vivos = tarjetaAbonos.filter(a=>creditoAbonos(a.cuenta)>0.004).slice(0,6);
+  const vivos = tarjetaAbonos.filter(a=>a.ignorar || creditoAbonos(a.cuenta)>0.004).slice(0,6);
   if(!vivos.length) return '';
   return `<details class="ayuda" style="margin:0 0 14px;"><summary>💳 Abonos de este corte (${vivos.length})</summary><div class="ayuda-txt">
     ${vivos.map(a=>`<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
-      <span>${fmtFecha(a.fecha)} · <span class="dot" style="background:${colorCuenta(a.cuenta)[0]}"></span> ${esc(nombreCuenta(a.cuenta))} · <b>${q(a.monto)}</b>${a.deBanco===false?' · no salió del banco':''}</span>
-      <button class="btn btn-ghost btn-small" onclick="deshacerAbonoTC('${a.id}')">↩️</button></div>`).join('')}
+      <span>${fmtFecha(a.fecha)} · <span class="dot" style="background:${colorCuenta(a.cuenta)[0]}"></span> ${esc(nombreCuenta(a.cuenta))} · <b>${q(a.monto)}</b>${a.deBanco===false?' · no salió del banco':''}${a.ignorar?' · <i>no cuenta</i>':''}</span>
+      <span style="display:flex; gap:4px;"><button class="btn btn-ghost btn-small" onclick="toggleIgnorarAbonoTC('${a.id}')" title="${a.ignorar?'Volver a contarlo':'No restarlo de la tarjeta (ej. vino de cuadrar)'}">${a.ignorar?'✅ Contar':'🚫 No contar'}</button>
+      <button class="btn btn-ghost btn-small" onclick="deshacerAbonoTC('${a.id}')">↩️</button></span></div>`).join('')}
+    <div style="margin-top:6px;">🚫 No contar: el abono se queda anotado (y su salida del banco), pero no se resta de la tarjeta.</div>
   </div></details>`;
 }
 </script>
