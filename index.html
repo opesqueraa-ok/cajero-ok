@@ -325,6 +325,8 @@
   .balance-card .name{ font-size:13px; color:var(--text-soft); margin-bottom:8px; font-weight:700; }
   .bc-block{ margin-bottom:10px; }
   .bc-block .lbl{ font-size:11.5px; color:var(--text-soft); font-weight:700; }
+  .ahorro-hay .hay-num{ font-size:40px; font-weight:800; line-height:1.1; letter-spacing:-0.02em; margin:4px 0 2px; }
+  .ahorro-hay .hay-num.neg{ color:var(--danger); }
   .bc-block .big{ font-size:22px; font-weight:700; line-height:1.15; letter-spacing:-0.01em; }
   .bc-block .mid{ font-size:17px; font-weight:700; line-height:1.15; }
   .bc-block .big.neg, .bc-block .mid.neg{ color:var(--danger); }
@@ -2514,7 +2516,7 @@ function calcularSaldo(id){
     disponible: total - porPagar, saldoAhorro, debePareja, cobraPareja };
 }
 // Dinero que todavía está guardado en una meta (aportes - retiros - lo que ya se usó)
-function saldoMetaPorCuenta(metaId){
+function saldoMetaPorCuentaBruto(metaId){
   const neto = {};
   ahorros.filter(a=>a.metaId===metaId).forEach(a=>{
     const signo = a.tipo==='Aporte' ? 1 : -1;
@@ -2524,6 +2526,30 @@ function saldoMetaPorCuenta(metaId){
   gastos.filter(g=>g.metaId===metaId && g.ahorroDe).forEach(g=>{ neto[g.ahorroDe] = (neto[g.ahorroDe]||0) - Number(g.monto||0); });
   ingresos.filter(i=>i.metaId===metaId && i.ahorroA).forEach(i=>{ neto[i.ahorroA] = (neto[i.ahorroA]||0) + Number(i.monto||0); });
   return Object.entries(neto).filter(([,v])=>v>0.004).map(([id,v])=>({ id, monto:Math.round(v*100)/100 }));
+}
+// Lo que salió del ahorro sin decir de qué meta (gastos desde ahorro, retiros o ajustes al cuadrar)
+// también baja el dinero que hay. Si en las metas de una cuenta "hay" más de lo que esa cuenta
+// tiene ahorrado de verdad, se recortan en proporción para que nunca muestren dinero que ya no está.
+function recorteMetas(){
+  const enMetas = {};
+  metas.forEach(m=>saldoMetaPorCuentaBruto(m.id).forEach(x=>{ enMetas[x.id]=(enMetas[x.id]||0)+x.monto; }));
+  const f = {};
+  Object.entries(enMetas).forEach(([id,v])=>{
+    const real = Math.max(0, calcularAhorro(id).saldoAhorro);
+    f[id] = v>real+0.004 ? { factor: v>0 ? real/v : 0, falta: Math.round((v-real)*100)/100 } : { factor:1, falta:0 };
+  });
+  return f;
+}
+function saldoMetaPorCuenta(metaId){
+  const f = recorteMetas();
+  return saldoMetaPorCuentaBruto(metaId)
+    .map(x=>({ id:x.id, monto:Math.round(x.monto*(f[x.id]?f[x.id].factor:1)*100)/100 }))
+    .filter(x=>x.monto>0.004);
+}
+// Cuánto se recortó de esta meta (lo que se sacó del ahorro sin meta)
+function recorteMeta(metaId){
+  const bruto = saldoMetaPorCuentaBruto(metaId).reduce((t,x)=>t+x.monto,0);
+  return Math.max(0, Math.round((bruto - saldoMeta(metaId))*100)/100);
 }
 function saldoMeta(metaId){ return Math.round(saldoMetaPorCuenta(metaId).reduce((t,x)=>t+x.monto,0)*100)/100; }
 function calcularAvanceMeta(metaId){
@@ -3081,12 +3107,12 @@ function reactivarPlan(id){ col('planificacion').doc(id).update({ estado:'Planif
 function renderAhorro(){
   const saldos = cuentas.map(c=>({ c, s: calcularAhorro(c.id).saldoAhorro }));
   const total = saldos.reduce((a,x)=>a+x.s,0);
-  document.getElementById('ahorroTotalCard').innerHTML = cuentas.length>1 ? `
-    <div class="balance-card" style="margin-bottom:12px;">
-      <div class="name">Total ahorrado</div>
-      <div class="bc-block"><div class="big num">${q(total)}</div>
-      <div class="sub">Suma de lo ahorrado en todas las cuentas</div></div>
-    </div>` : '';
+  document.getElementById('ahorroTotalCard').innerHTML = `
+    <div class="balance-card ahorro-hay" style="margin-bottom:12px;">
+      <div class="name">🐷 Lo que HAY ahorrado</div>
+      <div class="bc-block"><div class="hay-num num${total<0?' neg':''}">${q(total)}</div>
+      <div class="sub">${cuentas.length>1 ? saldos.map(({c,s})=>`${esc(c.nombre)} ${q(s)}`).join(' · ') : 'Dinero que tienen guardado hoy'}</div></div>
+    </div>`;
   document.getElementById('ahorroTotalCard').innerHTML += reponerHTML();
   document.getElementById('ahorroGrid').innerHTML = saldos.map(({c,s})=>`
     <div class="balance-card" style="${fondoCuenta(c.id)}">
@@ -3332,7 +3358,7 @@ function renderMetas(){
     const porMes = m.meses>0 ? m.montoObjetivo/m.meses : 0;
     const texto = usada
       ? `Se usaron ${q(m.montoUsado||llevo)} del ahorro${m.notaUso?(' · '+esc(m.notaUso)):''}${sobra>0.004?` · quedan ${q(sobra)} guardados`:''}`
-      : `${q(llevo)} de ${q(m.montoObjetivo)} · ${pct}% · ${m.meses} meses (≈${q(porMes)}/mes)${sobra>0.004?` · <b>sobran ${q(sobra)}</b>`:''}`;
+      : `${q(llevo)} de ${q(m.montoObjetivo)} · ${pct}% · ${m.meses} meses (≈${q(porMes)}/mes)${sobra>0.004?` · <b>sobran ${q(sobra)}</b>`:''}${recorteMeta(m.id)>0.004?`<br><small style="color:var(--text-soft);">Se descontaron ${q(recorteMeta(m.id))} que salieron del ahorro sin elegir meta (gastos, retiros o el cuadre con el banco).</small>`:''}`;
     const botones = usada ? `
           ${sobra>0.004 && destinos?`<button class="btn btn-ok btn-small" onclick="abrirPasarMeta('${m.id}')">↔️ Pasar lo que sobró (${q(sobra)})</button>`:''}
           <button class="btn btn-ghost btn-small" onclick="deshacerUsoMeta('${m.id}')">↩️ Deshacer uso</button>
