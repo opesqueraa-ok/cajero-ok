@@ -732,7 +732,7 @@
       <div id="mov-planificacion" class="mov-panel" style="display:none;">
         <details class="ayuda"><summary>ⓘ ¿Cómo funcionan los planes?</summary><div class="ayuda-txt">
           Anota lo que piensas gastar en el mes para saber cuánto te queda libre de verdad.
-          <b>💰</b> paga el plan (completo o solo una parte), <b>⏭️ Posponer</b> lo pasa al mes siguiente,
+          <b>💰</b> paga el plan (completo o solo una parte), <b>⏭️ Posponer</b> lo pasa al mes siguiente, a la quincena o a un día que elijas (mientras tanto no resta del disponible),
           <b>🔁 Repetir</b> lo vuelve a usar o lo duplica para otro mes. Si marcas "Restar del disponible",
           ese dinero deja de contar como libre desde ya.
         </div></details>
@@ -2492,6 +2492,7 @@ function subsPendientesCuenta(id){
 }
 // Un plan "toca" si su mes es el actual o uno anterior (atrasado). Los pospuestos a un mes futuro no se descuentan.
 function planTocaYa(p){
+  if(p.pospuestoHasta) return hoyISO() >= p.pospuestoHasta;
   const hoy = new Date(), idx = MESES.indexOf(p.mes), anio = Number(p.anio);
   if(idx<0 || !anio) return true;
   return anio*12 + idx <= hoy.getFullYear()*12 + hoy.getMonth();
@@ -2900,7 +2901,7 @@ function renderPlanificacion(){
     <div class="receipt" style="--bar:${barBg(p.persona)}">
       <div class="receipt-row">
         <div class="rc-izq">
-          <div class="rc-titulo"><span class="${tituloClass} rc-desc">${esc(p.concepto)}</span><span class="mini ${tagClass}">${esc(p.estado)}</span>${veces>0?`<span class="mini">Pospuesto x${veces}</span>`:''}${p.incluirEnSaldo===false?'<span class="mini">No resta</span>':''}${p.estado==='Planificado' && !planTocaYa(p)?'<span class="mini plan">⏳ '+esc(p.mes)+'</span>':''}</div>
+          <div class="rc-titulo"><span class="${tituloClass} rc-desc">${esc(p.concepto)}</span><span class="mini ${tagClass}">${esc(p.estado)}</span>${veces>0?`<span class="mini">Pospuesto x${veces}</span>`:''}${p.incluirEnSaldo===false?'<span class="mini">No resta</span>':''}${p.estado==='Planificado' && !planTocaYa(p)?'<span class="mini plan">⏳ '+(p.pospuestoHasta ? esc(fmtFecha(p.pospuestoHasta)) : esc(p.mes))+'</span>':''}</div>
           <div class="receipt-sub rc-linea">${puntosQuien(p.persona)}<span>${esc(nombreCuenta(p.persona))}</span></div>
           <div class="receipt-sub">${esc(p.mes)} ${p.anio}</div>
         </div>
@@ -2950,6 +2951,8 @@ function editarPlan(id){
 }
 function guardarEdicionPlan(id){
   const d = leerFormPlan(); if(!d) return;
+  const p = planes.find(x=>x.id===id);
+  if(p && p.pospuestoHasta && (d.mes!==p.mes || Number(d.anio)!==Number(p.anio))) d.pospuestoHasta = FieldValue.delete();
   col('planificacion').doc(id).update(d);
   closeModal();
 }
@@ -2969,7 +2972,7 @@ function abrirRepetirPlan(id){
 function reutilizarPlan(id){
   const d = leerFormPlan(); if(!d) return;
   col('planificacion').doc(id).update({
-    ...d, estado:'Planificado', vecesPospuesto:0,
+    ...d, estado:'Planificado', vecesPospuesto:0, pospuestoHasta: FieldValue.delete(),
     fechaEjecutado: FieldValue.delete(), gastoVinculadoId: FieldValue.delete()
   });
   closeModal();
@@ -3020,17 +3023,57 @@ function deshacerEjecucion(id){
     col('planificacion').doc(id).update({ estado:'Planificado', fechaEjecutado: FieldValue.delete(), gastoVinculadoId: FieldValue.delete() });
   });
 }
+// Siguiente día 15 o fin de mes (quincena) a partir de mañana
+function proximaQuincenaISO(){
+  const h = new Date(); h.setDate(h.getDate()+1);
+  const y = h.getFullYear(), m = h.getMonth(), fin = new Date(y, m+1, 0).getDate();
+  const dia = h.getDate() <= 15 ? 15 : fin;
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+}
 function posponerPlan(id){
   const p = planes.find(x=>x.id===id); if(!p) return;
   let idx = MESES.indexOf(p.mes), anio = Number(p.anio);
   idx++; if(idx>11){ idx=0; anio++; }
-  col('planificacion').doc(id).update({ mes:MESES[idx], anio, vecesPospuesto:(p.vecesPospuesto||0)+1 });
+  const quincena = proximaQuincenaISO();
+  const manana = new Date(); manana.setDate(manana.getDate()+1);
+  const minISO = `${manana.getFullYear()}-${String(manana.getMonth()+1).padStart(2,'0')}-${String(manana.getDate()).padStart(2,'0')}`;
+  document.getElementById('modalTitle').textContent = "Posponer: " + p.concepto;
+  document.getElementById('modalBody').innerHTML = `
+    <p class="hint">Mientras esté pospuesto no se resta de tu disponible. Ese día vuelve a aparecer como planificado.</p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-primary" onclick="aplicarPosponer('${id}','mes')">⏭️ Al mes siguiente (${MESES[idx]})</button>
+      <button class="btn btn-ghost" onclick="aplicarPosponer('${id}','${quincena}')">📅 A la quincena (${fmtFecha(quincena)})</button>
+      <div class="field" style="margin:8px 0 0;"><label>O hasta un día específico</label>
+        <input id="f_posponerDia" type="date" min="${minISO}" value="${minISO}"></div>
+      <button class="btn btn-ghost" onclick="aplicarPosponer('${id}', document.getElementById('f_posponerDia').value)">🗓️ Posponer hasta ese día</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function aplicarPosponer(id, destino){
+  const p = planes.find(x=>x.id===id); if(!p) return;
+  const previo = { mesPrevio:p.mes, anioPrevio:p.anio, hastaPrevio: p.pospuestoHasta || null };
+  let mes, anio, pospuestoHasta;
+  if(destino==='mes'){
+    let idx = MESES.indexOf(p.mes); anio = Number(p.anio);
+    idx++; if(idx>11){ idx=0; anio++; }
+    mes = MESES[idx]; pospuestoHasta = FieldValue.delete();
+  } else {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(destino||'')) return alert('Elige una fecha.');
+    if(destino <= hoyISO()) return alert('Elige una fecha a partir de mañana.');
+    const d = new Date(destino+'T00:00:00');
+    mes = MESES[d.getMonth()]; anio = d.getFullYear(); pospuestoHasta = destino;
+  }
+  col('planificacion').doc(id).update({ mes, anio, pospuestoHasta, ...previo, vecesPospuesto:(p.vecesPospuesto||0)+1 });
+  closeModal();
 }
 function regresarPlan(id){
   const p = planes.find(x=>x.id===id); if(!p || !(p.vecesPospuesto>0)) return;
-  let idx = MESES.indexOf(p.mes), anio = Number(p.anio);
-  idx--; if(idx<0){ idx=11; anio--; }
-  col('planificacion').doc(id).update({ mes:MESES[idx], anio, vecesPospuesto:p.vecesPospuesto-1 });
+  let mes, anio;
+  if(p.mesPrevio){ mes = p.mesPrevio; anio = Number(p.anioPrevio); }
+  else { let idx = MESES.indexOf(p.mes); anio = Number(p.anio); idx--; if(idx<0){ idx=11; anio--; } mes = MESES[idx]; }
+  col('planificacion').doc(id).update({ mes, anio, vecesPospuesto:p.vecesPospuesto-1,
+    pospuestoHasta: p.hastaPrevio || FieldValue.delete(),
+    mesPrevio: FieldValue.delete(), anioPrevio: FieldValue.delete(), hastaPrevio: FieldValue.delete() });
 }
 function reactivarPlan(id){ col('planificacion').doc(id).update({ estado:'Planificado' }); }
 
