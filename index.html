@@ -387,6 +387,9 @@
   .mini.plan{ background:rgba(var(--brand-rgb),.12); color:var(--brand); }
   html[data-modo="oscuro"] .mini.plan{ background:var(--seg-bg); color:var(--text); }
   .mini.flag{ background:#FCE3D2; color:#A9471B; }
+  .mini.planificado{ background:var(--tag-pl-bg); color:var(--text); }
+  .mini.ejecutado{ background:var(--tag-ej-bg); color:var(--tag-ej-fg); }
+  .mini.cancelado{ background:rgba(155,67,81,.15); color:var(--danger); }
   .mini.ahorro{ background:#DDF1E4; color:#21704A; }
   .mini.meta{ background:var(--seg-bg); color:var(--text-soft); }
   html[data-modo="oscuro"] .mini.ahorro{ background:#1E3E2C; color:#9FDCB6; }
@@ -2624,15 +2627,15 @@ function renderIngresos(){
   list.innerHTML = ingresos.map(i=>`
     <div class="receipt" style="--bar:${barBg(i.persona)}">
       <div class="receipt-row">
-        <div>
-          <div class="receipt-title">${esc(i.descripcion)||"(sin descripción)"}</div>
-          <div class="receipt-sub">${fechaHora(i)} · ${esc(nombreCuenta(i.persona))} ${i.categoria?('· '+esc(i.categoria)):''}</div>
-          ${i.origen==='reembolso'?'<span class="tag">↔️ Transferencia</span>':''}
-          ${i.origen==='deuda'?'<span class="tag">🤝 Cobro de deuda</span>':''}
-          ${i.origen==='ajuste'?'<span class="tag">⚖️ Ajuste de saldo</span>':''}
-          ${i.ahorroA?`<span class="mini ahorro">${ic('ahorro',11)} Al ahorro</span>`:''}
+        <div class="rc-izq">
+          <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(i.descripcion)||"(sin descripción)"}</span>${i.origen==='reembolso'?'<span class="mini">Transferencia</span>':''}${i.origen==='deuda'?'<span class="mini">Cobro de deuda</span>':''}${i.origen==='ajuste'?'<span class="mini">Ajuste</span>':''}${i.ahorroA?`<span class="mini ahorro">${ic('ahorro',11)} Al ahorro</span>`:''}</div>
+          <div class="receipt-sub rc-linea">${puntosQuien(i.persona)}<span>${esc(nombreCuenta(i.persona))}</span></div>
+          <div class="receipt-sub">${fechaHora(i)}</div>
         </div>
-        <div class="receipt-amount num">+ ${qh(i.monto)}</div>
+        <div class="rc-der">
+          <div class="receipt-amount num">+ ${qh(i.monto)}</div>
+          ${catUnaHTML(i.categoria)}
+        </div>
       </div>
       <div class="actions-row">
         <button class="btn btn-ghost btn-small" onclick="editarIngreso('${i.id}')">${IC.edit} Editar</button>
@@ -2733,6 +2736,7 @@ function etiquetasGasto(g){
 function puntosQuien(valor, division){
   return participantes(valor, division).map(id=>`<span class="dot" style="background:${colorCuenta(id)[0]}"></span>`).join('');
 }
+function catUnaHTML(cat){ return cat ? `<div class="rc-cat">${esc(cat)}</div>` : `<div class="rc-cat sin">Sin categoría</div>`; }
 function categoriasHTML(g){
   const cs = catsDe(g);
   if(cs.length===1) return cs[0].cat ? `<div class="rc-cat">${esc(cs[0].cat)}</div>` : `<div class="rc-cat sin">Sin categoría</div>`;
@@ -2895,15 +2899,15 @@ function renderPlanificacion(){
     return `
     <div class="receipt" style="--bar:${barBg(p.persona)}">
       <div class="receipt-row">
-        <div>
-          <div class="${tituloClass}">${esc(p.concepto)}</div>
-          <div class="receipt-sub">${esc(p.mes)} ${p.anio} · ${esc(nombreCuenta(p.persona))} ${p.categoria?('· '+esc(p.categoria)):''}</div>
-          <span class="tag ${tagClass}">${esc(p.estado)}</span>
-          ${veces>0?`<span class="tag">Pospuesto x${veces}</span>`:''}
-          ${p.incluirEnSaldo===false?'<span class="tag">No resta del disponible</span>':''}
-          ${p.estado==='Planificado' && !planTocaYa(p)?'<span class="tag">⏳ Se activa en '+esc(p.mes)+'</span>':''}
+        <div class="rc-izq">
+          <div class="rc-titulo"><span class="${tituloClass} rc-desc">${esc(p.concepto)}</span><span class="mini ${tagClass}">${esc(p.estado)}</span>${veces>0?`<span class="mini">Pospuesto x${veces}</span>`:''}${p.incluirEnSaldo===false?'<span class="mini">No resta</span>':''}${p.estado==='Planificado' && !planTocaYa(p)?'<span class="mini plan">⏳ '+esc(p.mes)+'</span>':''}</div>
+          <div class="receipt-sub rc-linea">${puntosQuien(p.persona)}<span>${esc(nombreCuenta(p.persona))}</span></div>
+          <div class="receipt-sub">${esc(p.mes)} ${p.anio}</div>
         </div>
-        <div class="receipt-amount num">${qh(p.monto)}</div>
+        <div class="rc-der">
+          <div class="receipt-amount num">${qh(p.monto)}</div>
+          ${catUnaHTML(p.categoria)}
+        </div>
       </div>
       <div class="actions-row">${botones}</div>
     </div>`;
@@ -3903,13 +3907,15 @@ function renderTarjeta(){
       ${data.items.map(g=>`
         <div class="receipt" style="--bar:${barBg(g.quien, g.division)};${g.pendienteProceso?'opacity:.5;':''}">
           <div class="receipt-row">
-            <div>
-              <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||'(sin descripción)'}</span>${g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)} Por dividir</span>` : ''}${miniLoDebe(g)}${g.liquidacionId ? '<span class="mini">En cuentas</span>' : ''}</div>
-              <div class="receipt-sub">${fechaHora(g)} · ${esc(etiquetaQuien(g.quien, g.division, g.porcentajes))} ${g.categoria?('· '+esc(g.categoria)):''}</div>
-              ${g.pendienteProceso?'<span class="tag pendiente">🕓 Aún no procesa</span>':''}
-              ${g.vinculoPlanId?'<span class="tag ejecutado">🗓️ Cumple un plan</span>':''}
+            <div class="rc-izq">
+              <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||'(sin descripción)'}</span>${g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)} Por dividir</span>` : ''}${miniLoDebe(g)}${g.liquidacionId ? '<span class="mini">En cuentas</span>' : ''}${g.pendienteProceso?'<span class="mini flag">🕓 No procesa</span>':''}${g.vinculoPlanId?'<span class="mini plan">Plan</span>':''}</div>
+              <div class="receipt-sub rc-linea">${puntosQuien(g.quien, g.division)}<span>${esc(etiquetaQuien(g.quien, g.division, g.porcentajes))}</span></div>
+              <div class="receipt-sub">${fechaHora(g)}</div>
             </div>
-            <div class="receipt-amount num">${qh(g.monto)}</div>
+            <div class="rc-der">
+              <div class="receipt-amount num">${qh(g.monto)}</div>
+              ${categoriasHTML(g)}
+            </div>
           </div>
           <div class="actions-row">
             <button class="btn btn-ghost btn-small" onclick="togglePendienteTarjeta('${g.id}', ${!g.pendienteProceso})">
@@ -4176,11 +4182,15 @@ function renderReembolsos(){
   list.innerHTML = reembolsos.map(r=>`
     <div class="receipt" style="--bar:linear-gradient(180deg, ${colorCuenta(r.pagador)[0]}, ${colorCuenta(r.beneficiario)[0]})">
       <div class="receipt-row">
-        <div>
-          <div class="receipt-title">${esc(nombreCuenta(r.pagador))} → ${esc(nombreCuenta(r.beneficiario))}</div>
-          <div class="receipt-sub">${fechaHora(r)}${r.motivo?(' · '+esc(r.motivo)):''}${r.categoria?(' · '+esc(r.categoria)):''}</div>
+        <div class="rc-izq">
+          <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(r.motivo)||'Transferencia'}</span></div>
+          <div class="receipt-sub rc-linea"><span class="dot" style="background:${colorCuenta(r.pagador)[0]}"></span><span>${esc(nombreCuenta(r.pagador))} → ${esc(nombreCuenta(r.beneficiario))}</span><span class="dot" style="background:${colorCuenta(r.beneficiario)[0]}"></span></div>
+          <div class="receipt-sub">${fechaHora(r)}</div>
         </div>
-        <div class="receipt-amount num">${qh(r.monto)}</div>
+        <div class="rc-der">
+          <div class="receipt-amount num">${qh(r.monto)}</div>
+          ${r.categoria?`<div class="rc-cat">${esc(r.categoria)}</div>`:''}
+        </div>
       </div>
       <div class="actions-row">
         <button class="btn btn-ghost btn-small" onclick="editarReembolso('${r.id}')">${IC.edit} Editar</button>
