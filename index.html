@@ -2349,14 +2349,34 @@ function catsDelFormulario(){
   }
   return [[c1.value, 1]];
 }
-function campoOrigenGasto(valor){
+// Al gastar del ahorro: quién tiene que reponerlo (por defecto, el mismo que lo gastó).
+// valor: '' = el mismo que lo gastó, un id de cuenta, o 'nadie'.
+function campoRepone(valor){
+  const opc = [['', 'El mismo que lo gastó']].concat(cuentas.length>1 ? cuentas.map(c=>[c.id, `Lo repone ${c.nombre}`]) : []).concat([['nadie', 'Nadie, no hay que reponerlo']]);
+  return `<div class="field"><label>${ic('ahorro',14)} ¿Quién lo tiene que reponer al ahorro?</label>
+    <select id="f_repone">${opc.map(([k,t])=>`<option value="${k}" ${k===(valor||'')?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <div class="hint" style="margin-top:6px;">Queda pendiente en Ahorro hasta que toques "Ya lo repuso".</div></div>`;
+}
+function valorRepone(g){ return !g || !g.ahorroDe ? '' : (!g.reponeAhorro ? 'nadie' : (g.reponeAhorro===g.ahorroDe ? '' : g.reponeAhorro)); }
+function leerRepone(ahorroDe){
+  const el = document.getElementById('f_repone'); if(!el || !ahorroDe) return null;
+  return el.value==='nadie' ? null : (el.value || ahorroDe);
+}
+function reponeUpdate(ahorroDe, g0){
+  if(!document.getElementById('f_repone')) return {};
+  if(g0 && g0.repuestoAhorro) return {};
+  const r = leerRepone(ahorroDe);
+  return { reponeAhorro: r || FieldValue.delete() };
+}
+function campoOrigenGasto(valor, repone){
   const v = valor==='ahorro' ? 'ahorro' : 'normal';
   return `<div class="field"><label>¿De dónde salió el dinero?</label>
     <div class="segmented" id="origenSeg" style="margin:0;">
       <button type="button" data-o="normal" class="${v==='normal'?'active':''}" onclick="setOrigenGasto('normal')">De su dinero</button>
       <button type="button" data-o="ahorro" class="${v==='ahorro'?'active':''}" onclick="setOrigenGasto('ahorro')">${ic('ahorro',14)} De su ahorro</button>
     </div><input type="hidden" id="f_origen" value="${v}">
-    <div class="hint" style="margin-top:6px;">"De su ahorro" baja lo ahorrado de esa cuenta y no toca su disponible.</div></div>`;
+    <div class="hint" style="margin-top:6px;">"De su ahorro" baja lo ahorrado de esa cuenta y no toca su disponible.</div></div>
+    <div id="reponeBox" style="display:${v==='ahorro'?'block':'none'};">${campoRepone(repone||'')}</div>`;
 }
 function campoDestinoIngreso(valor){
   const v = valor==='ahorro' ? 'ahorro' : 'normal';
@@ -2375,6 +2395,7 @@ function setOrigenGasto(o){
   const h = document.getElementById('f_origen'); if(!h) return;
   h.value = o;
   document.querySelectorAll('#origenSeg button').forEach(b=>b.classList.toggle('active', b.dataset.o===o));
+  const rb = document.getElementById('reponeBox'); if(rb) rb.style.display = o==='ahorro' ? 'block' : 'none';
 }
 // Devuelve la cuenta cuyo ahorro pagó, null si fue de su dinero, o false si no se puede (pagó más de una cuenta).
 function leerAhorroDe(quien){
@@ -2383,10 +2404,31 @@ function leerAhorroDe(quien){
   if(quien.valor==='dividido'){ alert('"De su ahorro" solo se puede cuando paga una sola cuenta. Si luego hay que repartirlo, márcalo "Por dividir".'); return false; }
   return quien.valor;
 }
-function casillaPorDividir(marcada){
-  return `<label class="field-check"><input type="checkbox" id="f_pordividir" ${marcada?'checked':''}>
-    <span>${ic('bandera',15)} Por dividir después<br><small style="color:var(--text-soft); font-weight:600;">Lo pagó una cuenta pero se va a repartir. Saldrá primero en "Hacer cuentas".</small></span></label>`;
+// Marca para "Hacer cuentas": "Por dividir" (se reparte) o "Lo debe X" (pagó una cuenta pero el gasto es todo de X).
+function casillaPorDividir(marcada, loDebe){
+  const v = loDebe ? 'debe:'+loDebe : (marcada ? 'dividir' : '');
+  const opc = [['', 'No, es de quien lo pagó'], ['dividir', 'Por dividir después (es de varios)']]
+    .concat(cuentas.length>1 ? cuentas.map(c=>['debe:'+c.id, `Lo debe ${c.nombre} completo`]) : []);
+  return `<div class="field"><label>${ic('bandera',15)} ¿Hay que hacer cuentas con este gasto?</label>
+    <select id="f_marca">${opc.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <div class="hint" style="margin-top:6px;">Saldrá primero en "Hacer cuentas". "Lo debe…" es cuando lo pagó una cuenta (su banco o su tarjeta) pero el gasto es todo de otra: esa otra se lo devuelve completo.</div></div>`;
 }
+// Lee la marca. null si no hay campo; false si no se puede (alerta ya mostrada).
+function leerMarca(pagador){
+  const el = document.getElementById('f_marca'); if(!el) return null;
+  const v = el.value || '';
+  if(v.startsWith('debe:')){
+    const id = v.slice(5);
+    if(pagador==='dividido'){ alert('"Lo debe…" solo se puede cuando paga una sola cuenta.'); return false; }
+    if(id===pagador){ alert(`Lo pagó ${nombreCuenta(id)}: no se lo puede deber a sí misma. Elige la otra cuenta.`); return false; }
+    return { porDividir:false, loDebe:id };
+  }
+  return { porDividir: v==='dividir', loDebe:null };
+}
+function marcaUpdate(m){ return m ? { porDividir: m.porDividir ? true : FieldValue.delete(), loDebe: m.loDebe || FieldValue.delete() } : {}; }
+function marcaNuevo(m){ return m ? { ...(m.porDividir ? { porDividir:true } : {}), ...(m.loDebe ? { loDebe:m.loDebe } : {}) } : {}; }
+function otraCuenta(id){ const o = cuentas.filter(c=>c.id!==id); return o.length===1 ? o[0].id : null; }
+function miniLoDebe(x){ return x.loDebe && !x.liquidacionId ? `<span class="mini flag">${ic('bandera',11)} Lo debe ${esc(nombreCuenta(x.loDebe))}</span>` : ''; }
 
 // Las transferencias mueven dinero entre cuentas: cuentan para los saldos,
 // pero no como gasto/ingreso en los resúmenes de Visual.
@@ -2666,6 +2708,8 @@ function renderGastos(){
 function etiquetasGasto(g){
   const t = [];
   if(g.porDividir && !g.liquidacionId) t.push(`<span class="mini flag">${ic('bandera',11)} Por dividir</span>`);
+  if(g.loDebe && !g.liquidacionId) t.push(miniLoDebe(g));
+  if(g.reponeAhorro) t.push(g.repuestoAhorro ? '<span class="mini ahorro">Repuesto</span>' : `<span class="mini ahorro">Repone ${esc(nombreCuenta(g.reponeAhorro))}</span>`);
   if(g.vinculoPlanId || g.origen==='plan-parcial') t.push(`<span class="mini plan">${g.origen==='plan-parcial'?'Plan parcial':'Plan'}</span>`);
   if(g.origen==='cuota') t.push('<span class="mini">Cuota</span>');
   if(g.origen==='deuda') t.push('<span class="mini">Deuda</span>');
@@ -2688,7 +2732,7 @@ function categoriasHTML(g){
 function gastoReciboHTML(g){
   const dividible = !g.liquidacionId && !esTransfer(g) && participantes(g.quienPaga, g.division).length===1;
   return `
-    <div class="receipt ${g.porDividir && !g.liquidacionId ? 'marcado' : ''}" style="--bar:${barBg(g.quienPaga, g.division)}">
+    <div class="receipt ${(g.porDividir || g.loDebe) && !g.liquidacionId ? 'marcado' : ''}" style="--bar:${barBg(g.quienPaga, g.division)}">
       <div class="receipt-row">
         <div class="rc-izq">
           <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||"(sin descripción)"}</span>${etiquetasGasto(g)}</div>
@@ -2703,13 +2747,20 @@ function gastoReciboHTML(g){
       <div class="actions-row">
         <button class="btn btn-ghost btn-small" onclick="editarGasto('${g.id}')">${IC.edit} Editar</button>
         ${dividible ? `<button class="btn btn-ghost btn-small" onclick="togglePorDividir('${g.id}')">${ic('bandera',15)} ${g.porDividir?'Quitar marca':'Por dividir'}</button>` : ''}
+        ${dividible && otraCuenta(g.quienPaga) ? `<button class="btn btn-ghost btn-small" onclick="toggleLoDebe('${g.id}')">${g.loDebe?'Quitar "lo debe"':'Lo debe '+esc(nombreCuenta(otraCuenta(g.quienPaga)))}</button>` : ''}
         <button class="btn btn-ghost btn-small" onclick="eliminarGasto('${g.id}')">${IC.trash} Borrar</button>
       </div>
     </div>`;
 }
 function togglePorDividir(id){
   const g = gastos.find(x=>x.id===id); if(!g) return;
-  col('gastos').doc(id).update({ porDividir: g.porDividir ? FieldValue.delete() : true });
+  col('gastos').doc(id).update({ porDividir: g.porDividir ? FieldValue.delete() : true, loDebe: FieldValue.delete() });
+}
+// "Lo debe X": lo pagó una cuenta, pero el gasto es todo de la otra.
+function toggleLoDebe(id){
+  const g = gastos.find(x=>x.id===id); if(!g) return;
+  const otra = otraCuenta(g.quienPaga); if(!otra && !g.loDebe) return;
+  col('gastos').doc(id).update({ loDebe: g.loDebe ? FieldValue.delete() : otra, porDividir: FieldValue.delete() });
 }
 function eliminarGasto(id){
   const gx = gastos.find(x=>x.id===id);
@@ -2738,9 +2789,9 @@ function editarGasto(id){
     ${campoCategorias(CATEGORIAS, g)}
     <div id="sobreHint"></div>
     <div class="field"><label>Hora de la compra (opcional)</label><input id="f_hora" type="time" value="${esc(g.hora||'')}"></div>
-    ${g.origen ? '' : campoOrigenGasto(g.ahorroDe ? 'ahorro' : 'normal')}
+    ${g.origen ? '' : campoOrigenGasto(g.ahorroDe ? 'ahorro' : 'normal', valorRepone(g))}
     ${g.ahorroDe ? campoMetaAhorro(g.metaId) : ''}
-    ${g.liquidacionId ? '' : casillaPorDividir(g.porDividir)}
+    ${g.liquidacionId ? '' : casillaPorDividir(g.porDividir, g.loDebe)}
     ${g.origen ? `<p class="hint">Este gasto viene de: ${esc(g.origen)}. Editarlo aquí no cambia el registro original.</p>` : ''}
     <button class="btn btn-primary" onclick="guardarEdicionGasto('${id}')">Guardar cambios</button>`;
   document.getElementById('modalOverlay').classList.add('active');
@@ -2753,7 +2804,7 @@ function guardarEdicionGasto(id){
   const capa=document.getElementById('f_capa').value;
   const quien=leerQuien('f_quien'); if(!quien) return;
   const cats=leerCategorias();
-  const chk=document.getElementById('f_pordividir');
+  const marca=leerMarca(quien.valor); if(marca===false) return;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
   const g0 = gastos.find(x=>x.id===id) || {};
   // Si ya se repartió en "Hacer cuentas", conserva de qué ahorro salió.
@@ -2767,7 +2818,7 @@ function guardarEdicionGasto(id){
     ahorroDe: ahorroDe || FieldValue.delete(), hora: hora || FieldValue.delete(),
     metaId: (ahorroDe && (document.getElementById('f_meta') ? document.getElementById('f_meta').value : g0.metaId)) || FieldValue.delete(), descripcion, monto, fecha, capa, quienPaga:quien.valor, division:quien.division, porcentajes:quien.porcentajes,
     categoria:cats.categoria, categorias: cats.categorias || FieldValue.delete(),
-    ...(chk ? { porDividir: chk.checked ? true : FieldValue.delete() } : {}) });
+    ...reponeUpdate(ahorroDe, g0), ...marcaUpdate(marca) });
   closeModal();
 }
 function sugerirCapaSegunQuien(){
@@ -2977,6 +3028,7 @@ function renderAhorro(){
       <div class="bc-block"><div class="big num">${q(total)}</div>
       <div class="sub">Suma de lo ahorrado en todas las cuentas</div></div>
     </div>` : '';
+  document.getElementById('ahorroTotalCard').innerHTML += reponerHTML();
   document.getElementById('ahorroGrid').innerHTML = saldos.map(({c,s})=>`
     <div class="balance-card" style="${fondoCuenta(c.id)}">
       <div class="name">${esc(c.nombre)}</div>
@@ -3085,7 +3137,41 @@ function eliminarAhorro(id){
     batch.commit();
     return;
   }
+  if(a && a.reponeGastoId && gastos.some(g=>g.id===a.reponeGastoId)){
+    if(!confirm("Este aporte repuso un gasto del ahorro. Si lo borras, ese gasto vuelve a quedar pendiente de reponer. ¿Continuar?")) return;
+    const batch = lote();
+    batch.delete(col('ahorros').doc(id));
+    batch.update(col('gastos').doc(a.reponeGastoId), { repuestoAhorro:FieldValue.delete(), reposicionId:FieldValue.delete() });
+    batch.commit();
+    return;
+  }
   if(confirm("¿Borrar este movimiento de ahorro?")) col('ahorros').doc(id).delete();
+}
+// ----- Reponer el ahorro -----
+// Un gasto pagado con el ahorro puede tener a alguien que lo debe reponer (reponeAhorro).
+// Al reponerlo se anota un aporte de esa cuenta y el gasto queda como repuesto.
+function pendientesReponer(){ return gastos.filter(g=>g.ahorroDe && g.reponeAhorro && !g.repuestoAhorro); }
+function porReponerDe(id){ return Math.round(pendientesReponer().filter(g=>g.reponeAhorro===id).reduce((t,g)=>t+Number(g.monto||0),0)*100)/100; }
+function reponerHTML(){
+  const p = ordenarRecientes(pendientesReponer()); if(!p.length) return '';
+  const tot = cuentas.map(c=>({ c, m:porReponerDe(c.id) })).filter(x=>x.m>0.004);
+  return `<div class="balance-card" style="margin-bottom:12px;">
+    <div class="name">${ic('ahorro',14)} Por reponer al ahorro</div>
+    <div class="sub" style="margin:4px 0 8px;">${tot.map(x=>`<b>${esc(x.c.nombre)}</b> debe reponer <b class="num">${q(x.m)}</b>`).join(' · ')}</div>
+    ${p.map(g=>`<div class="cq-linea" style="align-items:center; gap:8px; margin-top:6px;">
+      <span><span class="dot" style="background:${colorCuenta(g.reponeAhorro)[0]}"></span> ${esc(g.descripcion)||'(sin descripción)'}<br><small style="color:var(--text-soft);">${fmtFecha(g.fecha)} · lo gastó ${esc(nombreCuenta(g.ahorroDe))} · repone ${esc(nombreCuenta(g.reponeAhorro))}</small></span>
+      <span style="white-space:nowrap;"><b class="num">${q(g.monto)}</b> <button class="btn btn-ok btn-small" onclick="marcarRepuesto('${g.id}')">Ya lo repuso</button></span>
+    </div>`).join('')}
+  </div>`;
+}
+function marcarRepuesto(gid){
+  const g = gastos.find(x=>x.id===gid); if(!g || !g.reponeAhorro) return;
+  if(!confirm(`¿${nombreCuenta(g.reponeAhorro)} ya repuso ${q(g.monto)} al ahorro? Se anota como aporte suyo.`)) return;
+  const batch = lote(), ref = col('ahorros').doc(), hoy = hoyISO();
+  batch.set(ref, { tipo:'Aporte', quien:g.reponeAhorro, monto:Number(g.monto||0), fecha:hoy, categoria:'🐷 Ahorro / Inversión', metaId:g.metaId||null,
+    nota:'Repone: ' + (g.descripcion||'gasto del ahorro'), reponeGastoId:g.id, createdAt:FieldValue.serverTimestamp() });
+  batch.update(col('gastos').doc(g.id), { repuestoAhorro:hoy, reposicionId:ref.id });
+  batch.commit().then(()=>sonar('ahorro')).catch(e=>alert("No se pudo anotar: "+e.message));
 }
 function formAhorroCampos(a){
   return `
@@ -3806,7 +3892,7 @@ function renderTarjeta(){
         <div class="receipt" style="--bar:${barBg(g.quien, g.division)};${g.pendienteProceso?'opacity:.5;':''}">
           <div class="receipt-row">
             <div>
-              <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||'(sin descripción)'}</span>${g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)} Por dividir</span>` : ''}${g.liquidacionId ? '<span class="mini">En cuentas</span>' : ''}</div>
+              <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||'(sin descripción)'}</span>${g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)} Por dividir</span>` : ''}${miniLoDebe(g)}${g.liquidacionId ? '<span class="mini">En cuentas</span>' : ''}</div>
               <div class="receipt-sub">${fechaHora(g)} · ${esc(etiquetaQuien(g.quien, g.division, g.porcentajes))} ${g.categoria?('· '+esc(g.categoria)):''}</div>
               ${g.pendienteProceso?'<span class="tag pendiente">🕓 Aún no procesa</span>':''}
               ${g.vinculoPlanId?'<span class="tag ejecutado">🗓️ Cumple un plan</span>':''}
@@ -3817,6 +3903,7 @@ function renderTarjeta(){
             <button class="btn btn-ghost btn-small" onclick="togglePendienteTarjeta('${g.id}', ${!g.pendienteProceso})">
               ${g.pendienteProceso?'✅ Ya procesó':'🕓 Aún no procesa'}</button>
             ${!g.liquidacionId && participantes(g.quien, g.division).length===1 ? `<button class="btn btn-ghost btn-small" onclick="togglePorDividirTC('${g.id}')" aria-label="${g.porDividir?'Quitar marca':'Por dividir'}">${ic('bandera',15)}${g.porDividir?' Quitar':''}</button>` : ''}
+            ${!g.liquidacionId && participantes(g.quien, g.division).length===1 && otraCuenta(g.quien) ? `<button class="btn btn-ghost btn-small" onclick="toggleLoDebeTC('${g.id}')">${g.loDebe?'Quitar "lo debe"':'Lo debe '+esc(nombreCuenta(otraCuenta(g.quien)))}</button>` : ''}
             <button class="btn btn-ghost btn-small" onclick="editarTarjetaGasto('${g.id}')" aria-label="Editar">${IC.edit}</button>
             <button class="btn btn-ghost btn-small" onclick="eliminarTarjetaGasto('${g.id}')" aria-label="Borrar">${IC.trash}</button>
           </div>
@@ -3858,7 +3945,12 @@ function renderTarjeta(){
 }
 function togglePorDividirTC(id){
   const g = tarjetaGastos.find(x=>x.id===id); if(!g) return;
-  col('tarjeta_gastos').doc(id).update({ porDividir: g.porDividir ? FieldValue.delete() : true });
+  col('tarjeta_gastos').doc(id).update({ porDividir: g.porDividir ? FieldValue.delete() : true, loDebe: FieldValue.delete() });
+}
+function toggleLoDebeTC(id){
+  const g = tarjetaGastos.find(x=>x.id===id); if(!g) return;
+  const otra = otraCuenta(g.quien); if(!otra && !g.loDebe) return;
+  col('tarjeta_gastos').doc(id).update({ loDebe: g.loDebe ? FieldValue.delete() : otra, porDividir: FieldValue.delete() });
 }
 function togglePendienteTarjeta(id, pendiente){ col('tarjeta_gastos').doc(id).update({ pendienteProceso: pendiente }); }
 function debitarPeriodoTarjeta(label){
@@ -3911,7 +4003,7 @@ function editarTarjetaGasto(id){
     <div class="field"><label>¿A qué cuenta le toca pagarla?</label>${selectorQuien('f_quien', g.quien, g.division, true, '', { porcentajes:g.porcentajes })}</div>
     <div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS, g.categoria)}</select></div>
     <div class="field"><label>Hora de la compra (opcional)</label><input id="f_hora" type="time" value="${esc(g.hora||'')}"></div>
-    ${g.liquidacionId || g.pagado ? '' : casillaPorDividir(g.porDividir)}
+    ${g.liquidacionId || g.pagado ? '' : casillaPorDividir(g.porDividir, g.loDebe)}
     <button class="btn btn-primary" onclick="guardarEdicionTarjetaGasto('${id}')">Guardar cambios</button>`;
   document.getElementById('modalOverlay').classList.add('active');
 }
@@ -3922,9 +4014,9 @@ function guardarEdicionTarjetaGasto(id){
   const quien=leerQuien('f_quien'); if(!quien) return;
   const categoria=document.getElementById('f_cat').value;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
-  const chk=document.getElementById('f_pordividir'), hora=(document.getElementById('f_hora')||{}).value||'';
+  const marca=leerMarca(quien.valor), hora=(document.getElementById('f_hora')||{}).value||''; if(marca===false) return;
   col('tarjeta_gastos').doc(id).update({ descripcion, monto, fecha, quien:quien.valor, division:quien.division, porcentajes:quien.porcentajes, categoria,
-    hora: hora || FieldValue.delete(), ...(chk ? { porDividir: chk.checked ? true : FieldValue.delete() } : {}) });
+    hora: hora || FieldValue.delete(), ...marcaUpdate(marca) });
   closeModal();
 }
 
@@ -4746,11 +4838,12 @@ function guardarGasto(){
   const capa=document.getElementById('f_capa').value;
   const quien=leerQuien('f_quien'); if(!quien) return;
   const cats=leerCategorias();
-  const porDividir=!!(document.getElementById('f_pordividir')||{}).checked;
+  const marca=leerMarca(quien.valor); if(marca===false) return;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
   const ahorroDe=leerAhorroDe(quien); if(ahorroDe===false) return;
+  const repone=ahorroDe ? leerRepone(ahorroDe) : null;
   col('gastos').add({ descripcion, monto, fecha, quienPaga:quien.valor, division:quien.division, porcentajes:quien.porcentajes, categoria:cats.categoria, capa,
-    ...(cats.categorias ? { categorias:cats.categorias } : {}), ...(porDividir ? { porDividir:true } : {}), ...(ahorroDe ? { ahorroDe } : {}),
+    ...(cats.categorias ? { categorias:cats.categorias } : {}), ...marcaNuevo(marca), ...(ahorroDe ? { ahorroDe } : {}), ...(repone ? { reponeAhorro:repone } : {}),
     ...(horaDeCaptura(fecha) ? { hora:horaDeCaptura(fecha) } : {}),
     createdAt: FieldValue.serverTimestamp() });
   recordarCuenta(quien.valor);
@@ -4789,7 +4882,7 @@ function formAhorroNuevo(tipo){
   let campos = '';
   if(tipo==='Gasto') campos = `
     <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Regalo, reparación..."></div>
-    ${comunes}${campoCategorias(CATEGORIAS, null)}${campoMetaAhorro(null)}${casillaPorDividir(false)}`;
+    ${comunes}${campoCategorias(CATEGORIAS, null)}${campoMetaAhorro(null)}${campoRepone('')}${casillaPorDividir(false)}`;
   else if(tipo==='Ingreso') campos = `
     <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Intereses, pago..."></div>
     ${comunes}<div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS_INGRESO, null)}</select></div>${campoMetaAhorro(null)}`;
@@ -4806,10 +4899,11 @@ function guardarAhorroNuevo(tipo){
   const ts = FieldValue.serverTimestamp();
   if(tipo==='Gasto'){
     const cats = leerCategorias();
-    const porDividir = !!(document.getElementById('f_pordividir')||{}).checked;
+    const marca = leerMarca(quien); if(marca===false) return;
+    const repone = leerRepone(quien);
     col('gastos').add({ descripcion:(v('f_desc')||'').trim(), monto, fecha, quienPaga:quien, division:null, porcentajes:null, categoria:cats.categoria,
       ...(cats.categorias ? { categorias:cats.categorias } : {}), capa:'Personal', ahorroDe:quien, ...(metaId ? { metaId } : {}),
-      ...(porDividir ? { porDividir:true } : {}), createdAt:ts });
+      ...marcaNuevo(marca), ...(repone ? { reponeAhorro:repone } : {}), createdAt:ts });
   } else if(tipo==='Ingreso'){
     col('ingresos').add({ descripcion:(v('f_desc')||'').trim(), monto, fecha, persona:quien, ahorroA:quien, categoria:v('f_cat'),
       ...(metaId ? { metaId } : {}), createdAt:ts });
@@ -4887,10 +4981,10 @@ function guardarTarjetaGasto(){
   const quien=leerQuien('f_quien'); if(!quien) return;
   const categoria=document.getElementById('f_cat').value;
   const planId=document.getElementById('f_plan').value || null;
-  const porDividir=!!(document.getElementById('f_pordividir')||{}).checked;
+  const marca=leerMarca(quien.valor); if(marca===false) return;
   if(!monto||!fecha){ alert("Falta el monto o la fecha."); return; }
   col('tarjeta_gastos').add({ descripcion, monto, fecha, quien:quien.valor, division:quien.division, porcentajes:quien.porcentajes, categoria, vinculoPlanId: planId,
-    ...(porDividir ? { porDividir:true } : {}), ...(horaDeCaptura(fecha) ? { hora:horaDeCaptura(fecha) } : {}),
+    ...marcaNuevo(marca), ...(horaDeCaptura(fecha) ? { hora:horaDeCaptura(fecha) } : {}),
     createdAt: FieldValue.serverTimestamp() }).then(()=>{ if(planId) aplicarVinculoPlanDesdeTarjeta(planId, monto); });
   recordarCuenta(quien.valor);
   sonar('gasto');
@@ -5467,10 +5561,10 @@ let hc = null; // estado de la herramienta mientras está abierta
 function gastosParaCuentas(){
   const desde = new Date(); desde.setDate(desde.getDate()-60);
   const desdeISO = ocrISO(desde);
-  const gs = gastos.filter(g=>!esTransfer(g) && !g.liquidacionId && (g.fecha>=desdeISO || g.porDividir)
+  const gs = gastos.filter(g=>!esTransfer(g) && !g.liquidacionId && (g.fecha>=desdeISO || g.porDividir || g.loDebe)
     && participantes(g.quienPaga, g.division).length===1 && cuentaPorId(g.quienPaga));
   // Compras con tarjeta que aún no se han pagado en un corte: se reparten cambiando quién paga en la tarjeta.
-  const tc = tarjetaGastos.filter(t=>!t.pagado && !t.liquidacionId && (t.fecha||'')<=hoyISO() && (t.fecha>=desdeISO || t.porDividir)
+  const tc = tarjetaGastos.filter(t=>!t.pagado && !t.liquidacionId && (t.fecha||'')<=hoyISO() && (t.fecha>=desdeISO || t.porDividir || t.loDebe)
     && participantes(t.quien, t.division).length===1 && cuentaPorId(t.quien))
     .map(t=>({ ...t, quienPaga:t.quien, esTC:true }));
   return tc.length ? ordenarRecientes(gs.concat(tc)) : gs;
@@ -5504,7 +5598,22 @@ function hcRecalcularGlobal(){
     hc.global = pctsEnteros(hc.part, null);
   }
 }
-function hcPctsDe(gid){ return hc.propio[gid] || hc.global; }
+// Un gasto "Lo debe X" va 100% a X (si X está entre los que hacen cuentas).
+function hcLoDebe(gid){
+  const g = gastos.find(x=>x.id===gid) || tarjetaGastos.find(x=>x.id===gid);
+  return g && g.loDebe && hc.part.includes(g.loDebe) ? g.loDebe : null;
+}
+function hcPctsDe(gid){
+  if(hc.propio[gid]) return hc.propio[gid];
+  const d = hcLoDebe(gid);
+  return d ? Object.fromEntries(hc.part.map(id=>[id, id===d ? 100 : 0])) : hc.global;
+}
+function hcTienePropio(gid){ return !!(hc.propio[gid] || hcLoDebe(gid)); }
+// Si el reparto deja todo en una sola cuenta, el gasto pasa a ser de esa cuenta (no "dividido" con 0%).
+function hcDestino(pc){
+  const unica = hc.part.filter(id=>Number(pc[id])>0);
+  return unica.length===1 ? { valor:unica[0], division:null, porcentajes:null } : { valor:'dividido', division:hc.part.slice(), porcentajes:pc };
+}
 // Cálculo completo: cuánto pagó cada uno, cuánto le toca, cómo queda su libre y quién le pasa a quién.
 function hcCalcular(){
   const sel = hcSeleccionados();
@@ -5578,7 +5687,7 @@ function hcGastoHTML(g){
   const on = !!hc.sel[g.id], pc = hcPctsDe(g.id), dos = hc.part.length===2;
   return `<div class="hc-gasto ${on?'on':''}">
     <label class="hc-fila"><input type="checkbox" ${on?'checked':''} onchange="hcToggle('${g.id}', this.checked)">
-      <span class="hc-txt"><b>${g.porDividir?`<span class="hc-flag">${ic('bandera',12)}</span>`:''}${esc(g.descripcion)||'(sin descripción)'}${g.esTC?' <span class="mini">Tarjeta</span>':''}${g.ahorroDe?' <span class="mini ahorro">Ahorro</span>':''}</b>
+      <span class="hc-txt"><b>${g.porDividir?`<span class="hc-flag">${ic('bandera',12)}</span>`:''}${esc(g.descripcion)||'(sin descripción)'}${g.loDebe?` <span class="mini flag">Lo debe ${esc(nombreCuenta(g.loDebe))}</span>`:''}${g.esTC?' <span class="mini">Tarjeta</span>':''}${g.ahorroDe?' <span class="mini ahorro">Ahorro</span>':''}</b>
         <small>${fechaHora(g)} · pagó <span class="dot" style="background:${colorCuenta(g.quienPaga)[0]}"></span> ${esc(nombreCuenta(g.quienPaga))}</small></span>
       <span class="num">${qh(g.monto)}</span></label>
     ${on ? `<div class="hc-reparto">${repartoMonto('dividido', hc.part, pc, Number(g.monto||0)).map(x=>
@@ -5602,14 +5711,17 @@ function renderHcLista(){
   const elegidos = lista.filter(g=>hc.sel[g.id]);
   const t = (hc.q||'').trim().toLowerCase();
   // Los marcados "por dividir" van aparte y no se esconden al minimizar: son los que más se usan aquí.
-  const marcados = lista.filter(g=>!hc.sel[g.id] && g.porDividir && hcCoincide(g, t));
-  const resto = lista.filter(g=>!hc.sel[g.id] && !g.porDividir && hcCoincide(g, t));
+  const marcados = lista.filter(g=>!hc.sel[g.id] && g.porDividir && !g.loDebe && hcCoincide(g, t));
+  const debidos = lista.filter(g=>!hc.sel[g.id] && g.loDebe && hcCoincide(g, t));
+  const resto = lista.filter(g=>!hc.sel[g.id] && !g.porDividir && !g.loDebe && hcCoincide(g, t));
   let h = '';
   if(elegidos.length) h += `<div class="hc-grupo">Elegidos (${elegidos.length})</div>` + elegidos.map(hcGastoHTML).join('');
   if(marcados.length) h += `<div class="hc-grupo hc-grupo-flag"><span>${ic('bandera',12)} Por dividir (${marcados.length})</span>
-      <button class="btn btn-ghost btn-small" onclick="hcElegirMarcados()">Elegir ${marcados.length>1?'todos':'este'}</button></div>` + marcados.map(hcGastoHTML).join('');
+      <button class="btn btn-ghost btn-small" onclick="hcElegirMarcados('dividir')">Elegir ${marcados.length>1?'todos':'este'}</button></div>` + marcados.map(hcGastoHTML).join('');
+  if(debidos.length) h += `<div class="hc-grupo hc-grupo-flag"><span>${ic('bandera',12)} Lo debe uno completo (${debidos.length})</span>
+      <button class="btn btn-ghost btn-small" onclick="hcElegirMarcados('debe')">Elegir ${debidos.length>1?'todos':'este'}</button></div>` + debidos.map(hcGastoHTML).join('');
   if(hc.min){
-    if(!elegidos.length && !marcados.length) h += `<div class="hc-vacio">Lista minimizada. Toca «Mostrar todos» para elegir gastos.</div>`;
+    if(!elegidos.length && !marcados.length && !debidos.length) h += `<div class="hc-vacio">Lista minimizada. Toca «Mostrar todos» para elegir gastos.</div>`;
   } else {
     h += `<div class="hc-grupo">${elegidos.length ? 'Por elegir' : 'Elige los que se van a repartir'}${t ? ` · ${resto.length} encontrados` : ''}</div>`;
     h += resto.length ? resto.map(hcGastoHTML).join('') : `<div class="hc-vacio">Ningún gasto coincide con «${esc(hc.q)}».</div>`;
@@ -5640,8 +5752,8 @@ function hcBarraHTML(r){
   </div>`;
 }
 function hcMinimizar(){ hc.min = !hc.min; renderHacerCuentas(); }
-function hcElegirMarcados(){
-  gastosParaCuentas().filter(g=>g.porDividir).forEach(g=>{ hc.sel[g.id] = true; });
+function hcElegirMarcados(tipo){
+  gastosParaCuentas().filter(g=>tipo==='debe' ? g.loDebe : (g.porDividir && !g.loDebe)).forEach(g=>{ hc.sel[g.id] = true; });
   if(hc.modo==='libre') hcRecalcularGlobal();
   renderHacerCuentas();
 }
@@ -5678,21 +5790,22 @@ function hcToggle(gid, on){
 function aplicarHacerCuentas(estado){
   const r = hcCalcular();
   if(!r.sel.length && !r.tc.length) return;
-  if(!hcSumaOk(hc.global) && r.sel.concat(r.tc).some(g=>!hc.propio[g.id])){ alert(`Los porcentajes suman ${hcSuma(hc.global)}%. Ajústalos para que sumen 100%.`); return; }
+  if(!hcSumaOk(hc.global) && r.sel.concat(r.tc).some(g=>!hcTienePropio(g.id))){ alert(`Los porcentajes suman ${hcSuma(hc.global)}%. Ajústalos para que sumen 100%.`); return; }
   const ref = col('liquidaciones').doc();
   const batch = lote();
   const detalle = r.sel.map(g=>{
-    const pc = { ...hcPctsDe(g.id) };
-    batch.update(col('gastos').doc(g.id), { quienPaga:'dividido', division:hc.part.slice(), porcentajes:pc, capa:'Pareja', liquidacionId:ref.id, porDividir:FieldValue.delete() });
+    const pc = { ...hcPctsDe(g.id) }, d = hcDestino(pc);
+    batch.update(col('gastos').doc(g.id), { quienPaga:d.valor, division:d.division, porcentajes:d.porcentajes, capa: d.valor==='dividido' ? 'Pareja' : 'Personal',
+      liquidacionId:ref.id, porDividir:FieldValue.delete(), loDebe:FieldValue.delete() });
     return { id:g.id, descripcion:g.descripcion||'', monto:Number(g.monto||0), fecha:g.fecha,
-      prev:{ quienPaga:g.quienPaga, division:g.division||null, porcentajes:g.porcentajes||null, capa:g.capa||'Pareja', porDividir:!!g.porDividir }, porcentajes:pc };
+      prev:{ quienPaga:g.quienPaga, division:g.division||null, porcentajes:g.porcentajes||null, capa:g.capa||'Pareja', porDividir:!!g.porDividir, loDebe:g.loDebe||null }, porcentajes:pc };
   });
   // Compras con tarjeta: se cambia a quién le toca pagarlas; el dinero se mueve al debitar el corte.
   r.tc.forEach(g=>{
-    const pc = { ...hcPctsDe(g.id) };
-    batch.update(col('tarjeta_gastos').doc(g.id), { quien:'dividido', division:hc.part.slice(), porcentajes:pc, liquidacionId:ref.id, porDividir:FieldValue.delete() });
+    const pc = { ...hcPctsDe(g.id) }, d = hcDestino(pc);
+    batch.update(col('tarjeta_gastos').doc(g.id), { quien:d.valor, division:d.division, porcentajes:d.porcentajes, liquidacionId:ref.id, porDividir:FieldValue.delete(), loDebe:FieldValue.delete() });
     detalle.push({ id:g.id, coleccion:'tarjeta_gastos', descripcion:(g.descripcion||'') + ' (tarjeta)', monto:Number(g.monto||0), fecha:g.fecha,
-      prev:{ quien:g.quien, division:g.division||null, porcentajes:g.porcentajes||null, porDividir:!!g.porDividir }, porcentajes:pc });
+      prev:{ quien:g.quien, division:g.division||null, porcentajes:g.porcentajes||null, porDividir:!!g.porDividir, loDebe:g.loDebe||null }, porcentajes:pc });
   });
   batch.set(ref, { fecha:hoyISO(), estado: r.deudas.length ? estado : 'pagado', deudas:r.deudas, gastos:detalle,
     total:Math.round(r.total*100)/100, participantes:hc.part.slice(), createdAt: FieldValue.serverTimestamp() });
@@ -5723,13 +5836,13 @@ function deshacerCuentas(lid){
     if(x.coleccion==='tarjeta_gastos'){
       if(!tarjetaGastos.some(t=>t.id===x.id && !t.pagado)) return;
       batch.update(col('tarjeta_gastos').doc(x.id), { quien:x.prev.quien, division:x.prev.division||null, porcentajes:x.prev.porcentajes||null,
-        liquidacionId:FieldValue.delete(), porDividir: x.prev.porDividir ? true : FieldValue.delete() });
+        liquidacionId:FieldValue.delete(), porDividir: x.prev.porDividir ? true : FieldValue.delete(), loDebe: x.prev.loDebe || FieldValue.delete() });
       return;
     }
     if(!gastos.some(g=>g.id===x.id)) return;
     batch.update(col('gastos').doc(x.id), { quienPaga:x.prev.quienPaga, division:x.prev.division||null,
       porcentajes:x.prev.porcentajes||null, capa:x.prev.capa||'Pareja', liquidacionId:FieldValue.delete(),
-      porDividir: x.prev.porDividir ? true : FieldValue.delete() });
+      porDividir: x.prev.porDividir ? true : FieldValue.delete(), loDebe: x.prev.loDebe || FieldValue.delete() });
   });
   batch.delete(col('liquidaciones').doc(lid));
   batch.commit().catch(e=>alert("No se pudo deshacer: "+e.message));
@@ -6121,6 +6234,7 @@ function abrirCuadre(){
   let previo = null;
   try{ previo = JSON.parse(localStorage.getItem(cqKey())||'null'); }catch(e){}
   cq = (previo && Array.isArray(previo.items)) ? previo : { reales:{}, inclAhorro:{}, ajustar:{}, items:[] };
+  cqMigrarAhorro();
   document.getElementById('modalTitle').textContent = "⚖️ Cuadrar con el banco";
   renderCuadre();
   document.getElementById('modalOverlay').classList.add('active');
@@ -6131,7 +6245,7 @@ function cqNuevo(tipo, extra){
   const c1 = (cuentas.find(c=>c.id!==c0)||cuentas[0]||{}).id;
   if(tipo==='gasto') Object.assign(base, { descripcion:'', categoria:CATEGORIAS[0], duenio:c0, pagador:c0 });
   if(tipo==='ingreso') Object.assign(base, { descripcion:'', categoria:CATEGORIAS_INGRESO[0], cuenta:c0 });
-  if(tipo==='transfer') Object.assign(base, { motivo:'', desde:c0, hacia: cuentas.length>1 ? c1 : 'ah:'+c0 });
+  if(tipo==='transfer') Object.assign(base, { motivo:'', desde:c0, hacia: cuentas.length>1 ? c1 : CQ_AH });
   Object.assign(base, extra||{});
   cq.items.push(base);
   cqGuardarLocal(); renderCuadre();
@@ -6147,15 +6261,28 @@ function cqSet(id, campo, valor, repintar){
   cqGuardarLocal();
   if(repintar) renderCuadre(); else pintarResumenCuadre();
 }
-// Cada cuenta tiene su dinero ("X") y su ahorro ("ah:X"); en el cuadre son dos cuentas del banco aparte.
-const cqEsAh = k => String(k).startsWith('ah:');
-const cqPersona = k => cqEsAh(k) ? k.slice(3) : k;
-const cqNombre = k => cqEsAh(k) ? 'Ahorro de ' + nombreCuenta(cqPersona(k)) : nombreCuenta(k);
+// En el cuadre hay una cuenta del banco por persona y UN solo ahorro de los dos ("ah").
+// Por dentro la app sigue sabiendo cuánto aportó cada uno: el saldo del ahorro es la suma.
+const CQ_AH = 'ah';
+const cqEsAh = k => k===CQ_AH || String(k).startsWith('ah:');
+const cqPersona = k => String(k).startsWith('ah:') ? k.slice(3) : k;
+const cqNombre = k => cqEsAh(k) ? 'Ahorro (de los dos)' : nombreCuenta(k);
 const cqDom = k => String(k).replace(':','_');
+// Borradores viejos usaban "ah:X" (ahorro de cada uno): se pasan al ahorro único.
+function cqMigrarAhorro(){
+  const m = k => String(k||'').startsWith('ah:') ? CQ_AH : k;
+  cq.items.forEach(it=>['pagador','cuenta','desde','hacia'].forEach(c=>{ if(it[c]) it[c] = m(it[c]); }));
+  Object.keys(cq.reales).filter(k=>k.startsWith('ah:')).forEach(k=>{ if(cq.reales[CQ_AH]==null || cq.reales[CQ_AH]==='') cq.reales[CQ_AH] = cq.reales[k]; delete cq.reales[k]; });
+  Object.keys(cq.ajustar).filter(k=>k.startsWith('ah:')).forEach(k=>delete cq.ajustar[k]);
+}
+// Saldo del ahorro de los dos.
+function cqSaldoAhorro(){ return Math.round(cuentas.reduce((t,c)=>t+calcularAhorro(c.id).saldoAhorro,0)*100)/100; }
+// Reparte un monto del ahorro mitad y mitad (centavos exactos; la última cuenta absorbe el redondeo).
+function cqMitades(monto){ return repartoMonto('dividido', cuentas.map(c=>c.id), null, monto); }
 function tieneAhorro(id){
   return Math.abs(calcularAhorro(id).saldoAhorro)>0.004 || ahorros.some(a=>a.quien===id) || gastos.some(g=>g.ahorroDe===id) || ingresos.some(i=>i.ahorroA===id);
 }
-function cqLlaves(){ return cuentas.flatMap(c=>tieneAhorro(c.id) ? [c.id, 'ah:'+c.id] : [c.id]); }
+function cqLlaves(){ return cuentas.map(c=>c.id).concat(cuentas.some(c=>tieneAhorro(c.id)) ? [CQ_AH] : []); }
 function cqSetReal(cuenta, valor){
   const antes = (cq.reales[cuenta]??'')==='';
   cq.reales[cuenta] = valor; cqGuardarLocal();
@@ -6176,16 +6303,16 @@ function cqEfectos(it){
   }
   return ef;
 }
-function cqAhorroAparte(id){ const t = cq.reales['ah:'+id]; return t!=null && t!=='' && !isNaN(parseFloat(t)); }
+function cqAhorroAparte(){ const t = cq.reales[CQ_AH]; return t!=null && t!=='' && !isNaN(parseFloat(t)); }
 function cqCalcular(){
   return cqLlaves().map(k=>{
-    const id = cqPersona(k), s = calcularSaldo(id);
-    const antes = cqEsAh(k) ? Math.round(s.saldoAhorro*100)/100 : s.total;
+    const ah = k===CQ_AH, s = ah ? { total:0, saldoAhorro:cqSaldoAhorro() } : calcularSaldo(k);
+    const antes = ah ? s.saldoAhorro : s.total;
     const efecto = cq.items.reduce((t,it)=>t+(cqEfectos(it)[k]||0), 0);
     const despues = Math.round((antes + efecto)*100)/100;
     const realTxt = cq.reales[k];
     const hayReal = realTxt!=null && realTxt!=='' && !isNaN(parseFloat(realTxt));
-    const incl = !cqEsAh(k) && cq.inclAhorro[k] && !cqAhorroAparte(k);
+    const incl = !ah && cq.inclAhorro[k] && !cqAhorroAparte();
     const real = hayReal ? parseFloat(realTxt) - (incl ? s.saldoAhorro : 0) : null;
     const dif = hayReal ? Math.round((real - despues)*100)/100 : null;
     return { id:k, antes, efecto:Math.round(efecto*100)/100, despues, real, dif, saldoAhorro:s.saldoAhorro };
@@ -6205,25 +6332,27 @@ function pintarResumenCuadre(){
         : f.dif>0 ? `<span class="cq-mal">Hay <b>${q(f.dif)}</b> de más en el banco</span><small>Falta anotar un ingreso, o sobra un gasto</small>`
         : `<span class="cq-mal">Faltan <b>${q(-f.dif)}</b> en el banco</span><small>Falta anotar un gasto, o sobra un ingreso</small>`;
     }
-    return `<div class="cq-cuenta ${cqEsAh(f.id)?'ah':''}" style="${fondoCuenta(cqPersona(f.id))}">
+    const porRep = cqEsAh(f.id) ? cuentas.map(c=>({ c, m:porReponerDe(c.id) })).filter(x=>x.m>0.004) : [];
+    return `<div class="cq-cuenta ${cqEsAh(f.id)?'ah':''}" style="${cqEsAh(f.id) ? 'background:var(--card,#fff);' : fondoCuenta(f.id)}">
       <div class="cq-nombre">${cqEsAh(f.id)?ic('ahorro',14)+' ':''}${esc(cqNombre(f.id))}</div>
       <div class="cq-linea"><span>En la app</span><span class="num">${q(f.antes)}${Math.abs(f.efecto)>=0.01?` → <b>${q(f.despues)}</b>`:''}</span></div>
       <div class="cq-linea"><span>En el banco</span><span class="num">${f.real!=null?q(f.real):'—'}</span></div>
       <div class="cq-estado">${estado}</div>
+      ${porRep.length ? `<small class="cq-nota">Por reponer: ${porRep.map(x=>`${esc(x.c.nombre)} ${q(x.m)}`).join(' · ')}</small>` : ''}
     </div>`;
   }).join('');
   const n = cq.items.length;
   const pend = filas.filter(f=>f.dif!=null && Math.abs(f.dif)>=0.01);
   const aj = document.getElementById('cuadreAjustes');
   if(aj) aj.innerHTML = pend.map(f=>`<div class="field-check"><input type="checkbox" id="cq_aj_${cqDom(f.id)}" ${cq.ajustar[f.id]?'checked':''} onchange="cqSetFlag('ajustar','${f.id}',this.checked)">
-      <label for="cq_aj_${cqDom(f.id)}">Anotar la diferencia que queda en ${esc(cqNombre(f.id))} (${q(f.dif)}) como ajuste de saldo</label></div>`).join('');
+      <label for="cq_aj_${cqDom(f.id)}">Anotar la diferencia que queda en ${esc(cqNombre(f.id))} (${q(f.dif)}) como ajuste de saldo${cqEsAh(f.id) && cuentas.length>1 ? ', mitad y mitad' : ''}</label></div>`).join('');
   const btn = document.getElementById('cuadreGuardar');
   const nAj = pend.filter(f=>cq.ajustar[f.id]).length;
   if(btn){ btn.disabled = !(n||nAj); btn.textContent = `Guardar todo${n?` (${n} movimiento${n===1?'':'s'})`:''}${nAj?` + ${nAj} ajuste${nAj===1?'':'s'}`:''}`; }
 }
 // Lista de cuentas del banco: el dinero de cada uno y, aparte, su ahorro.
 function cqSelCuenta(itemId, campo, valor, repintar){
-  const llaves = cuentas.flatMap(c=>[c.id, 'ah:'+c.id]);
+  const llaves = cuentas.map(c=>c.id).concat([CQ_AH]);
   return `<select onchange="cqSet('${itemId}','${campo}',this.value${repintar?',true':''})">${llaves.map(k=>`<option value="${k}" ${k===valor?'selected':''}>${esc(cqNombre(k))}</option>`).join('')}</select>`;
 }
 function cqItemHTML(it){
@@ -6243,16 +6372,22 @@ function cqItemHTML(it){
   if(it.tipo==='ingreso') return `<div class="cq-item"><div class="cq-item-top"><b>💵 Ingreso</b>${quitar}</div>
       <label class="cq-full">Descripción<input value="${esc(it.descripcion)}" placeholder="Ej. Me pagaron" onchange="cqSet('${it.id}','descripcion',this.value)"></label>
       <div class="cq-grid"><label>Monto Q${monto}</label><label>Fecha${fecha}</label>
-      <label>¿A qué cuenta?${cqSelCuenta(it.id,'cuenta',it.cuenta)}</label>
-      <label>Categoría<select onchange="cqSet('${it.id}','categoria',this.value)">${opcionesCategoria(CATEGORIAS_INGRESO, it.categoria)}</select></label></div></div>`;
-  const otro = it.pagador && cqPersona(it.pagador)!==it.duenio;
+      <label>¿A qué cuenta?${cqSelCuenta(it.id,'cuenta',it.cuenta,true)}</label>
+      <label>Categoría<select onchange="cqSet('${it.id}','categoria',this.value)">${opcionesCategoria(CATEGORIAS_INGRESO, it.categoria)}</select></label></div>
+      ${cqEsAh(it.cuenta) && cuentas.length>1 ? '<small class="cq-nota">Entra al ahorro de los dos: se anota mitad y mitad.</small>' : ''}</div>`;
+  const delAh = cqEsAh(it.pagador);
+  const otro = it.pagador && !delAh && it.pagador!==it.duenio;
+  const rep = it.repone==null ? '' : it.repone;
+  const selRep = delAh ? `<label class="cq-full">¿Quién lo repone al ahorro?<select onchange="cqSet('${it.id}','repone',this.value)">${[['', 'El mismo que lo gastó']].concat(cuentas.length>1 ? cuentas.map(c=>[c.id, 'Lo repone '+c.nombre]) : []).concat([['nadie', 'Nadie, no hay que reponerlo']]).map(([k,t])=>`<option value="${k}" ${k===rep?'selected':''}>${esc(t)}</option>`).join('')}</select></label>` : '';
   return `<div class="cq-item"><div class="cq-item-top"><b>🧾 Gasto</b>${quitar}</div>
       <label class="cq-full">Descripción<input value="${esc(it.descripcion)}" placeholder="Ej. Gasolina" onchange="cqSet('${it.id}','descripcion',this.value)"></label>
       <div class="cq-grid"><label>Monto Q${monto}</label><label>Fecha${fecha}</label>
-      <label>¿De quién es?<select onchange="cqSet('${it.id}','duenio',this.value,true)">${cuentas.map(c=>`<option value="${c.id}" ${c.id===it.duenio?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></label>
+      <label>${delAh?'¿Quién lo gastó?':'¿De quién es?'}<select onchange="cqSet('${it.id}','duenio',this.value,true)">${cuentas.map(c=>`<option value="${c.id}" ${c.id===it.duenio?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></label>
       <label>¿De qué cuenta salió?${cqSelCuenta(it.id,'pagador',it.pagador||it.duenio,true)}</label></div>
       <label class="cq-full">Categoría<select onchange="cqSet('${it.id}','categoria',this.value)">${opcionesCategoria(CATEGORIAS, it.categoria)}</select></label>
-      ${otro?`<small class="cq-nota">Se paga con ${esc(cqNombre(it.pagador))}, pero el gasto es de ${esc(nombreCuenta(it.duenio))}: se anota como que ${esc(nombreCuenta(cqPersona(it.pagador)))} le pasó ese dinero y ${esc(nombreCuenta(it.duenio))} lo gastó.</small>`:''}</div>`;
+      ${selRep}
+      ${delAh?`<small class="cq-nota">Sale del ahorro de los dos. ${rep==='nadie' ? 'No queda pendiente de reponer.' : `Queda pendiente: ${esc(nombreCuenta(rep||it.duenio))} lo repone al ahorro.`}</small>`:''}
+      ${otro?`<small class="cq-nota">Se paga con ${esc(cqNombre(it.pagador))}, pero el gasto es de ${esc(nombreCuenta(it.duenio))}: se anota como que ${esc(nombreCuenta(it.pagador))} le pasó ese dinero y ${esc(nombreCuenta(it.duenio))} lo gastó.</small>`:''}</div>`;
 }
 function renderCuadre(){
   const body = document.getElementById('modalBody'); if(!body || !cq) return;
@@ -6260,16 +6395,16 @@ function renderCuadre(){
   const yaEnBorrador = new Set(cq.items.filter(x=>x.tipo==='sub').map(x=>x.subId));
   const subsPend = suscripciones.filter(s=>subPendienteMes(s) && !yaEnBorrador.has(s.id));
   body.innerHTML = `
-    ${ayuda('1) Escribe cuánto hay de verdad en el banco de cada cuenta. 2) Agrega lo que faltaba anotar: gastos, ingresos, transferencias o suscripciones que ya se cobraron. Arriba ves cómo se mueve la diferencia con cada cosa. 3) Cuando cuadre, toca "Guardar todo". Nada se anota antes. Si cierras esta ventana, tu borrador se queda guardado en este celular. Las compras con tarjeta de crédito no salen del banco: esas se anotan en Pagos → Tarjeta.', '¿Cómo funciona?')}
+    ${ayuda('1) Escribe cuánto hay de verdad en el banco de cada cuenta y en el ahorro de los dos. 2) Agrega lo que faltaba anotar: gastos, ingresos, transferencias o suscripciones que ya se cobraron. Arriba ves cómo se mueve la diferencia con cada cosa. 3) Cuando cuadre, toca "Guardar todo". Nada se anota antes. Si cierras esta ventana, tu borrador se queda guardado en este celular. Las compras con tarjeta de crédito no salen del banco: esas se anotan en Pagos → Tarjeta.', '¿Cómo funciona?')}
     <div class="cq-reales">${cuentas.map(c=>{
-      const ah = calcularSaldo(c.id).saldoAhorro, conAh = tieneAhorro(c.id);
+      const ah = calcularSaldo(c.id).saldoAhorro;
       return `<div class="field" style="margin-bottom:8px;"><label>Banco de ${esc(c.nombre)} (Q)</label>
         <input type="number" step="0.01" inputmode="decimal" placeholder="¿Cuánto hay?" value="${cq.reales[c.id]??''}" oninput="cqSetReal('${c.id}', this.value)">
-        ${ah>0.004 && !cqAhorroAparte(c.id)?`<div class="field-check" style="margin:6px 0 0;"><input type="checkbox" id="cq_ah_${c.id}" ${cq.inclAhorro[c.id]?'checked':''} onchange="cqSetFlag('inclAhorro','${c.id}',this.checked)"><label for="cq_ah_${c.id}">Ese monto incluye lo ahorrado (${q(ah)})</label></div>`:''}
-      </div>
-      ${conAh?`<div class="field cq-real-ah" style="margin-bottom:8px;"><label>${ic('ahorro',13)} Ahorro de ${esc(c.nombre)} (Q)</label>
-        <input type="number" step="0.01" inputmode="decimal" placeholder="Si tu ahorro está en otra cuenta del banco" value="${cq.reales['ah:'+c.id]??''}" oninput="cqSetReal('ah:${c.id}', this.value)"></div>`:''}`;
-    }).join('')}</div>
+        ${ah>0.004 && !cqAhorroAparte()?`<div class="field-check" style="margin:6px 0 0;"><input type="checkbox" id="cq_ah_${c.id}" ${cq.inclAhorro[c.id]?'checked':''} onchange="cqSetFlag('inclAhorro','${c.id}',this.checked)"><label for="cq_ah_${c.id}">Ese monto incluye lo ahorrado (${q(ah)})</label></div>`:''}
+      </div>`;
+    }).join('')}
+    ${cqLlaves().includes(CQ_AH)?`<div class="field cq-real-ah" style="margin-bottom:8px;"><label>${ic('ahorro',13)} Ahorro de los dos (Q)</label>
+        <input type="number" step="0.01" inputmode="decimal" placeholder="Si el ahorro está en otra cuenta del banco" value="${cq.reales[CQ_AH]??''}" oninput="cqSetReal(CQ_AH, this.value)"></div>`:''}</div>
     <div id="cuadreResumen" class="cq-resumen"></div>
 
     <div class="section-title" style="margin-top:14px;"><h2 style="font-size:16px;">Lo que faltaba anotar</h2></div>
@@ -6313,22 +6448,25 @@ function guardarCuadre(){
   const batch = lote(), ts = ()=>FieldValue.serverTimestamp();
   items.forEach(it=>{
     if(it.tipo==='gasto'){
-      const pag = it.pagador || it.duenio, pagP = cqPersona(pag);
-      const mismoAhorro = cqEsAh(pag) && pagP===it.duenio;
-      batch.set(col('gastos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, quienPaga:it.duenio, division:null, porcentajes:null,
-        categoria:it.categoria, capa:'Personal', ...(mismoAhorro ? { ahorroDe:it.duenio } : {}), createdAt:ts() });
-      if(!mismoAhorro && pag!==it.duenio){
-        if(cqEsAh(pag)) cqAhorroBatch(batch, 'Retiro', pagP, it.monto, it.fecha, `Para pagar: ${it.descripcion||'gasto'}`);
-        if(pagP!==it.duenio) cqTransferBatch(batch, { desde:pagP, hacia:it.duenio, monto:it.monto, fecha:it.fecha,
+      const pag = it.pagador || it.duenio;
+      if(cqEsAh(pag)){
+        // Del ahorro de los dos: baja la parte de quien lo gastó y queda pendiente que alguien lo reponga.
+        const rep = it.repone==='nadie' ? null : (it.repone || it.duenio);
+        batch.set(col('gastos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, quienPaga:it.duenio, division:null, porcentajes:null,
+          categoria:it.categoria, capa:'Personal', ahorroDe:it.duenio, ...(rep ? { reponeAhorro:rep } : {}), createdAt:ts() });
+      } else {
+        batch.set(col('gastos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, quienPaga:it.duenio, division:null, porcentajes:null,
+          categoria:it.categoria, capa:'Personal', createdAt:ts() });
+        if(pag!==it.duenio) cqTransferBatch(batch, { desde:pag, hacia:it.duenio, monto:it.monto, fecha:it.fecha,
           motivo:`Pagó ${cqNombre(pag)}: ${it.descripcion||'gasto'}` });
       }
     } else if(it.tipo==='ingreso'){
-      const p = cqPersona(it.cuenta);
-      batch.set(col('ingresos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, persona:p, categoria:it.categoria,
-        ...(cqEsAh(it.cuenta) ? { ahorroA:p } : {}), createdAt:ts() });
+      if(cqEsAh(it.cuenta)) cqMitades(it.monto).forEach(r=>{ if(r.monto>0) batch.set(col('ingresos').doc(), { descripcion:it.descripcion||'', monto:r.monto, fecha:it.fecha,
+        persona:r.id, ahorroA:r.id, categoria:it.categoria, createdAt:ts() }); });
+      else batch.set(col('ingresos').doc(), { descripcion:it.descripcion||'', monto:it.monto, fecha:it.fecha, persona:it.cuenta, categoria:it.categoria, createdAt:ts() });
     } else if(it.tipo==='transfer'){
-      // Entre el dinero y el ahorro de una persona es un aporte o un retiro; entre personas, una transferencia.
-      const de = cqPersona(it.desde), a = cqPersona(it.hacia);
+      // Hacia o desde el ahorro de los dos es un aporte o un retiro de la otra cuenta; entre personas, una transferencia.
+      const de = cqEsAh(it.desde) ? it.hacia : it.desde, a = cqEsAh(it.hacia) ? it.desde : it.hacia;
       if(cqEsAh(it.desde)) cqAhorroBatch(batch, 'Retiro', de, it.monto, it.fecha, it.motivo || '');
       if(de!==a) cqTransferBatch(batch, { ...it, desde:de, hacia:a });
       if(cqEsAh(it.hacia)) cqAhorroBatch(batch, 'Aporte', a, it.monto, it.fecha, it.motivo || '');
@@ -6341,10 +6479,15 @@ function guardarCuadre(){
     }
   });
   ajustes.forEach(f=>{
-    const p = cqPersona(f.id), ah = cqEsAh(f.id);
-    const base = { descripcion:'Ajuste de saldo: cuadre con el banco' + (ah ? ' (ahorro)' : ''), monto:Math.abs(f.dif), fecha:hoyISO(), categoria:CAT_AJUSTE, origen:'ajuste', createdAt:ts() };
-    if(f.dif>0) batch.set(col('ingresos').doc(), { ...base, persona:p, ...(ah ? { ahorroA:p } : {}) });
-    else batch.set(col('gastos').doc(), { ...base, quienPaga:p, division:null, porcentajes:null, capa:'Personal', ...(ah ? { ahorroDe:p } : {}) });
+    const ah = cqEsAh(f.id);
+    // El ajuste del ahorro de los dos se reparte mitad y mitad.
+    const partes = ah ? cqMitades(Math.abs(f.dif)) : [{ id:f.id, monto:Math.abs(f.dif) }];
+    partes.filter(r=>r.monto>0).forEach(r=>{
+      const p = r.id;
+      const base = { descripcion:'Ajuste de saldo: cuadre con el banco' + (ah ? ' (ahorro)' : ''), monto:r.monto, fecha:hoyISO(), categoria:CAT_AJUSTE, origen:'ajuste', createdAt:ts() };
+      if(f.dif>0) batch.set(col('ingresos').doc(), { ...base, persona:p, ...(ah ? { ahorroA:p } : {}) });
+      else batch.set(col('gastos').doc(), { ...base, quienPaga:p, division:null, porcentajes:null, capa:'Personal', ...(ah ? { ahorroDe:p } : {}) });
+    });
   });
   batch.commit().then(()=>{ cqBorrarLocal(); cq = null; closeModal(); }).catch(e=>alert("No se pudo guardar: "+e.message));
 }
