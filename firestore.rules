@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Ayudantes ----------
+    // La cuenta "hogar" (Oliver y Katerine), con usuario y clave.
+    function esHogar() {
+      return request.auth != null
+        && request.auth.token.email == 'hogar@cajeroko.app'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function esDueno(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // Cuentas de usuario y clave creadas antes (no usan invitación).
+    function conClave() {
+      return request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function rutaEspacio(uid) {
+      return /databases/$(database)/documents/espacios/$(uid);
+    }
+    function rutaInvitacion(codigo) {
+      return /databases/$(database)/documents/invitaciones/$(codigo);
+    }
+
+    // ---------- 1) El espacio de hogar: las colecciones de siempre ----------
+    match /{coleccion}/{docId} {
+      allow read, write: if esHogar() && !(coleccion in ['espacios', 'invitaciones']);
+    }
+
+    // ---------- 2) Invitaciones: solo hogar las crea, ve y borra ----------
+    // Una persona invitada solo puede leer la suya (sabiendo el código) y marcarla como usada,
+    // en el mismo paso en que crea su espacio.
+    match /invitaciones/{codigo} {
+      allow list, create, delete: if esHogar();
+      allow get: if request.auth != null;
+      allow update: if esHogar() || (
+        request.auth != null
+        && resource.data.usada == false
+        && request.resource.data.usada == true
+        && request.resource.data.usadaPor == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usada', 'usadaPor', 'usadaEn', 'usadaEmail'])
+        && getAfter(rutaEspacio(request.auth.uid)).data.invitacion == codigo
+      );
+    }
+
+    // ---------- 3) Espacios personales: cada quien solo el suyo ----------
+    match /espacios/{uid} {
+      allow get: if esDueno(uid);
+      allow create: if esDueno(uid) && (
+        conClave()
+        || (request.resource.data.invitacion is string
+            && request.resource.data.invitacion.matches('^[A-Z0-9]{8}$')
+            && getAfter(rutaInvitacion(request.resource.data.invitacion)).data.usadaPor == request.auth.uid)
+      );
+      allow update: if esDueno(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clave', 'recuperacion']);
+
+      match /{coleccion}/{docId} {
+        allow read, write: if esDueno(uid) && (conClave() || exists(rutaEspacio(uid)));
+      }
+    }
+  }
+}
