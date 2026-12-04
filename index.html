@@ -5889,11 +5889,129 @@ function aplicarHacerCuentas(estado){
     detalle.push({ id:g.id, coleccion:'tarjeta_gastos', descripcion:(g.descripcion||'') + ' (tarjeta)', monto:Number(g.monto||0), fecha:g.fecha,
       prev:{ quien:g.quien, division:g.division||null, porcentajes:g.porcentajes||null, porDividir:!!g.porDividir, loDebe:g.loDebe||null }, porcentajes:pc });
   });
-  batch.set(ref, { fecha:hoyISO(), estado: r.deudas.length ? estado : 'pagado', deudas:r.deudas, gastos:detalle,
-    total:Math.round(r.total*100)/100, participantes:hc.part.slice(), createdAt: FieldValue.serverTimestamp() });
+  // Foto de cómo estaba y cómo queda el libre de cada uno, para el resumen en imagen.
+  const quienes = cuentas.filter(c=>hc.part.includes(c.id) || r.pago[c.id]>0).map(c=>c.id);
+  const resumen = { antes:{}, despues:{} };
+  quienes.forEach(id=>{ resumen.antes[id] = Math.round(r.antes[id]*100)/100; resumen.despues[id] = r.despues[id]; });
+  const liq = { fecha:hoyISO(), estado: r.deudas.length ? estado : 'pagado', deudas:r.deudas, gastos:detalle,
+    total:Math.round(r.total*100)/100, participantes:hc.part.slice(), resumen };
+  batch.set(ref, { ...liq, createdAt: FieldValue.serverTimestamp() });
   batch.commit().catch(e=>alert("No se pudieron aplicar las cuentas: "+e.message));
   hc = null;
-  closeModal();
+  abrirResumenCuentas(liq);
+}
+
+// ================= RESUMEN EN IMAGEN (para compartir) =================
+// Después de hacer cuentas se dibuja una imagen corta: cuánto había, lo que más movió y cuánto hay ahora.
+let resumenBlob = null;
+function rcRect(x, cx, cy, w, h, r){
+  x.beginPath(); x.moveTo(cx+r, cy); x.arcTo(cx+w, cy, cx+w, cy+h, r); x.arcTo(cx+w, cy+h, cx, cy+h, r);
+  x.arcTo(cx, cy+h, cx, cy, r); x.arcTo(cx, cy, cx+w, cy, r); x.closePath();
+}
+function rcCorta(x, t, max){
+  if(x.measureText(t).width<=max) return t;
+  while(t.length>1 && x.measureText(t+'…').width>max) t = t.slice(0,-1);
+  return t+'…';
+}
+function rcRepartoTxt(g){
+  const pc = Object.entries(g.porcentajes||{}).filter(([,p])=>Number(p)>0);
+  if(pc.length===1) return 'Todo de ' + nombreCuenta(pc[0][0]);
+  return pc.map(([id,p])=>nombreCuenta(id)+' '+p+'%').join(' · ');
+}
+function dibujarResumenCuentas(l){
+  const W = 1080, P = 64, font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const res = l.resumen || null;
+  const ids = res ? Object.keys(res.antes||{}).filter(id=>cuentaPorId(id)) : [];
+  const top = (l.gastos||[]).slice().sort((a,b)=>Number(b.monto||0)-Number(a.monto||0)).slice(0,3);
+  const deudas = l.deudas||[];
+  const H = 250 + (ids.length ? 90 + ids.length*210 : 0) + (top.length ? 90 + top.length*120 : 0) + 90 + Math.max(1,deudas.length)*70 + 80;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const F = (peso, tam)=>{ x.font = `${peso} ${tam}px ${font}`; };
+  // Fondo
+  x.fillStyle = '#f6f4ef'; x.fillRect(0,0,W,H);
+  // Encabezado
+  const c0 = ids[0] ? colorCuenta(ids[0])[0] : '#4f6bed', c1 = ids[1] ? colorCuenta(ids[1])[0] : c0;
+  const gr = x.createLinearGradient(0,0,W,0); gr.addColorStop(0,c0); gr.addColorStop(1,c1);
+  x.fillStyle = gr; x.fillRect(0,0,W,200);
+  x.fillStyle = '#fff'; F(700,56); x.fillText('Hicimos cuentas', P, 92);
+  F(600,32); x.fillText(`${fmtFecha(l.fecha)} · ${(l.gastos||[]).length} gasto${(l.gastos||[]).length===1?'':'s'} · ${q(l.total)}`, P, 148);
+  let y = 250;
+  const titulo = t=>{ x.fillStyle = '#6b6b6b'; F(700,30); x.fillText(t.toUpperCase(), P, y); y += 30; };
+  // Antes → ahora de cada uno
+  if(ids.length){
+    titulo('Libre de cada uno');
+    const max = Math.max(1, ...ids.map(id=>Math.max(Math.abs(res.antes[id]||0), Math.abs(res.despues[id]||0))));
+    ids.forEach(id=>{
+      const a = Number(res.antes[id]||0), d = Number(res.despues[id]||0), dif = Math.round((d-a)*100)/100, col = colorCuenta(id)[0];
+      y += 20; x.fillStyle = '#fff'; rcRect(x, P, y, W-2*P, 176, 28); x.fill();
+      x.fillStyle = col; x.beginPath(); x.arc(P+40, y+44, 14, 0, 7); x.fill();
+      x.fillStyle = '#222'; F(700,38); x.fillText(rcCorta(x, nombreCuenta(id), 420), P+66, y+57);
+      F(700,34); x.textAlign = 'right';
+      x.fillStyle = dif<0 ? '#c0392b' : dif>0 ? '#1e8e5a' : '#6b6b6b';
+      x.fillText(dif===0 ? 'sin cambio' : (dif>0?'+ ':'− ')+q(Math.abs(dif)), W-P-32, y+57); x.textAlign = 'left';
+      const bw = W-2*P-64-260, bx = P+32+260;
+      [[a,'Antes','#c9c5bc'],[d,'Ahora',col]].forEach(([v,et,c],k)=>{
+        const by = y+86+k*38;
+        x.fillStyle = '#6b6b6b'; F(600,26); x.fillText(et, P+32, by+22);
+        x.fillStyle = '#222'; F(700,28); x.fillText(q(v), P+120, by+22);
+        x.fillStyle = '#efece6'; rcRect(x, bx, by, bw, 26, 13); x.fill();
+        x.fillStyle = v<0 ? '#c0392b' : c; rcRect(x, bx, by, Math.max(26, bw*Math.min(1,Math.abs(v)/max)), 26, 13); x.fill();
+      });
+      y += 186;
+    });
+    y += 40;
+  }
+  // Lo que más movió
+  if(top.length){
+    titulo('Lo que más movió');
+    top.forEach(g=>{
+      y += 16; x.fillStyle = '#fff'; rcRect(x, P, y, W-2*P, 100, 24); x.fill();
+      x.fillStyle = '#222'; F(700,34); x.fillText(rcCorta(x, g.descripcion||'(sin descripción)', 560), P+32, y+44);
+      x.fillStyle = '#6b6b6b'; F(600,26); x.fillText(rcCorta(x, rcRepartoTxt(g), 560), P+32, y+82);
+      x.fillStyle = '#222'; F(700,36); x.textAlign = 'right'; x.fillText(q(g.monto), W-P-32, y+62); x.textAlign = 'left';
+      y += 104;
+    });
+    y += 40;
+  }
+  // Quién le pasa a quién
+  titulo(deudas.length ? (l.estado==='pendiente' ? 'Falta pasar' : 'Ya se pasó') : 'Resultado');
+  y += 16;
+  x.fillStyle = deudas.length ? '#222' : '#1e8e5a'; rcRect(x, P, y, W-2*P, Math.max(1,deudas.length)*70+20, 28); x.fill();
+  x.fillStyle = '#fff'; F(700,36);
+  if(deudas.length) deudas.forEach((d,k)=>x.fillText(rcCorta(x, `${nombreCuenta(d.de)} → ${nombreCuenta(d.a)}: ${q(d.monto)}`, W-2*P-64), P+32, y+60+k*70));
+  else x.fillText('✓ Quedamos a mano', P+32, y+60);
+  y += Math.max(1,deudas.length)*70+20;
+  x.fillStyle = '#9a968e'; F(600,24); x.textAlign = 'center'; x.fillText('CaparaDos', W/2, H-40); x.textAlign = 'left';
+  return cv;
+}
+function abrirResumenCuentas(l){
+  if(typeof l==='string') l = liquidaciones.find(z=>z.id===l);
+  if(!l) return;
+  const cv = dibujarResumenCuentas(l);
+  resumenBlob = null;
+  cv.toBlob(b=>{ resumenBlob = b; }, 'image/png');
+  document.getElementById('modalTitle').textContent = "📸 Resumen de las cuentas";
+  const puede = !!(navigator.canShare && window.File && navigator.canShare({ files:[new File([''], 'a.png', {type:'image/png'})] }));
+  document.getElementById('modalBody').innerHTML = `
+    <img src="${cv.toDataURL('image/png')}" alt="Resumen de las cuentas" style="width:100%; border-radius:16px; display:block; margin-bottom:12px;">
+    ${l.resumen ? '' : '<div class="hint" style="margin-bottom:10px;">Estas cuentas son de antes del resumen: no guardaron cuánto había antes.</div>'}
+    <div class="actions-row" style="flex-direction:column; gap:8px;">
+      ${puede ? `<button class="btn btn-primary" style="width:100%;" onclick="compartirResumen()">📤 Compartir (WhatsApp…)</button>` : ''}
+      <button class="btn ${puede?'btn-ghost':'btn-primary'}" style="width:100%;" onclick="guardarResumen('${l.fecha}')">💾 Guardar imagen</button>
+      <button class="btn btn-ghost" style="width:100%;" onclick="closeModal()">Listo</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function compartirResumen(){
+  if(!resumenBlob) return setTimeout(compartirResumen, 150);
+  const f = new File([resumenBlob], 'cuentas.png', { type:'image/png' });
+  navigator.share({ files:[f], title:'Hicimos cuentas' }).catch(()=>{});
+}
+function guardarResumen(fecha){
+  if(!resumenBlob) return setTimeout(()=>guardarResumen(fecha), 150);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(resumenBlob); a.download = `cuentas-${fecha||hoyISO()}.png`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
 }
 // Lo que una cuenta tiene "de más" o "de menos" en el banco por cuentas pendientes.
 function pendientePareja(id){
@@ -5948,6 +6066,7 @@ function tarjetaLiquidacionHTML(l){
       </div></details>
       <div class="actions-row">
         ${pend?`<button class="btn btn-ok btn-small" onclick="marcarCuentasPagadas('${l.id}')">💸 Ya pagó</button>`:''}
+        <button class="btn btn-ghost btn-small" onclick="abrirResumenCuentas('${l.id}')">📸 Resumen</button>
         <button class="btn btn-ghost btn-small" onclick="deshacerCuentas('${l.id}')">↩️ Deshacer</button>
       </div>
     </div>`;
