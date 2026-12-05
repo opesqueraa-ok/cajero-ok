@@ -4908,6 +4908,7 @@ function openAddModal(){
   }
   else { return; }
   document.getElementById('modalOverlay').classList.add('active');
+  activarAutoCategoria();
   setTimeout(pintarPistaSobre, 0);
 }
 function closeModal(){
@@ -6286,6 +6287,56 @@ function pintarPistaSobre(){
   if(id==='f_cat' || id==='f_cat2' || id==='f_catpct' || id==='f_monto' || id.startsWith('f_quien')) setTimeout(pintarPistaSobre, 0);
   if(id==='f_monto' && document.getElementById('cat2Box')) pintarRepartoCat();
 }));
+
+// ================= CATEGORÍA AUTOMÁTICA =================
+// Al escribir la descripción de un gasto, ingreso o compra nueva, sugiere la categoría
+// que más se usó antes con esa misma descripción (o una parecida). Si la persona cambia
+// la categoría a mano, ya no se toca.
+let autoCatSel = null, autoCatManual = false;
+function normDesc(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim(); }
+function activarAutoCategoria(){
+  autoCatSel = document.getElementById('f_desc') ? document.getElementById('f_cat') : null;
+  autoCatManual = false;
+}
+function sugerirCategoria(desc, permitidas){
+  const d = normDesc(desc); if(d.length < 3) return null;
+  const palabra = d.split(' ')[0];
+  const fuentes = [].concat(gastos, tarjetaGastos, ingresos);
+  const puntos = {};
+  fuentes.forEach(g=>{
+    const cat = g && g.categoria; if(!cat || cat===CAT_AJUSTE || !permitidas.includes(cat)) return;
+    const h = normDesc(g.descripcion); if(!h) return;
+    let p = 0;
+    if(h===d) p = 10;                                        // misma descripción
+    else if(h.startsWith(d) || d.startsWith(h)) p = 4;       // una empieza como la otra
+    else if(palabra.length>=3 && h.split(' ').includes(palabra)) p = 1; // comparten la primera palabra
+    if(p) puntos[cat] = (puntos[cat]||0) + p;
+  });
+  let mejor = null;
+  Object.keys(puntos).forEach(c=>{ if(!mejor || puntos[c] > puntos[mejor]) mejor = c; });
+  return mejor;
+}
+function aplicarAutoCategoria(){
+  const sel = document.getElementById('f_cat');
+  if(!sel || sel!==autoCatSel || autoCatManual) return;
+  const permitidas = [...sel.options].map(o=>o.value);
+  const cat = sugerirCategoria((document.getElementById('f_desc')||{}).value, permitidas);
+  let pista = document.getElementById('autoCatHint');
+  if(!cat){ if(pista) pista.textContent=''; return; }
+  if(sel.value !== cat){ sel.value = cat; sel.dispatchEvent(new Event('change', { bubbles:true })); }
+  if(!pista){
+    pista = document.createElement('div'); pista.id='autoCatHint'; pista.className='hint'; pista.style.margin='6px 0 0';
+    sel.insertAdjacentElement('afterend', pista);
+  }
+  pista.textContent = '✨ Sugerida por lo que anotaste antes. Puedes cambiarla.';
+}
+document.addEventListener('input', e=>{ if(e.target && e.target.id==='f_desc') aplicarAutoCategoria(); });
+document.addEventListener('change', e=>{
+  if(e.isTrusted && e.target && e.target.id==='f_cat' && e.target===autoCatSel){
+    autoCatManual = true;
+    const p = document.getElementById('autoCatHint'); if(p) p.textContent='';
+  }
+});
 
 // ================= HOY PUEDES GASTAR =================
 // Libre real = disponible − tarjeta por pagar (lo que ya está comprometido).
