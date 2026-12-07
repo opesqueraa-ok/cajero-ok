@@ -213,6 +213,15 @@
   .btn-danger{ background:var(--danger); color:#fff; }
   .btn-ok{ background:var(--ok); color:#fff; }
   .btn-small{ padding:8px 12px; font-size:12.5px; border-radius:10px; }
+  .hc-chips{ display:grid; grid-template-columns:repeat(auto-fit, minmax(92px, 1fr)); gap:8px; }
+  .hc-chip{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:70px; padding:10px 6px;
+    border-radius:16px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:var(--font);
+    font-size:12.5px; font-weight:700; cursor:pointer; line-height:1.15; text-align:center;
+    transition:transform 120ms ease-out, border-color 180ms, background-color 180ms, box-shadow 180ms; }
+  .hc-chip .hc-e{ font-size:22px; line-height:1; }
+  .hc-chip:active{ transform:scale(.95); }
+  .hc-chip.on{ border-color:transparent; color:#fff; background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 55%), var(--brand);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 16px rgba(var(--brand-rgb),.30); }
   .btn:focus-visible, .segmented button:focus-visible, nav.bottomnav button:focus-visible{ outline:2px solid var(--brand); outline-offset:2px; }
   #loginError{ color:var(--danger); font-size:13px; margin-top:10px; min-height:16px; font-weight:600; }
   .btn:disabled{ opacity:.55; cursor:default; transform:none; }
@@ -277,16 +286,41 @@
 
   main{ max-width:680px; margin:0 auto; padding:16px 16px 40px; }
 
-  .nav-fade{ position:fixed; left:0; right:0; bottom:0; height:calc(92px + env(safe-area-inset-bottom)); z-index:29; pointer-events:none;
+  .nav-fade{ position:fixed; left:0; right:0; bottom:0; transform:translateY(var(--vv-shift,0px)); height:calc(92px + env(safe-area-inset-bottom)); z-index:29; pointer-events:none;
     background:linear-gradient(to top, var(--bg) 40%, rgba(0,0,0,0)); }
   html[data-modo="claro"] .nav-fade{ background:linear-gradient(to top, var(--bg) 40%, rgba(245,245,245,0)); }
   html[data-modo="oscuro"] .nav-fade{ background:linear-gradient(to top, var(--bg) 40%, rgba(20,19,22,0)); }
   nav.bottomnav{
-    position:fixed; z-index:30; left:50%; transform:translateX(-50%);
+    position:fixed; z-index:30; left:50%; transform:translate3d(-50%, var(--vv-shift,0px), 0);
     bottom:calc(16px + env(safe-area-inset-bottom)); width:calc(100% - 36px); max-width:440px; height:64px;
-    background:var(--brand); border-radius:999px; padding:0 8px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.12);
+    border-radius:999px; padding:0 8px; isolation:isolate;
     display:flex; align-items:center; justify-content:space-around;
+  }
+  /* ---------- Liquid Glass ---------- */
+  nav.bottomnav, .fab, .modal .btn-primary, .glass-btn{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%, rgba(255,255,255,.10) 100%),
+      rgba(var(--brand-rgb),.62);
+    -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.05);
+    backdrop-filter: blur(22px) saturate(190%) brightness(1.05);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -1px 1px rgba(255,255,255,.18),
+      inset 0 0 18px rgba(255,255,255,.10),
+      0 10px 30px rgba(var(--brand-rgb),.28), 0 2px 6px rgba(0,0,0,.10);
+  }
+  nav.bottomnav::before, .fab::before{
+    content:""; position:absolute; inset:1px; border-radius:inherit; pointer-events:none; z-index:-1;
+    background: radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,.35), rgba(255,255,255,0) 60%);
+    mix-blend-mode:screen;
+  }
+  html[data-modo="oscuro"] nav.bottomnav, html[data-modo="oscuro"] .fab, html[data-modo="oscuro"] .modal .btn-primary{
+    border-color:rgba(255,255,255,.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 18px rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.45);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    nav.bottomnav, .fab, .modal .btn-primary{ background-color:var(--brand); }
   }
   nav.bottomnav button{
     flex:0 0 auto; height:48px; min-width:48px; background:none; border:none; color:rgba(255,255,255,.72); font-family:var(--font);
@@ -296,7 +330,10 @@
   }
   nav.bottomnav button .nav-lbl{ max-width:0; opacity:0; overflow:hidden; white-space:nowrap; transition:max-width 300ms ease-out, opacity 200ms ease-out, margin 300ms ease-out; }
   nav.bottomnav button:active{ transform:scale(.94); }
-  nav.bottomnav button.active{ color:var(--brand); background:#FFFFFF; padding:0 16px; }
+  nav.bottomnav button.active{ color:var(--brand); padding:0 16px;
+    background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.80));
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2px 6px rgba(var(--brand-rgb),.10), 0 4px 14px rgba(0,0,0,.14); }
+  html[data-modo="oscuro"] nav.bottomnav button.active{ color:var(--brand); }
   nav.bottomnav button.active .nav-lbl{ max-width:90px; opacity:1; margin-left:8px; }
 
   .view{ display:none; }
@@ -432,14 +469,15 @@
   .dot-lg{ display:inline-block; width:22px; height:22px; border-radius:50%; flex-shrink:0; }
 
   .fab{
-    position:fixed; right:18px; bottom:calc(94px + env(safe-area-inset-bottom)); z-index:31;
-    width:58px; height:58px; border-radius:50%; background:var(--brand); color:#fff;
+    position:fixed; right:18px; bottom:calc(94px + env(safe-area-inset-bottom)); z-index:31; isolation:isolate;
+    transform:translate3d(0, var(--vv-shift,0px), 0);
+    width:58px; height:58px; border-radius:50%; color:#fff;
     display:flex; align-items:center; justify-content:center; padding:0; line-height:0;
     border:none; cursor:pointer;
-    box-shadow: 0 4px 8px rgba(var(--brand-rgb),.25), 0 14px 28px rgba(var(--brand-rgb),.35);
-    transition: transform 100ms ease-out;
+    transition: transform 140ms ease-out;
   }
-  .fab:active{ transform:scale(.92); }
+  .fab:active{ transform:translate3d(0, var(--vv-shift,0px), 0) scale(.92); }
+  .modal .btn-primary{ color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.15); }
 
   /* ---------- Modal ---------- */
   .modal-overlay{
@@ -2419,9 +2457,17 @@ function casillaPorDividir(marcada, loDebe){
   const v = loDebe ? 'debe:'+loDebe : (marcada ? 'dividir' : '');
   const opc = [['', 'No, es de quien lo pagó'], ['dividir', 'Por dividir después (es de varios)']]
     .concat(cuentas.length>1 ? cuentas.map(c=>['debe:'+c.id, `Lo debe ${c.nombre} completo`]) : []);
-  return `<div class="field"><label>${ic('bandera',15)} ¿Hay que hacer cuentas con este gasto?</label>
-    <select id="f_marca">${opc.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${esc(t)}</option>`).join('')}</select>
-    <div class="hint" style="margin-top:6px;">Saldrá primero en "Hacer cuentas". "Lo debe…" es cuando lo pagó una cuenta (su banco o su tarjeta) pero el gasto es todo de otra: esa otra se lo devuelve completo.</div></div>`;
+  const vis = { '':['🙅','No'], 'dividir':['➗','Dividir'] };
+  const chips = opc.map(([k])=>{
+    const [e,t] = vis[k] || ['👉', 'Lo debe ' + nombreCuenta(k.slice(5))];
+    return `<button type="button" class="hc-chip${k===v?' on':''}" data-k="${k}" onclick="setMarca(this)"><span class="hc-e">${e}</span><span class="hc-t">${esc(t)}</span></button>`;
+  }).join('');
+  return `<div class="field"><label>🧮 ¿Hacer cuentas?</label>
+    <div class="hc-chips" id="marcaChips">${chips}</div><input type="hidden" id="f_marca" value="${v}"></div>`;
+}
+function setMarca(b){
+  document.getElementById('f_marca').value = b.dataset.k;
+  document.querySelectorAll('#marcaChips .hc-chip').forEach(x=>x.classList.toggle('on', x===b));
 }
 // Lee la marca. null si no hay campo; false si no se puede (alerta ya mostrada).
 function leerMarca(pagador){
@@ -2821,12 +2867,11 @@ function editarGasto(id){
     <div class="field"><label>Descripción</label><input id="f_desc" value="${esc(g.descripcion||'')}"></div>
     <div class="field"><label>Monto (Q)</label><input id="f_monto" type="number" step="0.01" inputmode="decimal" value="${g.monto}"></div>
     <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${g.fecha}"></div>
-    <div class="field"><label>¿Qué cuenta paga?</label>${selectorQuien('f_quien', g.quienPaga, g.division, true, 'sugerirCapaSegunQuien()', { porcentajes:g.porcentajes, devolver:{ valor:g.quienPaga, division:g.division, porcentajes:g.porcentajes, monto:g.monto } })}</div>
-    ${campoCapa(g.capa)}
+    <div class="field"><label>¿Qué cuenta paga?</label>${selectorQuien('f_quien', g.quienPaga, g.division, true, '', { porcentajes:g.porcentajes, devolver:{ valor:g.quienPaga, division:g.division, porcentajes:g.porcentajes, monto:g.monto } })}</div>
     ${campoCategorias(CATEGORIAS, g)}
     <div id="sobreHint"></div>
     <div class="field"><label>Hora de la compra (opcional)</label><input id="f_hora" type="time" value="${esc(g.hora||'')}"></div>
-    ${g.origen ? '' : campoOrigenGasto(g.ahorroDe ? 'ahorro' : 'normal', valorRepone(g))}
+    ${g.origen || !g.ahorroDe ? '' : campoOrigenGasto('ahorro', valorRepone(g))}
     ${g.ahorroDe ? campoMetaAhorro(g.metaId) : ''}
     ${g.liquidacionId ? '' : casillaPorDividir(g.porDividir, g.loDebe)}
     ${g.origen ? `<p class="hint">Este gasto viene de: ${esc(g.origen)}. Editarlo aquí no cambia el registro original.</p>` : ''}
@@ -2838,12 +2883,12 @@ function guardarEdicionGasto(id){
   const descripcion=document.getElementById('f_desc').value.trim();
   const monto=parseFloat(document.getElementById('f_monto').value);
   const fecha=document.getElementById('f_fecha').value;
-  const capa=document.getElementById('f_capa').value;
   const quien=leerQuien('f_quien'); if(!quien) return;
   const cats=leerCategorias();
   const marca=leerMarca(quien.valor); if(marca===false) return;
   if(!montoOk(monto)||!fecha){ alert("Falta la fecha o el monto (debe ser mayor a 0)."); return; }
   const g0 = gastos.find(x=>x.id===id) || {};
+  const capa = (quien.valor===g0.quienPaga && g0.capa) ? g0.capa : capaSegunQuien(quien.valor);
   // Si ya se repartió en "Hacer cuentas", conserva de qué ahorro salió.
   let ahorroDe = g0.ahorroDe || null;
   if(document.getElementById('f_origen')){
@@ -2858,6 +2903,8 @@ function guardarEdicionGasto(id){
     ...reponeUpdate(ahorroDe, g0), ...marcaUpdate(marca) });
   closeModal();
 }
+// La capa ya no se pregunta: compartido si se divide, personal si paga una sola cuenta.
+function capaSegunQuien(v){ return v==='dividido' ? 'Pareja' : 'Personal'; }
 function sugerirCapaSegunQuien(){
   const sel=document.getElementById('f_quien'), capa=document.getElementById('f_capa');
   if(!sel || !capa) return;
@@ -4819,11 +4866,9 @@ function openAddModal(){
       <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Súper, Gasolina..."></div>
       <div class="field"><label>Monto (Q)</label><input id="f_monto" type="number" step="0.01" inputmode="decimal" placeholder="0.00"></div>
       <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${hoyISO()}"></div>
-      <div class="field"><label>¿Qué cuenta paga?</label>${selectorQuien('f_quien', ultimaCuenta(), null, true, 'sugerirCapaSegunQuien()')}</div>
-      ${campoCapa('Personal')}
+      <div class="field"><label>¿Qué cuenta paga?</label>${selectorQuien('f_quien', ultimaCuenta(), null, true)}</div>
       ${campoCategorias(CATEGORIAS, null)}
       <div id="sobreHint"></div>
-      ${campoOrigenGasto('normal')}
       ${casillaPorDividir(false)}
       <button class="btn btn-primary" onclick="guardarGasto()">Guardar gasto</button>`;
   }
@@ -4911,6 +4956,30 @@ function openAddModal(){
   activarAutoCategoria();
   setTimeout(pintarPistaSobre, 0);
 }
+// iOS 26 (iPhone 15 Pro Max) a veces deja la pantalla "corrida" al cerrar el teclado y la barra
+// queda a media pantalla. Se mide lo que se ve de verdad y se recoloca la barra y el botón +.
+(function arreglarBarraIOS(){
+  const root = document.documentElement, vv = window.visualViewport;
+  const escribiendo = ()=>{ const a=document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='hidden'; };
+  function medir(){
+    if(escribiendo()){ root.style.setProperty('--vv-shift','0px'); return; }
+    let fondo = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const d = Math.round(fondo - window.innerHeight);
+    root.style.setProperty('--vv-shift', (d > 2 && d < 500 ? d : 0) + 'px');
+  }
+  function sacudir(){
+    // Empujoncito de 1px: obliga a Safari a recalcular la pantalla.
+    setTimeout(()=>{ const y=window.scrollY; window.scrollTo(window.scrollX, y+1); window.scrollTo(window.scrollX, y); medir(); }, 80);
+    setTimeout(medir, 400);
+  }
+  if(vv){ vv.addEventListener('resize', medir); vv.addEventListener('scroll', medir); }
+  window.addEventListener('resize', medir);
+  window.addEventListener('orientationchange', sacudir);
+  document.addEventListener('focusout', sacudir);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) sacudir(); });
+  window.addEventListener('pageshow', medir);
+  medir();
+})();
 function closeModal(){
   document.getElementById('modalOverlay').classList.remove('active');
   invitacionesAbierto = false;
@@ -4943,8 +5012,8 @@ function guardarGasto(){
   const descripcion=document.getElementById('f_desc').value.trim();
   const monto=parseFloat(document.getElementById('f_monto').value);
   const fecha=document.getElementById('f_fecha').value;
-  const capa=document.getElementById('f_capa').value;
   const quien=leerQuien('f_quien'); if(!quien) return;
+  const capa=capaSegunQuien(quien.valor);
   const cats=leerCategorias();
   const marca=leerMarca(quien.valor); if(marca===false) return;
   if(!montoOk(monto)||!fecha){ alert("Falta la fecha o el monto (debe ser mayor a 0)."); return; }
