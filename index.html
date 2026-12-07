@@ -853,6 +853,25 @@
   html[data-fondo="medianoche"] nav.bottomnav button.active{ color:#0A1640; }
   html[data-fondo="medianoche"] .fab{ background:#fff; color:#0A1640; border:none; box-shadow:0 14px 34px rgba(0,0,0,.35); }
   html[data-fondo="medianoche"] .fab::before{ display:none; }
+
+  /* Notas */
+  .nota-btn{ position:relative; }
+  .nota-badge{ position:absolute; top:-3px; right:-3px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#EF5A6F; color:#fff;
+    font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1; }
+  .nota-n{ display:inline-block; min-width:16px; padding:0 4px; border-radius:8px; background:var(--tag-bg); font-size:10.5px; margin-left:2px; }
+  .nota-nueva{ display:flex; gap:8px; margin-bottom:14px; }
+  .nota-nueva input{ flex:1; min-width:0; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--input-bg); color:var(--text);
+    font-family:var(--font); font-size:16px; font-weight:500; -webkit-appearance:none; appearance:none; }
+  .nota-lista{ display:flex; flex-direction:column; gap:8px; }
+  .nota{ display:flex; align-items:center; gap:12px; background:var(--card); border-radius:16px; padding:10px 10px 10px 12px; box-shadow:var(--shadow-sm); animation:fadeIn .2s ease; }
+  .nota-check{ width:26px; height:26px; border-radius:50%; border:2px solid var(--line); background:none; color:#fff; font-weight:800; font-size:14px; cursor:pointer; flex-shrink:0; padding:0;
+    display:flex; align-items:center; justify-content:center; transition:background-color 200ms, border-color 200ms, transform 120ms; }
+  .nota-check:active{ transform:scale(.88); }
+  .nota.hecha .nota-check{ background:var(--ok); border-color:var(--ok); }
+  .nota-txt{ flex:1; min-width:0; font-size:15px; font-weight:600; line-height:1.35; word-wrap:break-word; cursor:pointer; }
+  .nota.hecha .nota-txt{ text-decoration:line-through; color:var(--text-soft); }
+  .nota-borrar{ background:none; border:none; color:var(--text-soft); padding:6px; cursor:pointer; display:flex; }
+  html[data-fondo="medianoche"] .nota{ border:1px solid rgba(255,255,255,.12); }
 </style>
 </head>
 <body>
@@ -892,6 +911,7 @@
       </div>
     </div>
     <div class="top-actions">
+      <button class="top-btn nota-btn" onclick="abrirNotas()" aria-label="Notas"><svg class="ico ico-l" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span class="nota-badge" id="notasBadge" style="display:none;"></span></button>
       <button class="top-btn" onclick="abrirAjustes(false)" aria-label="Ajustes"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="top-btn" onclick="doLogout()" aria-label="Salir"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
@@ -901,15 +921,15 @@
     <!-- ============ MOVIMIENTOS ============ -->
     <section class="view" id="view-movimientos">
       <div class="segmented" id="movSegmented">
-        <button class="active" data-seg="ingresos" onclick="switchMovSegment('ingresos')">Ingresos</button>
-        <button data-seg="gastos" onclick="switchMovSegment('gastos')">Gastos</button>
+        <button class="active" data-seg="gastos" onclick="switchMovSegment('gastos')">Gastos</button>
+        <button data-seg="ingresos" onclick="switchMovSegment('ingresos')">Ingresos</button>
         <button data-seg="planificacion" onclick="switchMovSegment('planificacion')">Planes</button>
         <button data-seg="reembolsos" onclick="switchMovSegment('reembolsos')">Transferir</button>
       </div>
 
-      <div id="mov-ingresos" class="mov-panel"><div id="ingresosList"></div></div>
+      <div id="mov-ingresos" class="mov-panel" style="display:none;"><div id="ingresosList"></div></div>
 
-      <div id="mov-gastos" class="mov-panel" style="display:none;">
+      <div id="mov-gastos" class="mov-panel">
         <button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirHacerCuentas()">🧮 Hacer cuentas</button>
         <div id="cuentasPendientesBanner"></div>
         <div class="filtros-gastos" id="filtrosGastos">
@@ -952,11 +972,11 @@
     <!-- ============ AHORRO + METAS ============ -->
     <section class="view" id="view-ahorro">
       <div class="segmented" id="ahoSegmented">
-        <button class="active" data-seg="movs" onclick="switchAhoSegment('movs')">Ahorro</button>
-        <button data-seg="metas" onclick="switchAhoSegment('metas')">Metas</button>
+        <button class="active" data-seg="metas" onclick="switchAhoSegment('metas')">Metas</button>
+        <button data-seg="movs" onclick="switchAhoSegment('movs')">Ahorro</button>
       </div>
 
-      <div id="aho-movs" class="aho-panel">
+      <div id="aho-movs" class="aho-panel" style="display:none;">
         <details class="ayuda"><summary>ⓘ ¿Cómo funciona el ahorro?</summary><div class="ayuda-txt">
           <b>Aporte</b>: sale de tu disponible y entra al ahorro. <b>Retiro</b>: el dinero vuelve del ahorro a tu disponible.
           <b>Gasto desde ahorro</b>: pagas algo directo con lo ahorrado, sin tocar tu disponible normal.
@@ -966,7 +986,7 @@
         <div id="ahorroList"></div>
       </div>
 
-      <div id="aho-metas" class="aho-panel" style="display:none;">
+      <div id="aho-metas" class="aho-panel">
         <div id="metasList"></div>
       </div>
     </section>
@@ -1034,8 +1054,6 @@
         <button class="atajo" onclick="atajo('cuadrar')"><span class="atajo-ic"><svg class="ico ico-l" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>Cuadrar</button>
       </div>
 
-      <div class="kpi-grid" id="kpiGrid"></div>
-
       <div class="section-title"><h2>Sobres del mes</h2>
         <button class="btn btn-ghost btn-small" onclick="abrirSobres()"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Editar</button></div>
       <div id="sobresList"></div>
@@ -1043,6 +1061,15 @@
       <div class="chart-card">
         <h3>Top 10 gastos más grandes del mes</h3>
         <div id="top3Gastos"></div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="chart-card">
+        <h3>Gasto por categoría (mes actual)</h3>
+        <details class="ayuda"><summary>ⓘ Tip</summary><div class="ayuda-txt">Toca una porción del gráfico para ver esos gastos en detalle.</div></details>
+        <div class="segmented" id="segCategoria"></div>
+        <canvas id="chartCategoria"></canvas>
       </div>
 
       <div class="chart-card">
@@ -1054,13 +1081,6 @@
         </div>
         <div class="segmented" id="segAcumulado"></div>
         <canvas id="chartAcumulado"></canvas>
-      </div>
-
-      <div class="chart-card">
-        <h3>Gasto por categoría (mes actual)</h3>
-        <details class="ayuda"><summary>ⓘ Tip</summary><div class="ayuda-txt">Toca una porción del gráfico para ver esos gastos en detalle.</div></details>
-        <div class="segmented" id="segCategoria"></div>
-        <canvas id="chartCategoria"></canvas>
       </div>
 
       <div class="chart-card">
@@ -2204,7 +2224,7 @@ function abrirEspacioCifrado(llave){
 function detenerListeners(){
   unsubs.forEach(u=>{ try{ u(); }catch(e){} });
   unsubs = []; yaEscuchando = false;
-  ingresos=[]; gastos=[]; planes=[]; ahorros=[]; metas=[];
+  ingresos=[]; gastos=[]; planes=[]; ahorros=[]; metas=[]; notas=[];
   deudas=[]; cuotasPlanes=[]; cuotasPagos=[]; tarjetaGastos=[]; suscripciones=[];
   reembolsos=[]; tarjetaPagos=[]; liquidaciones=[]; tarjetaAbonos=[]; saldosIniciales={};
   invitaciones=[];
@@ -2265,8 +2285,8 @@ auth.onAuthStateChanged(user=>{
 
 // ================= NAV =================
 let currentView = 'visual';
-let currentMovSegment = 'ingresos';
-let currentAhoSegment = 'movs';
+let currentMovSegment = 'gastos';
+let currentAhoSegment = 'metas';
 let currentCompSegment = 'tarjeta';
 let subsOrden = 'calendario';
 let currentCapaFiltro = 'Todos';
@@ -2279,6 +2299,8 @@ function switchView(name){
   document.querySelectorAll('.bottomnav > button').forEach(b=>b.classList.remove('active'));
   document.querySelector('.bottomnav button[data-view="'+name+'"]').classList.add('active');
   document.getElementById('fabBtn').style.display = (name==='visual') ? 'none' : 'flex';
+  if(name==='movimientos' && currentView!=='movimientos') switchMovSegment('gastos');
+  if(name==='ahorro' && currentView!=='ahorro') switchAhoSegment('metas');
   if(name==='visual' && currentView!=='visual'){ heroUltimos = {}; heroEntrada = sobresEntrada = kpiEntrada = true; }
   animarIconos(document.querySelector('.bottomnav button[data-view="'+name+'"]'));
   if(name==='visual') animarIconos(document.querySelector('.atajos'));
@@ -2349,7 +2371,7 @@ function quitarFiltroCategoriaGasto(){
 }
 
 // ================= ESTADO =================
-let ingresos=[], gastos=[], planes=[], ahorros=[], metas=[];
+let ingresos=[], gastos=[], planes=[], ahorros=[], metas=[], notas=[];
 let deudas=[], cuotasPlanes=[], cuotasPagos=[], tarjetaGastos=[], suscripciones=[];
 let reembolsos=[], tarjetaPagos=[], liquidaciones=[], tarjetaAbonos=[];
 let saldosIniciales = {};
@@ -2368,6 +2390,7 @@ function startListeners(){
   escuchar('planificacion','anio','desc', v=>planes=v);
   escuchar('ahorros','fecha','desc', v=>ahorros=ordenarRecientes(v));
   escuchar('metas','createdAt','desc', v=>metas=v);
+  escuchar('notas','createdAt','desc', v=>notas=v);
   escuchar('deudas','createdAt','desc', v=>deudas=v);
   escuchar('cuotas_planes','createdAt','desc', v=>cuotasPlanes=v);
   escuchar('cuotas_pagos','numero','asc', v=>cuotasPagos=v);
@@ -2410,6 +2433,7 @@ function startListeners(){
 
 function renderAll(){
   if(!currentUser || !cuentas.length) return;
+  renderNotas();
   renderIngresos();
   renderGastos();
   renderPlanificacion();
@@ -5345,6 +5369,7 @@ function openAddModal(){
 })();
 function closeModal(){
   document.getElementById('modalOverlay').classList.remove('active');
+  notasAbierto = false;
   invitacionesAbierto = false;
   if(ajustesAbierto){ ajustesAbierto=false; ajustesBorrador=null; aplicarTema(); renderAll(); }
 }
@@ -6944,6 +6969,64 @@ function agregarSubcat(p){
     (grupo || catHojaSel).appendChild(o);
   }
   elegirCatHoja(encodeURIComponent(p+CAT_SEP+nombreCap));
+}
+
+// ================= NOTAS (por comprar, notas, recordar) =================
+// Colección "notas": { texto, tipo:'compra'|'nota'|'recordar', hecho, createdAt }. Las ven las dos cuentas.
+const NOTA_TIPOS = [['compra','🛒 Por comprar','Ej. Leche, pañuelos, foco del baño'],['nota','📝 Notas','Ej. Talla de zapatos de Kate: 37'],['recordar','⏰ Recordar','Ej. Pagar marchamo antes del 31']];
+let notasAbierto = false, notaTipo = 'compra';
+function notasPendientes(tipo){ return notas.filter(n=>!n.hecho && (!tipo || (n.tipo||'nota')===tipo)).length; }
+function pintarBadgeNotas(){
+  const b = document.getElementById('notasBadge'); if(!b) return;
+  const n = notasPendientes(); b.textContent = n; b.style.display = n ? '' : 'none';
+}
+function abrirNotas(){
+  notasAbierto = true;
+  document.getElementById('modalTitle').textContent = "Notas";
+  renderNotas();
+  document.getElementById('modalOverlay').classList.add('active');
+  setTimeout(()=>{ const i = document.getElementById('notaTxt'); if(i && !('ontouchstart' in window)) i.focus(); }, 300);
+}
+function setNotaTipo(t){ notaTipo = t; renderNotas(); }
+function renderNotas(){
+  pintarBadgeNotas();
+  if(!notasAbierto) return;
+  const body = document.getElementById('modalBody'); if(!body) return;
+  const t = NOTA_TIPOS.find(x=>x[0]===notaTipo) || NOTA_TIPOS[0];
+  const lista = notas.filter(n=>(n.tipo||'nota')===notaTipo)
+    .sort((a,b)=>(a.hecho?1:0)-(b.hecho?1:0) || msCreado(b)-msCreado(a));
+  const hechas = lista.filter(n=>n.hecho).length;
+  const valor = (document.getElementById('notaTxt')||{}).value || '';
+  const enfocado = document.activeElement && document.activeElement.id==='notaTxt';
+  body.innerHTML = `
+    <div class="segmented">${NOTA_TIPOS.map(([k,nm])=>{ const c = notasPendientes(k); return `<button class="${k===notaTipo?'active':''}" onclick="setNotaTipo('${k}')">${nm}${c?` <span class="nota-n">${c}</span>`:''}</button>`; }).join('')}</div>
+    <div class="nota-nueva">
+      <input id="notaTxt" maxlength="200" placeholder="${esc(t[2])}" value="${esc(valor)}" onkeydown="if(event.key==='Enter'){event.preventDefault(); agregarNota();}">
+      <button class="btn btn-primary" style="width:auto; padding:0 18px;" onclick="agregarNota()">＋</button>
+    </div>
+    ${lista.length ? `<div class="nota-lista">${lista.map(n=>`
+      <div class="nota ${n.hecho?'hecha':''}">
+        <button class="nota-check" onclick="toggleNota('${n.id}')" aria-label="${n.hecho?'Desmarcar':'Marcar como hecha'}">${n.hecho?'✓':''}</button>
+        <div class="nota-txt" onclick="toggleNota('${n.id}')">${esc(n.texto)}</div>
+        <button class="nota-borrar" onclick="borrarNota('${n.id}')" aria-label="Borrar">${IC.trash}</button>
+      </div>`).join('')}</div>`
+      : `<div class="empty-state" style="padding:28px 10px;"><span class="ic">${t[1].split(' ')[0]}</span>Aún no hay nada aquí.</div>`}
+    ${hechas ? `<button class="btn btn-ghost btn-small" style="width:100%; margin-top:12px;" onclick="borrarNotasHechas()">${hechas===1?"Borrar la marcada":`Borrar las ${hechas} marcadas`}</button>` : ''}`;
+  if(enfocado){ const x = document.getElementById('notaTxt'); if(x){ x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }
+}
+function agregarNota(){
+  const i = document.getElementById('notaTxt'); const texto = (i && i.value || '').trim();
+  if(!texto) return;
+  i.value = '';
+  col('notas').add({ texto, tipo:notaTipo, hecho:false, createdAt:FieldValue.serverTimestamp() });
+  setTimeout(()=>{ const x = document.getElementById('notaTxt'); if(x) x.focus(); }, 50);
+}
+function toggleNota(id){ const n = notas.find(x=>x.id===id); if(n) col('notas').doc(id).update({ hecho:!n.hecho }); }
+function borrarNota(id){ col('notas').doc(id).delete(); }
+function borrarNotasHechas(){
+  const hechas = notas.filter(n=>n.hecho && (n.tipo||'nota')===notaTipo);
+  if(!hechas.length || !confirm(`¿Borrar ${hechas.length} marcadas?`)) return;
+  hechas.forEach(n=>col('notas').doc(n.id).delete());
 }
 
 // ================= HOY PUEDES GASTAR =================
