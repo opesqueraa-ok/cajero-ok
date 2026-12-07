@@ -872,6 +872,39 @@
   .nota.hecha .nota-txt{ text-decoration:line-through; color:var(--text-soft); }
   .nota-borrar{ background:none; border:none; color:var(--text-soft); padding:6px; cursor:pointer; display:flex; }
   html[data-fondo="medianoche"] .nota{ border:1px solid rgba(255,255,255,.12); }
+
+  /* Tarjeta: resumen ordenado */
+  .tc-hero{ padding:22px 18px 16px; text-align:center; }
+  .tc-hero .hero-lbl{ justify-content:center; width:100%; }
+  .tc-hero .hero-sub{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; color:rgba(255,255,255,.85); }
+  .tc-dias{ display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.18); color:#fff; }
+  .tc-dias.ojo{ background:#F2B45A; color:#3A2600; } .tc-dias.mal{ background:#FF8FA0; color:#4A0010; }
+  .tc-cortes{ margin:14px 0 0; background:rgba(255,255,255,.08); border-radius:16px; padding:4px 12px; text-align:left; }
+  .tc-corte{ display:flex; justify-content:space-between; gap:10px; padding:9px 0; font-size:13px; font-weight:600; color:rgba(255,255,255,.85); }
+  .tc-corte + .tc-corte{ border-top:1px solid rgba(255,255,255,.12); }
+  .tc-corte b{ color:#fff; white-space:nowrap; }
+  .tc-acciones{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .tc-btn{ border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.16); color:#fff; border-radius:999px; padding:12px 10px; font-family:var(--font); font-size:14.5px; font-weight:700; cursor:pointer;
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); transition:transform 100ms; }
+  .tc-btn:active{ transform:scale(.96); }
+  .tc-filas{ display:flex; flex-direction:column; }
+  .tc-fila{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; font-size:14px; font-weight:600; }
+  .tc-fila + .tc-fila{ border-top:1px solid var(--line); }
+  .tc-fila > span:first-child{ min-width:0; color:var(--text-soft); }
+  .tc-fila small{ display:block; font-size:11.5px; font-weight:600; color:var(--text-soft); margin-top:1px; }
+  .tc-fila b{ white-space:nowrap; } .tc-fila b.neg{ color:var(--danger); }
+  .tc-fila.tc-total span{ color:var(--text); font-weight:700; } .tc-fila.tc-total b{ font-size:17px; }
+  .tc-verde{ color:var(--ok); }
+  .tc-corte-card details.ayuda{ margin:12px 0 0 !important; }
+  .tc-plegable{ background:var(--card); border-radius:20px; box-shadow:var(--shadow-sm); margin-bottom:12px; overflow:hidden; }
+  html[data-fondo="medianoche"] .tc-plegable{ border:1px solid rgba(255,255,255,.12); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); }
+  .tc-plegable > summary{ list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:15px 16px; cursor:pointer; font-weight:700; font-size:14.5px; }
+  .tc-plegable > summary::-webkit-details-marker{ display:none; }
+  .tc-plegable > summary::after{ content:"›"; font-size:20px; color:var(--text-soft); transform:rotate(90deg); transition:transform 250ms; margin-left:4px; }
+  .tc-plegable[open] > summary::after{ transform:rotate(-90deg); }
+  .tc-resumen{ margin-left:auto; font-size:13px; color:var(--text-soft); text-align:right; }
+  .tc-resumen.neg{ color:var(--danger); }
+  .tc-plegable-in{ padding:0 16px 12px; animation:fadeIn .2s ease; }
 </style>
 </head>
 <body>
@@ -4235,30 +4268,65 @@ function renderTarjeta(){
   const abonadoActual = Math.round(Math.min(abonosLibresTotal(), totalActual)*100)/100;
   const quedaActual = Math.round((totalActual-abonadoActual)*100)/100;
 
-  const libreGrid = cuentas.map(c=>{
-    const disp = calcularSaldo(c.id).disponible;
-    const tarjPend = calcularTarjetaPendienteSinPlan(c.id);
-    return `
-      <div class="balance-card" style="${fondoCuenta(c.id)}">
-        <div class="name">${esc(c.nombre)}</div>
-        <div class="bc-block"><div class="lbl">Libre</div><div class="big num ${disp<0?'neg':''}">${q(disp)}</div></div>
-        <div class="bc-divider"></div>
-        <div class="bc-block"><div class="lbl">Después de tarjeta</div><div class="mid num ${(disp-tarjPend)<0?'neg':''}">${q(disp-tarjPend)}</div></div>
-        <div class="sub">Monto por pagar de TC: ${q(tarjPend)}</div>
-        ${creditoAbonos(c.id)>0.004?`<div class="sub">💳 Ya abonado: ${q(Math.min(creditoAbonos(c.id), calcularTarjetaBrutoSinPlan(c.id)))}${creditoAbonos(c.id)>calcularTarjetaBrutoSinPlan(c.id)+0.004?` · a favor ${q(creditoAbonos(c.id)-calcularTarjetaBrutoSinPlan(c.id))}`:''}</div>`:''}
-      </div>`;
-  }).join("");
+  // 1) Cuánto deben y cuándo pagar · 2) corte y abonos · cuadros que se abren: cada uno y lo libre · 3) compras
+  const hoyD = new Date(hoyT+"T00:00:00");
+  const cortes = Object.entries(grupos).map(([label, d])=>{
+    const p = periodoCorte(d.items[0].fecha);
+    const fechaP = new Date(p.anio, p.mes+1, diaPago());
+    const monto = label===pActual.label ? quedaActual : d.total;
+    return { label, monto, fechaP, dias: Math.round((fechaP - hoyD)/86400000), actual: label===pActual.label };
+  }).filter(c=>c.monto>0.004).sort((x,y)=>x.fechaP-y.fechaP);
+  const deuda = Math.round(cortes.reduce((t,c)=>t+c.monto,0)*100)/100;
+  const chipDias = d => d<0 ? `<span class="tc-dias mal">venció hace ${-d} día${d===-1?'':'s'}</span>` : d===0 ? `<span class="tc-dias mal">¡hoy!</span>` : `<span class="tc-dias ${d<=5?'ojo':''}">en ${d} día${d===1?'':'s'}</span>`;
+  const fCorta = f => f.toLocaleDateString('es-GT',{ day:'numeric', month:'short' });
+  const proximo = cortes[0];
+  const porCuenta = cuentas.map(c=>{
+    const disp = calcularSaldo(c.id).disponible, pend = calcularTarjetaPendienteSinPlan(c.id), cred = creditoAbonos(c.id), bruto = calcularTarjetaBrutoSinPlan(c.id);
+    return { c, disp, pend, abonado: Math.min(cred, bruto), aFavor: cred>bruto+0.004 ? cred-bruto : 0, despues: disp-pend };
+  });
+  const totalDespues = porCuenta.reduce((t,x)=>t+x.despues,0);
+  const abonosVivos = tarjetaAbonos.filter(x=>!x.ignorar && creditoAbonos(x.cuenta)>0.004);
 
   document.getElementById('tarjetaResumen').innerHTML = `
-    <div class="balance-grid" style="margin-bottom:16px;">${libreGrid}</div>
-    <div class="balance-card" style="margin-bottom:16px;">
-      <div class="name">Corte actual · ${pActual.label}</div>
-      <div class="bc-block"><div class="big num">${q(quedaActual)}</div>
-      ${abonadoActual>0.004?`<div class="sub">Compras ${q(totalActual)} − ya abonado ${q(abonadoActual)}</div>`:''}
-      <div class="sub">Corte el ${diaCorte()} · pago el ${diaPago()} del mes siguiente</div></div>
+    <div class="hero tc-hero">
+      <div class="hero-lbl">Por pagar de la tarjeta</div>
+      <div class="hero-big num">${qh(deuda)}</div>
+      ${proximo ? `<div class="hero-sub">Próximo pago: <b>${fCorta(proximo.fechaP)}</b> ${chipDias(proximo.dias)}</div>` : `<div class="hero-sub">No deben nada en la tarjeta 🎉</div>`}
+      ${cortes.length>1 ? `<div class="tc-cortes">${cortes.map(c=>`<div class="tc-corte"><span>Corte de ${esc(c.label.split(' ')[0])} · pagar el ${fCorta(c.fechaP)}</span><b class="num">${q(c.monto)}</b></div>`).join('')}</div>` : ''}
+      <div class="tc-acciones">
+        <button class="tc-btn" onclick="abrirAbonoTC()">💳 Abonar</button>
+        <button class="tc-btn" onclick="abrirCuadrarTC()">⚖️ Cuadrar</button>
+      </div>
     </div>
-    <button class="btn btn-primary" style="margin-bottom:12px;" onclick="abrirAbonoTC()">💳 Abonar a la tarjeta</button>
-    ${abonosRecientesHTML()}`;
+
+    <div class="chart-card tc-corte-card">
+      <h3>Corte actual · ${esc(pActual.label)}</h3>
+      <div class="tc-filas">
+        <div class="tc-fila"><span>Compras del corte</span><b class="num">${q(totalActual)}</b></div>
+        <div class="tc-fila"><span>Abonos (${abonosVivos.length})</span><b class="num tc-verde">− ${q(abonadoActual)}</b></div>
+        <div class="tc-fila tc-total"><span>Queda por pagar</span><b class="num">${q(quedaActual)}</b></div>
+      </div>
+      <div class="subtle-note" style="margin:8px 0 0;">Corte el ${diaCorte()} · pago el ${diaPago()} del mes siguiente</div>
+      ${abonosRecientesHTML()}
+    </div>
+
+    <details class="tc-plegable">
+      <summary><span>👥 Cuánto debe cada uno</span><span class="tc-resumen">${porCuenta.filter(x=>x.pend>0.004).map(x=>`${esc(x.c.nombre)} ${qc(x.pend)}`).join(' · ') || 'Nadie debe'}</span></summary>
+      <div class="tc-plegable-in">${porCuenta.map(x=>`
+        <div class="tc-fila"><span><span class="dot" style="background:${colorCuenta(x.c.id)[0]}"></span> ${esc(x.c.nombre)}${x.abonado>0.004?`<small>ya abonó ${q(x.abonado)}${x.aFavor?` · a favor ${q(x.aFavor)}`:''}</small>`:''}</span><b class="num">${q(x.pend)}</b></div>`).join('')}
+      </div>
+    </details>
+
+    <details class="tc-plegable">
+      <summary><span>💰 Libre sin deber de tarjeta</span><span class="tc-resumen ${totalDespues<0?'neg':''}">${qc(totalDespues)}</span></summary>
+      <div class="tc-plegable-in">
+        <div class="subtle-note" style="margin:0 0 6px;">Lo que le queda a cada uno después de pagar su parte de la tarjeta.</div>
+        ${porCuenta.map(x=>`
+        <div class="tc-fila"><span><span class="dot" style="background:${colorCuenta(x.c.id)[0]}"></span> ${esc(x.c.nombre)}<small>libre ${q(x.disp)} − tarjeta ${q(x.pend)}</small></span><b class="num ${x.despues<0?'neg':''}">${q(x.despues)}</b></div>`).join('')}
+      </div>
+    </details>
+
+    <div class="section-title"><h2>Compras</h2></div>`;
 
   const list = document.getElementById('tarjetaList');
   if(activos.length===0){
@@ -7561,6 +7629,56 @@ function cancelarProgramadosTC(k){
 // ================= ABONOS A LA TARJETA =================
 // Un abono es un pago parcial: se crea el gasto real de esa cuenta ya, y se descuenta de lo que debe.
 // Al cerrar el corte con "Debitar", solo se debita lo que falta.
+// ----- Cuadrar la tarjeta con el banco -----
+// Compara lo que dice el banco que deben con lo que tiene la app (solo compras que ya procesaron, menos abonos).
+function deudaAppTC(soloConfirmadas){
+  const hoyT = hoyISO();
+  const total = tarjetaGastos.filter(g=>!g.pagado && (g.fecha||'')<=hoyT && (!soloConfirmadas || !g.pendienteProceso)).reduce((t,g)=>t+Number(g.monto||0),0);
+  return Math.max(0, Math.round((total - abonosLibresTotal())*100)/100);
+}
+function abrirCuadrarTC(){
+  document.getElementById('modalTitle').textContent = "Cuadrar tarjeta";
+  document.getElementById('modalBody').innerHTML = `
+    <div class="subtle-note" style="margin:0 0 14px;">Abre la app del banco y copia el <b>saldo actual</b> (lo que debes hoy, no el pago mínimo).</div>
+    <div class="field"><label>¿Cuánto dice el banco que deben?</label><input id="f_banco" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="pintarCuadrarTC()"></div>
+    <div id="cuadrarTCRes"></div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+  pintarCuadrarTC();
+}
+function pintarCuadrarTC(){
+  const el = document.getElementById('cuadrarTCRes'); if(!el) return;
+  const banco = parseFloat((document.getElementById('f_banco')||{}).value);
+  const app = deudaAppTC(true), conPend = deudaAppTC(false);
+  const pendientes = tarjetaGastos.filter(g=>!g.pagado && g.pendienteProceso && (g.fecha||'')<=hoyISO());
+  let msg = '';
+  if(!isNaN(banco)){
+    const dif = Math.round((banco - app)*100)/100;
+    msg = Math.abs(dif)<0.01 ? `<div class="sobre-aviso" style="background:var(--ok-bg); color:var(--ok);">✅ ¡Cuadra! El banco y la app dicen lo mismo.</div>`
+      : dif>0 ? `<div class="sobre-aviso">El banco dice <b>${q(dif)} más</b>. Puede faltar anotar una compra, o una de "🕓 Aún no procesa" ya procesó.</div>
+          <button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="anotarDiferenciaTC(${dif})">＋ Anotar ${q(dif)} como compra</button>`
+      : `<div class="sobre-aviso">El banco dice <b>${q(-dif)} menos</b>. Puede haber una compra anotada dos veces, una que aún no procesa sin marcar, o un abono sin anotar.</div>
+          <button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="closeModal(); abrirAbonoTC();">💳 Anotar un abono</button>`;
+  }
+  el.innerHTML = `
+    <div class="tc-filas" style="margin-bottom:12px;">
+      <div class="tc-fila"><span>La app (compras que ya procesaron − abonos)</span><b class="num">${q(app)}</b></div>
+      ${conPend!==app?`<div class="tc-fila"><span>Con las que aún no procesan</span><b class="num">${q(conPend)}</b></div>`:''}
+      ${!isNaN(banco)?`<div class="tc-fila tc-total"><span>Banco</span><b class="num">${q(banco)}</b></div>`:''}
+    </div>
+    ${msg}
+    ${pendientes.length?`<div class="cat-sec" style="margin-top:6px;">🕓 Aún no procesan (${pendientes.length})</div>
+      ${pendientes.map(g=>`<div class="tc-fila"><span>${esc(g.descripcion||'(sin descripción)')}<small>${fmtFecha(g.fecha)}</small></span>
+        <span style="display:flex; align-items:center; gap:8px;"><b class="num">${q(g.monto)}</b><button class="btn btn-ghost btn-small" onclick="togglePendienteTarjeta('${g.id}', false); setTimeout(pintarCuadrarTC, 400);">✅ Ya procesó</button></span></div>`).join('')}`:''}`;
+}
+function anotarDiferenciaTC(dif){
+  closeModal();
+  atajo('tarjeta');
+  setTimeout(()=>{
+    const m = document.getElementById('f_monto'), d = document.getElementById('f_desc');
+    if(m){ m.value = dif.toFixed(2); m.dispatchEvent(new Event('input', { bubbles:true })); }
+    if(d && !d.value){ d.value = 'Diferencia al cuadrar tarjeta'; d.dispatchEvent(new Event('input', { bubbles:true })); }
+  }, 60);
+}
 function abrirAbonoTC(){
   document.getElementById('modalTitle').textContent = "💳 Abonar a la tarjeta";
   document.getElementById('modalBody').innerHTML = `
