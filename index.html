@@ -804,21 +804,32 @@
   .cat-chip{ border:1.5px solid var(--line); background:var(--input-bg); color:var(--text); border-radius:999px; padding:8px 13px; font-family:var(--font); font-size:13.5px; font-weight:700; cursor:pointer; }
   .cat-chip.on{ background:var(--brand); border-color:var(--brand); color:#fff; }
   .cat-nueva{ display:flex; gap:8px; width:100%; margin-top:4px; }
-  .tort-card{ background:var(--card); border-radius:var(--radius); padding:14px 16px; margin:0 0 18px; box-shadow:var(--shadow-sm); border:1px solid var(--line); }
-  .tort-top{ display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; padding:0; color:var(--text); text-align:left; font:inherit; cursor:pointer; }
-  .tort-avatar{ font-size:30px; line-height:1; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; background:var(--ok-bg); flex:none; animation:tortNada 3.2s ease-in-out infinite; }
-  @keyframes tortNada{ 0%,100%{ transform:translateY(0) rotate(0); } 50%{ transform:translateY(-3px) rotate(-4deg); } }
-  .tort-burbuja{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-  .tort-burbuja small{ font-size:11.5px; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:.04em; }
-  .tort-burbuja b{ font-size:15px; }
-  .tort-card .cp-chev{ transition:transform .2s; color:var(--text-soft); }
-  .tort-card.open .cp-chev{ transform:rotate(180deg); }
+  .e3d{ width:1.3em; height:1.3em; object-fit:contain; vertical-align:-0.3em; display:inline-block; user-select:none; -webkit-user-drag:none; }
+  .meta-photo.placeholder .e3d{ width:40px; height:40px; vertical-align:middle; }
+  .meta-card.archivada .meta-photo.placeholder .e3d{ width:28px; height:28px; }
+  .emoji-elegir button .e3d{ width:26px; height:26px; vertical-align:middle; }
+  .cp-ic .e3d, .ct-ic .e3d, .cl-ic .e3d{ width:1.35em; height:1.35em; vertical-align:middle; }
+  .tort-card{ background:var(--card); border-radius:26px; padding:18px 18px 14px; margin:0 0 18px; box-shadow:var(--shadow-sm); border:1px solid var(--line); overflow:hidden; }
+  .tort-main{ display:flex; align-items:center; gap:10px; }
+  .tort-txt{ flex:1; min-width:0; }
+  .tort-cab{ font-size:12px; font-weight:700; color:var(--text-soft); display:flex; align-items:center; gap:6px; }
+  .tort-tit{ display:block; font-size:19px; font-weight:800; line-height:1.25; letter-spacing:-.01em; margin:8px 0 6px; color:var(--text); }
+  .tort-3d{ flex:none; width:108px; height:108px; margin:-6px -8px -6px 0; background:none; border:0; padding:0; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent; }
+  .tort-3d img{ width:100%; height:100%; object-fit:contain; animation:tortNada 3.2s ease-in-out infinite; filter:drop-shadow(0 10px 10px rgba(0,0,0,.14)); }
+  .tort-3d.salta img{ animation:tortSalta .45s ease; }
+  @keyframes tortNada{ 0%,100%{ transform:translateY(0) rotate(0); } 50%{ transform:translateY(-4px) rotate(-3deg); } }
+  @keyframes tortSalta{ 0%{ transform:scale(1); } 35%{ transform:scale(.86) rotate(-6deg); } 70%{ transform:scale(1.08) rotate(3deg); } 100%{ transform:scale(1); } }
+  .tort-pie-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+  .tort-puntos{ display:flex; gap:6px; align-items:center; }
+  .tort-puntos i{ width:7px; height:7px; border-radius:50%; background:var(--line); display:block; transition:all .2s; }
+  .tort-puntos i.on{ width:18px; border-radius:4px; background:var(--ok); }
+  .tort-ver{ background:var(--seg-bg); border:0; border-radius:999px; padding:7px 12px; color:var(--text); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px; }
+  .tort-card.open .tort-ver .cp-chev{ transform:rotate(180deg); }
+  .tort-ver .cp-chev{ transition:transform .2s; display:inline-flex; }
   .tort-d{ font-size:13px; color:var(--text-soft); font-weight:600; line-height:1.45; margin-top:3px; }
-  .tort-resumen{ margin:10px 0 0 58px; }
-  .tort-otro{ margin:8px 0 0 58px; background:none; border:0; padding:0; color:var(--ok); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
-  .tort-lista{ margin-top:12px; display:flex; flex-direction:column; gap:12px; animation:fadeIn .2s ease; }
+  .tort-lista{ margin-top:14px; display:flex; flex-direction:column; gap:12px; animation:fadeIn .2s ease; border-top:1px solid var(--line); padding-top:14px; }
   .tort-item{ display:flex; gap:10px; align-items:flex-start; font-size:14px; }
-  .tort-ic{ font-size:20px; width:28px; text-align:center; flex:none; }
+  .tort-ic{ font-size:22px; width:32px; text-align:center; flex:none; }
   .tort-pie{ font-size:11.5px; color:var(--text-soft); font-weight:600; border-top:1px dashed var(--line); padding-top:10px; }
   .cat-crear{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 0; font-size:13.5px; font-weight:700; }
   .cat-crear select{ flex:1; min-width:140px; padding:8px 10px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; }
@@ -2529,6 +2540,34 @@ const IC = { edit: ic('editar',15), trash: ic('basura',15) };
 function qh(m){ const t = q(m), i = t.lastIndexOf('.'); return i<0 ? t : t.slice(0,i) + '<span class="dec">' + t.slice(i) + '</span>'; }
 // Monto redondeado, sin decimales (para espacios pequeños como los sobres).
 function qc(m){ return "Q\u00A0" + Math.round(Number(m||0)).toLocaleString('es-GT'); }
+// Cifras "cuadradas" para consejos y estimaciones (los registros siguen exactos).
+// abajo=true para lo que sobra o se puede gastar (mejor quedarse corto); arriba=true para lo que falta.
+function cifraRedonda(x, modo){
+  x = Number(x||0); const neg = x<0; x = Math.abs(x);
+  const paso = x<100 ? 10 : x<1000 ? 50 : x<10000 ? 100 : x<100000 ? 500 : 1000;
+  const f = modo==='abajo' ? Math.floor : modo==='arriba' ? Math.ceil : Math.round;
+  const r = f(x/paso)*paso; return neg ? -r : r;
+}
+function qr(m, modo){ return qc(cifraRedonda(m, modo)); }
+// ----- Íconos 3D (Microsoft Fluent Emoji 3D, licencia MIT; vía jsDelivr) -----
+// Si no carga (sin internet), se ve el emoji normal.
+const E3D_CDN = 'https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/';
+const TORTUGA_3D = 'data:image/webp;base64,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';
+function e3dCodigo(e){
+  const cps = [...String(e).replace(/\uFE0F/g,'')], out = [];
+  cps.forEach((c,i)=>{ out.push(c.codePointAt(0).toString(16));
+    if(/\p{Extended_Pictographic}/u.test(c) && !/\p{Emoji_Presentation}/u.test(c) && !/[\u{1F3FB}-\u{1F3FF}]/u.test(cps[i+1]||'')) out.push('fe0f'); });
+  return out.join('-');
+}
+function e3d(e, cls){
+  e = String(e||'').trim(); if(!e) return '';
+  if(!/^\p{Extended_Pictographic}/u.test(e) || /[\p{L}\p{N}\s]/u.test(e.replace(/[\u{1F3FB}-\u{1F3FF}]/gu,''))) return esc(e);
+  const src = e==='🐢' ? TORTUGA_3D : E3D_CDN + e3dCodigo(e) + '.webp';
+  return `<img class="e3d${cls?' '+cls:''}" src="${src}" alt="${esc(e)}" draggable="false" decoding="async" onerror="e3dFalla(this)">`;
+}
+function e3dFalla(img){ const s = document.createElement('span'); s.className = 'e3d-txt'; s.textContent = img.alt; img.replaceWith(s); }
+// Categoría corta con su ícono 3D (para listas, no para <option>).
+function catCortaHTML(c){ const s = catSub(c); return s ? e3d(catEmoji(c)) + ' ' + esc(s) : e3d(catEmoji(c)) + ' ' + esc(nombreCatSinEmoji(c)); }
 function fmtFecha(f){ if(!f) return ""; const d=new Date(f+"T00:00:00"); return d.toLocaleDateString('es-GT',{day:'2-digit',month:'short',year:'numeric'}); }
 function hoyISO(){
   const d = new Date();
@@ -3126,11 +3165,11 @@ function etiquetasGasto(g){
 function puntosQuien(valor, division){
   return participantes(valor, division).map(id=>`<span class="dot" style="background:${colorCuenta(id)[0]}"></span>`).join('');
 }
-function catUnaHTML(cat){ return cat ? `<div class="rc-cat">${esc(catCorta(cat))}</div>` : `<div class="rc-cat sin">Sin categoría</div>`; }
+function catUnaHTML(cat){ return cat ? `<div class="rc-cat">${catCortaHTML(cat)}</div>` : `<div class="rc-cat sin">Sin categoría</div>`; }
 function categoriasHTML(g){
   const cs = catsDe(g);
-  if(cs.length===1) return cs[0].cat ? `<div class="rc-cat">${esc(catCorta(cs[0].cat))}</div>` : `<div class="rc-cat sin">Sin categoría</div>`;
-  return cs.map(c=>`<div class="rc-cat">${esc(catCorta(c.cat))} · ${Math.round(c.pct)}%</div>`).join('');
+  if(cs.length===1) return cs[0].cat ? `<div class="rc-cat">${catCortaHTML(cs[0].cat)}</div>` : `<div class="rc-cat sin">Sin categoría</div>`;
+  return cs.map(c=>`<div class="rc-cat">${catCortaHTML(c.cat)} · ${Math.round(c.pct)}%</div>`).join('');
 }
 // Descripción [etiquetas] / cuenta / fecha y hora · a la derecha el monto y debajo la categoría.
 function gastoReciboHTML(g){
@@ -3511,7 +3550,7 @@ function filasAhorro(){
 }
 function miniMeta(metaId){
   const m = metas.find(x=>x.id===metaId); if(!m) return '';
-  return `<span class="mini meta">${esc(m.emoji||'🎯')} ${esc(m.nombre)}</span>`;
+  return `<span class="mini meta">${e3d(m.emoji||'🎯')} ${esc(m.nombre)}</span>`;
 }
 // Descripción [meta] / cuenta / fecha y hora · a la derecha el monto y debajo qué fue.
 function filaAhorroHTML(f){
@@ -3670,15 +3709,15 @@ function guardarEdicionAhorro(id){
 const EMOJIS_META = ['🎯','✈️','🏠','🚗','💻','📱','🎮','🎁','🎓','💍','🐶','🏖️','🛋️','🩺','💰'];
 function iconoMeta(m, usada){
   if(m.fotoURL) return `<img class="meta-photo" src="${esc(m.fotoURL)}" alt="">`;
-  return `<div class="meta-photo placeholder">${esc(m.emoji || (usada?'🛍️':'🎯'))}</div>`;
+  return `<div class="meta-photo placeholder">${e3d(m.emoji || (usada?'🛍️':'🎯'))}</div>`;
 }
 function campoEmojiMeta(valor){
   const v = valor || '';
   return `<div class="field"><label>Emoji (si no hay foto)</label>
     <input id="f_emoji" value="${esc(v)}" placeholder="🎯" maxlength="8" style="font-size:20px;" oninput="marcarEmojiMeta(this.value)">
-    <div class="emoji-elegir">${EMOJIS_META.map(e=>`<button type="button" class="${e===v?'on':''}" onclick="document.getElementById('f_emoji').value='${e}'; marcarEmojiMeta('${e}')">${e}</button>`).join('')}</div></div>`;
+    <div class="emoji-elegir">${EMOJIS_META.map(e=>`<button type="button" data-e="${e}" class="${e===v?'on':''}" onclick="document.getElementById('f_emoji').value='${e}'; marcarEmojiMeta('${e}')">${e3d(e)}</button>`).join('')}</div></div>`;
 }
-function marcarEmojiMeta(v){ document.querySelectorAll('.emoji-elegir button').forEach(b=>b.classList.toggle('on', b.textContent===v)); }
+function marcarEmojiMeta(v){ document.querySelectorAll('.emoji-elegir button').forEach(b=>b.classList.toggle('on', b.dataset.e===v)); }
 function archivarMeta(id){
   const m = metas.find(x=>x.id===id); if(!m) return;
   col('metas').doc(id).update({ archivada:true });
@@ -4663,7 +4702,7 @@ function renderReembolsos(){
         </div>
         <div class="rc-der">
           <div class="receipt-amount num">${qh(r.monto)}</div>
-          ${r.categoria?`<div class="rc-cat">${esc(catCorta(r.categoria))}</div>`:''}
+          ${r.categoria?`<div class="rc-cat">${catCortaHTML(r.categoria)}</div>`:''}
         </div>
       </div>
       <div class="actions-row">
@@ -4967,7 +5006,7 @@ function renderChartCategoria(){
   lista.innerHTML = orden.map((c,i)=>{
     const pct = total>0 ? data[i]/total*100 : 0;
     return `<button type="button" class="cl-fila" onclick="irAGastosPorCategoria(decodeURIComponent('${encodeURIComponent(c)}'), ${v==='Pareja'?'null':`'${v}'`})">
-      <span class="cl-ic" style="background:${rgba(colores[i],.18)}">${esc(c==='Sin categoría'?'⚠️':catEmoji(c))}</span>
+      <span class="cl-ic" style="background:${rgba(colores[i],.18)}">${e3d(c==='Sin categoría'?'⚠️':catEmoji(c))}</span>
       <span class="cl-txt"><span class="cl-top"><b>${esc(c==='Sin categoría'?c:nombreCatSinEmoji(c))}</b><span class="num">${qc(data[i])}</span></span>
         <span class="cl-barra"><span style="width:${pct.toFixed(1)}%; background:${colores[i]}"></span></span></span>
       <span class="cl-pct">${Math.round(pct)}%</span></button>`;
@@ -6776,7 +6815,7 @@ function renderSobres(){
     const queda = e.restante>=0 ? `Quedan ${qc(e.restante)}` : `Se pasó ${qc(-e.restante)}`;
     const quien = s.quien==='todos' ? 'Los dos' : esc(nombreCuenta(s.quien));
     return `<button class="sobre sobre-${e.nivel}" onclick="irAGastosPorCategoria(${JSON.stringify(s.categoria).replace(/"/g,'&quot;')}, ${s.quien==='todos'?'null':`'${s.quien}'`})">
-      <div class="sobre-top"><span class="sobre-cat">${esc(catCorta(s.categoria))}</span>${s.quien==='todos'?'':`<span class="dot" style="background:${colorCuenta(s.quien)[0]}; flex-shrink:0;"></span>`}</div>
+      <div class="sobre-top"><span class="sobre-cat">${catCortaHTML(s.categoria)}</span>${s.quien==='todos'?'':`<span class="dot" style="background:${colorCuenta(s.quien)[0]}; flex-shrink:0;"></span>`}</div>
       <div class="sobre-barra"><span style="width:${ancho}%"></span></div>
       <div class="sobre-queda num">${queda}</div>
       <div class="sobre-sub">${qc(e.gastado)} de ${qc(e.monto)} · ${quien}${e.restante>0?` · ${qc(e.restante/dias)}/día`:''}</div>
@@ -6806,7 +6845,7 @@ function renderEditorSobres(){
       const prom = promedioCategoria(s.categoria, s.quien);
       return `<div class="aj-cuenta">
         <div class="aj-fila" style="justify-content:space-between;">
-          <b style="font-size:14px;">${esc(catCorta(s.categoria))}</b>
+          <b style="font-size:14px;">${catCortaHTML(s.categoria)}</b>
           <button class="btn btn-ghost btn-small" onclick="sobresBorrador.splice(${i},1); renderEditorSobres()" aria-label="Quitar sobre">${IC.trash}</button>
         </div>
         <div class="aj-fila">
@@ -6953,7 +6992,7 @@ let catHojaSel = null, catHojaAbierta = null;
 function catLabelBoton(v){
   if(!v) return `<span class="cp-ic">🏷️</span><span class="cp-txt"><b>Elegir categoría</b></span>`;
   const sub = catSub(v);
-  return `<span class="cp-ic">${esc(catEmoji(v))}</span><span class="cp-txt"><b>${esc(sub || nombreCatSinEmoji(v))}</b>${sub?`<small>${esc(nombreCatSinEmoji(catPadre(v)))}</small>`:''}</span>`;
+  return `<span class="cp-ic">${e3d(catEmoji(v))}</span><span class="cp-txt"><b>${esc(sub || nombreCatSinEmoji(v))}</b>${sub?`<small>${esc(nombreCatSinEmoji(catPadre(v)))}</small>`:''}</span>`;
 }
 function mejorarSelectsCat(raiz){
   (raiz||document).querySelectorAll('select').forEach(sel=>{
@@ -6988,7 +7027,7 @@ function catsFrecuentes(){
 function catTile(v, extra){
   const sub = catSub(v);
   return `<button type="button" class="cat-tile ${extra||''}" onclick="elegirCatHoja('${encodeURIComponent(v)}')">
-    <span class="ct-ic">${esc(catEmoji(v))}</span><span class="ct-nm">${esc(sub || nombreCatSinEmoji(v))}</span></button>`;
+    <span class="ct-ic">${e3d(catEmoji(v))}</span><span class="ct-nm">${esc(sub || nombreCatSinEmoji(v))}</span></button>`;
 }
 function abrirHojaCat(sel){
   catHojaSel = sel; catHojaAbierta = sel.value ? catPadre(sel.value) : null;
@@ -7034,7 +7073,7 @@ function pintarHojaCat(filtro){
     const abierta = catHojaAbierta===p;
     return `<div class="cat-padre ${abierta?'open':''}">
       <button type="button" class="cat-padre-btn" onclick="toggleCatPadre('${encodeURIComponent(p)}')">
-        <span class="ct-ic">${esc(catEmoji(p))}</span><span class="cpb-nm">${esc(nombreCatSinEmoji(p))}</span>
+        <span class="ct-ic">${e3d(catEmoji(p))}</span><span class="cpb-nm">${esc(nombreCatSinEmoji(p))}</span>
         <span class="cpb-n">${subsDe(p).length}</span><span class="cp-chev">${ic('chev',16)}</span></button>
       ${abierta?`<div class="cat-subs">
         ${subsDe(p).map(s=>{ const v = p+CAT_SEP+s; return `<button type="button" class="cat-chip ${sel.value===v?'on':''}" onclick="elegirCatHoja('${encodeURIComponent(v)}')">${esc(s)}</button>`; }).join('')}
@@ -7855,7 +7894,6 @@ function sinAtipicos(xs){
   xs.forEach((x,i)=>(Math.abs(x-med) > 2.5*mad ? fuera : normales).push(i));
   return { normales:normales.map(i=>xs[i]), fuera };
 }
-function redondoBonito(x){ x = Math.max(0, x); const paso = x>=2000 ? 100 : x>=300 ? 50 : 10; return Math.round(x/paso)*paso; }
 function tortugaGastos(){ return gastosConCompras().filter(g=>catPadre(g.categoria)!==catPadre(CAT_AHORRO)); }
 function tortugaDatos(){
   const hoy = new Date(), preHoy = prefijoMes(hoy), diaHoy = hoy.getDate();
@@ -7900,37 +7938,37 @@ function tortugaConsejos(){
   const sobraTip = ingTip - gastoTip;
   const notaRaros = raros.length ? ` Ignoré ${raros.length===1?'el mes':'los meses'} de ${raros.join(', ')} porque se salieron de lo normal.` : '';
   if(sobraTip>0){
-    out.push({ ic:'🐢', t:`En un mes normal les sobran ~${qc(sobraTip)}`, d:`Entran ~${qc(ingTip)} y salen ~${qc(gastoTip)}. A ese paso, en 12 meses juntarían ~${qc(sobraTip*12)}.${notaRaros}`, pri:1 });
+    out.push({ ic:'🐢', t:`En un mes normal les sobran ~${qr(sobraTip,'abajo')}`, d:`Entran ~${qr(ingTip,'abajo')} y salen ~${qr(gastoTip)}. A ese paso, en 12 meses juntarían ~${qr(cifraRedonda(sobraTip,'abajo')*12,'abajo')}.${notaRaros}`, pri:1 });
   } else {
-    out.push({ ic:'🫣', t:'En un mes normal sale más de lo que entra', d:`Entran ~${qc(ingTip)} y salen ~${qc(gastoTip)} (faltan ~${qc(-sobraTip)}). Revisen las categorías de abajo para ver dónde recortar un poco.${notaRaros}`, pri:1 });
+    out.push({ ic:'🫣', t:'En un mes normal sale más de lo que entra', d:`Entran ~${qr(ingTip,'abajo')} y salen ~${qr(gastoTip)} (faltan ~${qr(-sobraTip,'arriba')}). Revisen las categorías de abajo para ver dónde recortar un poco.${notaRaros}`, pri:1 });
   }
   // Este mes: ritmo y cuánto pueden gastar. "Lo normal a esta altura" = lo que en un mes normal
   // ya se había gastado al mismo día (así la renta del día 2 no parece un exceso).
   const tipHasta = {}; cats.forEach(c=>{ tipHasta[c] = mediana(base.map(m=>m.porCatHasta[c]||0)); });
   const esperadoHoy = Math.max(Object.values(tipHasta).reduce((t,x)=>t+x,0), 0);
   const ingMes = Math.max(actual.ingreso, ingTip*0.9);
-  const metaAhorro = redondoBonito(Math.max(0, sobraTip)*0.8);
+  const metaAhorro = cifraRedonda(Math.max(0, sobraTip)*0.8, 'abajo');
   const puedenGastar = ingMes - metaAhorro - actual.gasto;
   if(actual.gasto > esperadoHoy*1.15 && actual.gasto-esperadoHoy > 150){
-    out.push({ ic:'🐌', t:'Este mes van un poco rápido', d:`Llevan ${qc(actual.gasto)} al día ${dia}; lo normal a esta altura es ~${qc(esperadoHoy)}. Si bajan el ritmo unos días, se emparejan.`, pri:2 });
+    out.push({ ic:'🐌', t:'Este mes van un poco rápido', d:`Llevan ~${qr(actual.gasto)} al día ${dia}; lo normal a esta altura es ~${qr(esperadoHoy)}. Si bajan el ritmo unos días, se emparejan.`, pri:2 });
   } else if(actual.gasto < esperadoHoy*0.85 && dia>=5 && esperadoHoy>0){
-    out.push({ ic:'✨', t:'Van mejor que un mes normal', d:`Llevan ${qc(actual.gasto)} al día ${dia} y lo normal sería ~${qc(esperadoHoy)}. ¡Bien!`, pri:3 });
+    out.push({ ic:'✨', t:'Van mejor que un mes normal', d:`Llevan ~${qr(actual.gasto)} al día ${dia} y lo normal sería ~${qr(esperadoHoy)}. ¡Bien!`, pri:3 });
   }
   if(puedenGastar>0){
-    out.push({ ic:'🛍️', t:`Pueden gastar ~${qc(puedenGastar/faltan)} al día`, d:`Les quedan ~${qc(puedenGastar)} para los ${faltan} días que faltan de ${MESES[hoy.getMonth()]}, guardando ${qc(metaAhorro)} de ahorro. Dense un gusto sin culpa 😉`, pri:2 });
+    out.push({ ic:'🛍️', t:`Pueden gastar ~${qr(puedenGastar/faltan,'abajo')} al día`, d:`Les quedan ~${qr(puedenGastar,'abajo')} para los ${faltan} días que faltan de ${MESES[hoy.getMonth()]}, guardando ${qc(metaAhorro)} de ahorro. Dense un gusto sin culpa 😉`, pri:2 });
   } else {
     out.push({ ic:'🧘', t:'Este mes, modo tortuga', d:`Para guardar ${qc(metaAhorro)} ya no queda margen en ${MESES[hoy.getMonth()]}. Lo importante es no endeudarse: cualquier ahorro, aunque sea pequeño, cuenta.`, pri:2 });
   }
   // Metas alcanzables
   if(sobraTip>0){
-    out.push({ ic:'🎯', t:`Meta para ${MESES[hoy.getMonth()]}: ahorrar ${qc(metaAhorro)}`, d:`Es el 80% de lo que normalmente les sobra: alcanzable sin apretarse. Para ${sigMes}, intenten ${qc(redondoBonito(sobraTip*0.9))}.`, pri:2 });
+    out.push({ ic:'🎯', t:`Meta para ${MESES[hoy.getMonth()]}: ahorrar ${qc(metaAhorro)}`, d:`Es el 80% de lo que normalmente les sobra: alcanzable sin apretarse. Para ${sigMes}, intenten ${qr(sobraTip*0.9,'abajo')}.`, pri:2 });
   }
   const activas = metas.filter(m=>!m.archivada && m.estado!=='Usada' && Number(m.montoObjetivo)>0 && saldoMeta(m.id) < Number(m.montoObjetivo));
   activas.slice(0,3).forEach(m=>{
-    const falta = Number(m.montoObjetivo) - saldoMeta(m.id), porMes = Math.max(0, sobraTip)*0.6;
+    const falta = Number(m.montoObjetivo) - saldoMeta(m.id), porMes = cifraRedonda(Math.max(0, sobraTip)*0.6, 'abajo');
     if(porMes<=0) return;
     const n = Math.ceil(falta/porMes), f = new Date(hoy.getFullYear(), hoy.getMonth()+n, 1);
-    out.push({ ic:'🏁', t:`“${m.nombre}”: en ~${n} ${n===1?'mes':'meses'}`, d:`Faltan ${qc(falta)}. Apartando ${qc(redondoBonito(porMes))} al mes (60% de lo que les sobra) la logran por ${MESES[f.getMonth()]} ${f.getFullYear()}.`, pri:3 });
+    out.push({ ic:'🏁', t:`“${m.nombre}”: en ~${n} ${n===1?'mes':'meses'}`, d:`Faltan ~${qr(falta,'arriba')}. Apartando ${qc(porMes)} al mes (60% de lo que les sobra) la logran por ${MESES[f.getMonth()]} ${f.getFullYear()}.`, pri:3 });
   });
   // Categorías: dónde se pasan y dónde van bien (proporcional al día del mes)
   const comparadas = cats.filter(c=>tipCat[c]>=150).map(c=>{
@@ -7938,14 +7976,14 @@ function tortugaConsejos(){
     return { c, esp, real, dif:real-esp };
   });
   const pasada = comparadas.filter(x=>x.dif>100 && x.real>x.esp*1.3).sort((a,b)=>b.dif-a.dif)[0];
-  if(pasada) out.push({ ic:'👀', t:`${nombreCatSinEmoji(pasada.c)} va arriba de lo normal`, d:`Llevan ${qc(pasada.real)}; a esta altura lo normal es ~${qc(pasada.esp)}. En un mes normal ahí se va ~${qc(tipCat[pasada.c])}.`, pri:2 });
+  if(pasada) out.push({ ic:'👀', t:`${nombreCatSinEmoji(pasada.c)} va arriba de lo normal`, d:`Llevan ~${qr(pasada.real)}; a esta altura lo normal es ~${qr(pasada.esp)}. En un mes normal ahí se va ~${qr(tipCat[pasada.c])}.`, pri:2 });
   const mayor = cats.slice().sort((a,b)=>tipCat[b]-tipCat[a])[0];
   if(mayor && tipCat[mayor]>0 && sobraTip<ingTip){
     const ahorro10 = tipCat[mayor]*0.1;
-    out.push({ ic:'💡', t:`Un 10% menos en ${nombreCatSinEmoji(mayor)} = ${qc(ahorro10*12)} al año`, d:`Es donde más se va el dinero (~${qc(tipCat[mayor])} al mes). Recortar un poquito ahí es lo que más rinde.`, pri:4 });
+    out.push({ ic:'💡', t:`Un 10% menos en ${nombreCatSinEmoji(mayor)} = ~${qr(ahorro10*12,'abajo')} al año`, d:`Es donde más se va el dinero (~${qr(tipCat[mayor])} al mes). Recortar un poquito ahí es lo que más rinde.`, pri:4 });
   }
   const hormiga = mediana(base.map(m=>m.hormiga));
-  if(hormiga>=200) out.push({ ic:'🐜', t:`Gastos hormiga: ~${qc(hormiga)} al mes`, d:`Las compras de menos de Q50 suman eso en un mes normal (${qc(hormiga*12)} al año). No es malo, pero conviene saberlo.`, pri:4 });
+  if(hormiga>=200) out.push({ ic:'🐜', t:`Gastos hormiga: ~${qr(hormiga)} al mes`, d:`Las compras de menos de Q50 suman eso en un mes normal (~${qr(hormiga*12)} al año). No es malo, pero conviene saberlo.`, pri:4 });
   return out.sort((a,b)=>(a.pri||9)-(b.pri||9));
 }
 function renderTortuga(){
@@ -7954,22 +7992,27 @@ function renderTortuga(){
   try{ lista = tortugaConsejos(); }catch(e){ console.warn('Tortuguita', e); cont.innerHTML=''; return; }
   if(!lista.length){ cont.innerHTML=''; return; }
   tortugaIdx = tortugaIdx % lista.length;
-  const item = (x, i)=>`<div class="tort-item"><span class="tort-ic">${x.ic}</span><div><b>${esc(x.t)}</b><div class="tort-d">${esc(x.d)}</div></div></div>`;
+  const item = x=>`<div class="tort-item"><span class="tort-ic">${e3d(x.ic)}</span><div><b>${esc(x.t)}</b><div class="tort-d">${esc(x.d)}</div></div></div>`;
   const principal = lista[tortugaIdx];
+  const puntos = lista.length>1 && lista.length<=8 ? `<span class="tort-puntos">${lista.map((x,i)=>`<i class="${i===tortugaIdx?'on':''}"></i>`).join('')}</span>` : '<span></span>';
   cont.innerHTML = `<div class="tort-card ${tortugaAbierta?'open':''}">
-    <button type="button" class="tort-top" onclick="toggleTortuga()" aria-expanded="${tortugaAbierta}">
-      <span class="tort-avatar">🐢</span>
-      <span class="tort-burbuja"><small>La tortuguita dice</small><b>${tortugaAbierta ? `${lista.length} ${lista.length===1?'consejo':'consejos'} para ustedes` : esc(principal.t)}</b></span>
-      <span class="cp-chev">${ic('chev',16)}</span>
-    </button>
+    <div class="tort-main">
+      <div class="tort-txt">
+        <div class="tort-cab">${e3d(principal.ic)}<span>La tortuguita dice</span></div>
+        <b class="tort-tit">${esc(principal.t)}</b>
+        <div class="tort-d">${esc(principal.d)}</div>
+      </div>
+      <button type="button" class="tort-3d" onclick="otroConsejo(this)" aria-label="Otro consejo"><img src="${TORTUGA_3D}" alt="Tortuguita" draggable="false"></button>
+    </div>
+    <div class="tort-pie-row">${puntos}
+      <button type="button" class="tort-ver" onclick="toggleTortuga()" aria-expanded="${tortugaAbierta}">${tortugaAbierta?'Ocultar':'Ver todos'} <span class="cp-chev">${ic('chev',14)}</span></button>
+    </div>
     ${tortugaAbierta ? `<div class="tort-lista">${lista.map(item).join('')}
-      <div class="tort-pie">Usa todos sus datos e ignora lo que se sale de lo normal. Son estimaciones, no promesas 🐢</div></div>`
-      : `<div class="tort-d tort-resumen">${esc(principal.d)}</div>
-         ${lista.length>1?`<button type="button" class="tort-otro" onclick="otroConsejo()">Otro consejo →</button>`:''}`}
+      <div class="tort-pie">Toca la tortuga para otro consejo. Cifras redondeadas: son estimaciones, no promesas.</div></div>` : ''}
   </div>`;
 }
 function toggleTortuga(){ tortugaAbierta = !tortugaAbierta; renderTortuga(); }
-function otroConsejo(){ tortugaIdx++; renderTortuga(); }
+function otroConsejo(){ tortugaIdx++; renderTortuga(); const b = document.querySelector('#tortugaCard .tort-3d'); if(b){ b.classList.add('salta'); setTimeout(()=>b.classList.remove('salta'), 460); } }
 
 // ================= ARRANQUE RÁPIDO =================
 // En la cuenta del hogar (sin cifrar) se guarda en este celular una copia de lo último que se vio.
