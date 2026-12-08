@@ -804,6 +804,24 @@
   .cat-chip{ border:1.5px solid var(--line); background:var(--input-bg); color:var(--text); border-radius:999px; padding:8px 13px; font-family:var(--font); font-size:13.5px; font-weight:700; cursor:pointer; }
   .cat-chip.on{ background:var(--brand); border-color:var(--brand); color:#fff; }
   .cat-nueva{ display:flex; gap:8px; width:100%; margin-top:4px; }
+  .tort-card{ background:var(--card); border-radius:var(--radius); padding:14px 16px; margin:0 0 18px; box-shadow:var(--shadow-sm); border:1px solid var(--line); }
+  .tort-top{ display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; padding:0; color:var(--text); text-align:left; font:inherit; cursor:pointer; }
+  .tort-avatar{ font-size:30px; line-height:1; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; background:var(--ok-bg); flex:none; animation:tortNada 3.2s ease-in-out infinite; }
+  @keyframes tortNada{ 0%,100%{ transform:translateY(0) rotate(0); } 50%{ transform:translateY(-3px) rotate(-4deg); } }
+  .tort-burbuja{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .tort-burbuja small{ font-size:11.5px; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:.04em; }
+  .tort-burbuja b{ font-size:15px; }
+  .tort-card .cp-chev{ transition:transform .2s; color:var(--text-soft); }
+  .tort-card.open .cp-chev{ transform:rotate(180deg); }
+  .tort-d{ font-size:13px; color:var(--text-soft); font-weight:600; line-height:1.45; margin-top:3px; }
+  .tort-resumen{ margin:10px 0 0 58px; }
+  .tort-otro{ margin:8px 0 0 58px; background:none; border:0; padding:0; color:var(--ok); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+  .tort-lista{ margin-top:12px; display:flex; flex-direction:column; gap:12px; animation:fadeIn .2s ease; }
+  .tort-item{ display:flex; gap:10px; align-items:flex-start; font-size:14px; }
+  .tort-ic{ font-size:20px; width:28px; text-align:center; flex:none; }
+  .tort-pie{ font-size:11.5px; color:var(--text-soft); font-weight:600; border-top:1px dashed var(--line); padding-top:10px; }
+  .cat-crear{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 0; font-size:13.5px; font-weight:700; }
+  .cat-crear select{ flex:1; min-width:140px; padding:8px 10px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; }
   .cat-nueva input{ flex:1; min-width:0; padding:9px 12px; border:1.5px dashed var(--line); border-radius:12px; background:transparent; color:var(--text); font-family:var(--font); font-size:16px; }
 
   /* ===================== Tema Medianoche: negro arriba → azul, todo Liquid Glass ===================== */
@@ -1087,6 +1105,8 @@
         <button class="atajo" onclick="atajo('cuadrar')"><span class="atajo-ic"><svg class="ico ico-l" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>Cuadrar</button>
       </div>
 
+      <div id="tortugaCard"></div>
+
       <div class="section-title"><h2>Sobres del mes</h2>
         <button class="btn btn-ghost btn-small" onclick="abrirSobres()"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Editar</button></div>
       <div id="sobresList"></div>
@@ -1172,6 +1192,9 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+// Copia local de Firestore (IndexedDB): al abrir, los datos salen del celular al instante
+// y luego se actualizan con lo del servidor. Si el navegador no lo permite, sigue como antes.
+try{ db.enablePersistence({ synchronizeTabs:true }).catch(()=>{}); }catch(e){}
 const FieldValue = firebase.firestore.FieldValue;
 
 // ============================================================
@@ -2302,15 +2325,21 @@ setInterval(()=>{ if(currentUser) actualizarEncabezado(); }, 60000);
 
 auth.onAuthStateChanged(user=>{
   const sesion = ++accesoSesion;
+  const veniaDeCache = precargado; precargado = false;
   ESPACIO_CIFRADO = false; LLAVE = null; ESPACIO_META = null;
   if(user){
+    const legacy = (user.email||'').toLowerCase() === LEGACY_EMAIL;
+    if(veniaDeCache && !(legacy && currentUser && currentUser.uid===user.uid)){ detenerListeners(); borrarCacheInicio(); }
     currentUser = user;
-    ESPACIO_LEGACY = (user.email||'').toLowerCase() === LEGACY_EMAIL;
+    ESPACIO_LEGACY = legacy;
+    // Ya se estaba mostrando con la copia del celular: solo conecta los datos en vivo.
+    if(ESPACIO_LEGACY && veniaDeCache){ startListeners(); return; }
     if(ESPACIO_LEGACY){ entrarAlApp(); return; }
     prepararEspacio(user, sesion);
   } else {
     currentUser = null;
     ACC.codigo = ACC.llave = ACC.recuperacion = null;
+    borrarCacheInicio();
     detenerListeners();
     mostrarLogin();
   }
@@ -2415,7 +2444,10 @@ function startListeners(){
   const escuchar = (nombre, orden, dir, set) => {
     let ref = col(nombre);
     if(orden) ref = ref.orderBy(orden, dir||'desc');
-    unsubs.push(ref.onSnapshot(snap=>{ set(snap.docs.map(d=>migrarDocCats({id:d.id, ...d.data({serverTimestamps:'estimate'})}))); renderAll(); },
+    unsubs.push(ref.onSnapshot(snap=>{
+      const crudos = snap.docs.map(d=>({id:d.id, ...d.data({serverTimestamps:'estimate'})}));
+      cacheInicio[nombre] = crudos;
+      set(crudos.map(x=>migrarDocCats({...x}))); renderAll(); guardarCacheInicio(); },
       err=>console.warn('Error leyendo '+nombre, err)));
   };
   escuchar('ingresos','fecha','desc', v=>ingresos=ordenarRecientes(v));
@@ -2436,6 +2468,7 @@ function startListeners(){
 
   unsubs.push(col('config').doc('saldoInicial').onSnapshot(doc=>{
     saldosIniciales = doc.exists ? doc.data() : {};
+    cacheInicio.saldoInicial = saldosIniciales;
     renderAll();
   }, err=>console.warn('Error leyendo saldos', err)));
 
@@ -2449,6 +2482,7 @@ function startListeners(){
   let bienvenidaMostrada = false;
   unsubs.push(col('config').doc('ajustes').onSnapshot(doc=>{
     if(doc.exists){
+      cacheInicio.ajustes = doc.data();
       cargarAjustes(doc.data());
     } else {
       cargarAjustes(null);
@@ -2545,27 +2579,33 @@ const CAT_AJUSTE = "⚖️ Ajuste de saldo";
 // Los gráficos y los sobres agrupan por la categoría principal; un sobre de la principal cuenta todas sus subcategorías.
 const CAT_SEP = ' › ';
 const CAT_ARBOL = [
-  ["🍔 Comida y bebida", ["Supermercado","Restaurante","Comida rápida","Cafetería / Bar","A domicilio"]],
-  ["🛍️ Compras", ["Ropa y calzado","Salud y belleza","Farmacia","Casa y jardín","Electrónica","Mascotas","Regalos","Niños","Papelería"]],
-  ["🏠 Vivienda", ["Alquiler","Luz, agua y gas","Mantenimiento y reparaciones"]],
-  ["🚌 Transporte", ["Uber / Taxi","Transporte público","Viajes largos"]],
-  ["🚗 Vehículo", ["Combustible","Parqueo y peajes","Mantenimiento","Seguro"]],
-  ["🎉 Vida y ocio", ["Atención médica","Gimnasio y deporte","Belleza y cuidado","Salidas y eventos","Aficiones","Streaming","Vacaciones y hoteles","Educación y libros","Ofrenda y donaciones"]],
-  ["📱 Comunicación", ["Teléfono","Internet","Apps y suscripciones"]],
-  ["🏦 Gastos financieros", ["Préstamos y cuotas","Intereses y cargos","Impuestos","Seguros","Multas"]],
+  ["🍔 Comida y bebida", ["Restaurante","Comida rápida","Cafetería","A domicilio"]],
+  ["🛍️ Compras", ["Supermercado","Ropa y calzado","Salud y belleza","Farmacia","Casa y jardín","Electrónica","Mascotas","Regalos","Niños","Papelería"]],
+  ["🏠 Vivienda", ["Alquiler","Mantenimiento y reparaciones"]],
+  ["🚌 Transporte", ["Uber / Taxi","Transporte público"]],
+  ["🚗 Vehículo", ["Combustible","Parqueo","Peaje","Mantenimiento","Accesorios y detalles","Seguro"]],
+  ["🎉 Vida y ocio", ["Atención médica","Gimnasio","Belleza y cuidado","Salidas y eventos","Aficiones","Streaming","Vacaciones y hoteles","Educación y libros","Ofrenda y donaciones"]],
+  ["📱 Comunicación", ["Teléfono","Datos celulares","Internet","Suscripciones"]],
+  ["🏦 Gastos financieros", ["Préstamos","Cuotas","Impuestos","Seguros","Multas"]],
   ["📈 Ahorro e inversión", ["Ahorro","Inversiones","Bienes"]],
   ["📦 Otros", ["Imprevistos"]],
 ];
 const CAT_AHORRO = "📈 Ahorro e inversión › Ahorro";
-const CAT_DEUDA = "🏦 Gastos financieros › Préstamos y cuotas";
-const CAT_SUSCR = "📱 Comunicación › Apps y suscripciones";
+const CAT_DEUDA = "🏦 Gastos financieros › Préstamos";
+const CAT_SUSCR = "📱 Comunicación › Suscripciones";
 // Categorías viejas → nuevas (se traducen al leer; nada se borra en la base de datos).
 const MIGRA_CAT = {
-  "🏠 Vivienda / Hogar":"🏠 Vivienda", "🛒 Despensa / Súper":"🍔 Comida y bebida › Supermercado", "🚗 Transporte":"🚌 Transporte",
+  "🏠 Vivienda / Hogar":"🏠 Vivienda", "🛒 Despensa / Súper":"🛍️ Compras › Supermercado", "🚗 Transporte":"🚗 Vehículo",
   "🍔 Comida Fuera":"🍔 Comida y bebida › Restaurante", "💊 Salud y Cuidado Personal":"🎉 Vida y ocio › Atención médica",
   "🎭 Diversión y Ocio":"🎉 Vida y ocio › Salidas y eventos", "🛍️ Compras Personales":"🛍️ Compras",
   "💳 Deudas / Cuotas":CAT_DEUDA, "🔁 Suscripciones":CAT_SUSCR, "🐶 Mascotas":"🛍️ Compras › Mascotas",
   "🎁 Regalos":"🛍️ Compras › Regalos", "🐷 Ahorro / Inversión":CAT_AHORRO, "⚠️ Imprevistos":"📦 Otros › Imprevistos",
+  // Cambios de dic 2026 (pedidos por Oliver)
+  "🍔 Comida y bebida › Supermercado":"🛍️ Compras › Supermercado", "🍔 Comida y bebida › Cafetería / Bar":"🍔 Comida y bebida › Cafetería",
+  "🚗 Vehículo › Parqueo y peajes":"🚗 Vehículo › Parqueo", "🎉 Vida y ocio › Gimnasio y deporte":"🎉 Vida y ocio › Gimnasio",
+  "🏦 Gastos financieros › Préstamos y cuotas":CAT_DEUDA, "🏦 Gastos financieros › Intereses y cargos":"🏦 Gastos financieros",
+  "🏠 Vivienda › Luz, agua y gas":"🏠 Vivienda", "🚌 Transporte › Viajes largos":"🎉 Vida y ocio › Vacaciones y hoteles",
+  "📱 Comunicación › Apps y suscripciones":CAT_SUSCR,
 };
 function migrarCat(c){ return (c && MIGRA_CAT[c]) || c; }
 function migrarDocCats(o){
@@ -2603,7 +2643,7 @@ function opcionesCategoria(lista, seleccionada){
   const extra = seleccionada && !lista.includes(seleccionada) ? `<option selected value="${esc(seleccionada)}">${esc(catCorta(seleccionada))}</option>` : '';
   if(lista!==CATEGORIAS) return extra + lista.map(c=>`<option ${c===seleccionada?'selected':''}>${c}</option>`).join("");
   const op = (v, t)=>`<option value="${esc(v)}" ${v===seleccionada?'selected':''}>${esc(t)}</option>`;
-  return extra + CAT_ARBOL.map(([p])=>`<optgroup data-cat="1" label="${esc(p)}">${op(p, p+' (general)')}${subsDe(p).map(s=>op(p+CAT_SEP+s, catEmoji(p)+' '+s)).join('')}</optgroup>`).join('')
+  return extra + CAT_ARBOL.map(([p])=>`<optgroup data-cat="1" label="${esc(p)}">${op(p, p)}${subsDe(p).map(s=>op(p+CAT_SEP+s, catEmoji(p)+' '+s)).join('')}</optgroup>`).join('')
     + `<optgroup label="Movimientos">${op(CAT_TRANSFER, CAT_TRANSFER)}${op(CAT_AJUSTE, CAT_AJUSTE)}</optgroup>`;
 }
 
@@ -4835,6 +4875,7 @@ function nombreVista(v){ return v==='Pareja' ? (ajustes.visualAlcance==='todo'?'
 function renderVisual(){
   if(!cuentas.length) return;
   renderHoy();
+  renderTortuga();
   renderKpis();
   renderSobres();
   renderTop3Gastos();
@@ -5851,21 +5892,24 @@ function ocrLeerMovimientos(lineasOCR, refFecha){
 const OCR_CATEGORIAS = [
   [/(mantenimiento|servicio|reparacion|revision|lavado|afinado)( del?| de la| al)? (carro|auto|moto|vehiculo|camioneta)|taller|llantas?|repuestos|lubricentro|cambio de aceite|aceite del (carro|auto)|frenos|bateria del|car ?wash|autolavado/, "🚗 Vehículo › Mantenimiento"],
   [/estacion de servicio|gasolin|combustible|diesel|puma|shell|texaco|\buno\b|full del carro|tanqueo/, "🚗 Vehículo › Combustible"],
-  [/parqueo|parking|estacionamiento|peaje|autopista|marchamo|circulacion/, "🚗 Vehículo › Parqueo y peajes"],
+  [/peaje|autopista/, "🚗 Vehículo › Peaje"],
+  [/parqueo|parking|estacionamiento|marchamo|circulacion/, "🚗 Vehículo › Parqueo"],
+  [/bocina|parlante|luces led|luces del (carro|auto)|halogeno|polarizado|tapiceria|forros|alfombras? (del|para el) (carro|auto)|accesorio|aditamento|ambientador|rines|stickers? (del|para el)/, "🚗 Vehículo › Accesorios y detalles"],
   [/seguro (del|de) (carro|auto|moto|vehiculo)/, "🚗 Vehículo › Seguro"],
   [/uber ?eats|pedidos ?ya|hugo|rappi|domicilio|delivery/, "🍔 Comida y bebida › A domicilio"],
   [/uber|indrive|taxi|didi|cabify/, "🚌 Transporte › Uber / Taxi"],
-  [/transmetro|bus\b|camioneta|tuc ?tuc|metro\b|pasaje/, "🚌 Transporte › Transporte público"],
-  [/vuelo|avion|aerolinea|avianca|copa airlines|volaris|aeropuerto|boleto aereo/, "🚌 Transporte › Viajes largos"],
+  [/transmetro|bus\b|camioneta|tuc ?tuc|metro\b|pasaje|transporte publico/, "🚌 Transporte › Transporte público"],
+  [/transporte|carro|\bauto\b|vehiculo|moto\b/, "🚗 Vehículo"],   // "transporte" casi siempre es el carro
+  [/vuelo|avion|aerolinea|avianca|copa airlines|volaris|aeropuerto|boleto aereo/, "🎉 Vida y ocio › Vacaciones y hoteles"],
   [/netflix|disney|hbo|\bmax\b|crunchyroll|prime video|paramount|deezer|spotify|youtube premium|vix/, "🎉 Vida y ocio › Streaming"],
   [/apple\.com|icloud|claude|anthropic|openai|chatgpt|google one|canva|xbox|playstation|steam|app store|suscripcion|microsoft 365|adobe/, CAT_SUSCR],
-  [/walmart|paiz|la torre|pricesmart|maxi ?despensa|despensa|supermercado|super\b|econosuper|la barata|carniceria|verduleria|mercado|abarrotes|tienda de barrio/, "🍔 Comida y bebida › Supermercado"],
-  [/starbucks|cafe\b|cafeteria|coffee|barista|juan valdez|\bbar\b|cerveza|tragos|cantina|licor/, "🍔 Comida y bebida › Cafetería / Bar"],
+  [/walmart|paiz|la torre|pricesmart|maxi ?despensa|despensa|supermercado|super\b|econosuper|la barata|carniceria|verduleria|mercado|abarrotes|tienda de barrio/, "🛍️ Compras › Supermercado"],
+  [/starbucks|cafe\b|cafeteria|coffee|barista|juan valdez|\bbar\b|cerveza|tragos|cantina|licor/, "🍔 Comida y bebida › Cafetería"],
   [/mcdonald|burger|pizza|domino|wendy|subway|kfc|campero|taco bell|pollo|hot ?dog|shuco|hamburguesa|papas/, "🍔 Comida y bebida › Comida rápida"],
   [/restaurante|sushi|churrasc|asador|grill|parrill|mariscos|cevich|pupus|steak|almuerzo|desayuno|cena|refaccion|arepa|taco|brio|comida/, "🍔 Comida y bebida › Restaurante"],
   [/farmacia|cruz verde|galeno|meykos|batres|medicina|medicamento|pastillas|vitaminas/, "🛍️ Compras › Farmacia"],
   [/clinica|hospital|laboratorio|doctor|medico|consulta|dentist|ortodonc|optica|examen|psicolog|terapia/, "🎉 Vida y ocio › Atención médica"],
-  [/gym|gimnasio|smart ?fit|crossfit|futbol|deporte|yoga|natacion/, "🎉 Vida y ocio › Gimnasio y deporte"],
+  [/gym|gimnasio|smart ?fit|crossfit|futbol|deporte|yoga|natacion/, "🎉 Vida y ocio › Gimnasio"],
   [/salon|barberia|corte de pelo|unas|manicure|pedicure|spa|maquillaje|peluqueria/, "🎉 Vida y ocio › Belleza y cuidado"],
   [/ofrenda|diezmo|iglesia|donacion|caridad/, "🎉 Vida y ocio › Ofrenda y donaciones"],
   [/hotel|airbnb|vacacion|viaje|tour|excursion/, "🎉 Vida y ocio › Vacaciones y hoteles"],
@@ -5879,12 +5923,14 @@ const OCR_CATEGORIAS = [
   [/shampoo|crema|perfume|cosmetic|desodorante|siman/, "🛍️ Compras › Salud y belleza"],
   [/libreta|cuaderno|papeleria|utiles/, "🛍️ Compras › Papelería"],
   [/recarga|saldo claro|saldo tigo|plan (de )?(celular|telefono)|claro|tigo/, "📱 Comunicación › Teléfono"],
-  [/internet|wifi|fibra|cable/, "📱 Comunicación › Internet"],
-  [/eegsa|energuate|luz\b|empagua|agua\b|gas\b|cilindro/, "🏠 Vivienda › Luz, agua y gas"],
+  [/wifi|fibra|cable|internet (de la |del )?(casa|hogar|residencial)/, "📱 Comunicación › Internet"],
+  [/internet|datos|megas|paquete de datos|navegacion/, "📱 Comunicación › Datos celulares"],
+  [/eegsa|energuate|luz\b|empagua|agua\b|gas\b|cilindro/, "🏠 Vivienda"],
   [/renta|alquiler|condominio|arrendamiento/, "🏠 Vivienda › Alquiler"],
   [/mantenimiento|reparacion|fontanero|plomero|electricista|pintura|albanil/, "🏠 Vivienda › Mantenimiento y reparaciones"],
-  [/prestamo|cuota|financiamiento|tarjeta de credito|pago tc/, CAT_DEUDA],
-  [/interes|comision|cargo bancario|anualidad|manejo de cuenta/, "🏦 Gastos financieros › Intereses y cargos"],
+  [/cuota|visacuota|financiamiento/, "🏦 Gastos financieros › Cuotas"],
+  [/prestamo|tarjeta de credito|pago tc/, CAT_DEUDA],
+  [/interes|comision|cargo bancario|anualidad|manejo de cuenta/, "🏦 Gastos financieros"],
   [/impuesto|\bsat\b|iusi|isr\b|\biva\b/, "🏦 Gastos financieros › Impuestos"],
   [/seguro/, "🏦 Gastos financieros › Seguros"],
   [/multa|infraccion/, "🏦 Gastos financieros › Multas"],
@@ -6935,8 +6981,8 @@ function catsFrecuentes(){
     catsDe(g).forEach(x=>{ if(x.cat && x.cat!==CAT_TRANSFER && x.cat!==CAT_AJUSTE && CATEGORIAS.includes(x.cat)) cuenta[x.cat] = (cuenta[x.cat]||0) + 1; });
   });
   const top = Object.keys(cuenta).sort((a,b)=>cuenta[b]-cuenta[a]).slice(0,8);
-  ["🍔 Comida y bebida › Supermercado","🍔 Comida y bebida › Restaurante","🚗 Vehículo › Combustible","🚌 Transporte › Uber / Taxi",
-   "🛍️ Compras › Ropa y calzado","🛍️ Compras › Farmacia",CAT_SUSCR,"🏠 Vivienda › Luz, agua y gas"].forEach(c=>{ if(top.length<8 && !top.includes(c)) top.push(c); });
+  ["🛍️ Compras › Supermercado","🍔 Comida y bebida › Restaurante","🚗 Vehículo › Combustible","🚗 Vehículo › Parqueo",
+   "🍔 Comida y bebida › Cafetería","🛍️ Compras › Farmacia",CAT_SUSCR,"📱 Comunicación › Datos celulares"].forEach(c=>{ if(top.length<8 && !top.includes(c)) top.push(c); });
   return top;
 }
 function catTile(v, extra){
@@ -6967,8 +7013,16 @@ function pintarHojaCat(filtro){
   const busca = normDesc(filtro||'');
   let cuerpo;
   if(busca){
-    const hits = CATEGORIAS.filter(c=>valores.includes(c) && normDesc(c).includes(busca));
-    cuerpo = hits.length ? `<div class="cat-grid">${hits.map(c=>catTile(c)).join('')}</div>` : `<div class="subtle-note" style="margin:8px 0;">No hay categorías con “${esc(filtro)}”. Puedes agregarla como subcategoría abajo.</div>`;
+    const hits = buscarCategorias(filtro, valores);
+    const limpio = String(filtro).replace(/›/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+    const exacta = hits.some(c=>normDesc(catSub(c)||nombreCatSinEmoji(c))===busca);
+    const padreSug = hits.length ? catPadre(hits[0]) : '📦 Otros';
+    cuerpo = (hits.length ? `<div class="cat-grid">${hits.map((c,i)=>catTile(c, i===0?'sug':'')).join('')}</div>`
+        : `<div class="subtle-note" style="margin:8px 0;">No hay categorías con “${esc(filtro)}”.</div>`)
+      + (exacta || !limpio ? '' : `<div class="cat-crear"><span>＋ Crear “${esc(limpio)}” en</span>
+          <select id="catCrearPadre">${CAT_ARBOL.map(([p])=>`<option value="${esc(p)}" ${p===padreSug?'selected':''}>${esc(p)}</option>`).join('')}</select>
+          <button type="button" class="btn btn-primary btn-small" onclick="crearCatDesdeBusqueda()">Crear</button></div>
+          <div class="hint" style="margin:4px 0 0;">Se guarda y la podrán usar los dos de ahora en adelante.</div>`);
   } else {
     cuerpo = `
       ${sug?`<div class="cat-sec">✨ Sugerida por la descripción</div><div class="cat-grid">${catTile(sug,'sug')}</div>`:''}
@@ -6983,7 +7037,6 @@ function pintarHojaCat(filtro){
         <span class="ct-ic">${esc(catEmoji(p))}</span><span class="cpb-nm">${esc(nombreCatSinEmoji(p))}</span>
         <span class="cpb-n">${subsDe(p).length}</span><span class="cp-chev">${ic('chev',16)}</span></button>
       ${abierta?`<div class="cat-subs">
-        <button type="button" class="cat-chip ${sel.value===p?'on':''}" onclick="elegirCatHoja('${encodeURIComponent(p)}')">General</button>
         ${subsDe(p).map(s=>{ const v = p+CAT_SEP+s; return `<button type="button" class="cat-chip ${sel.value===v?'on':''}" onclick="elegirCatHoja('${encodeURIComponent(v)}')">${esc(s)}</button>`; }).join('')}
         <div class="cat-nueva"><input id="catNuevaSub" placeholder="Nueva subcategoría" maxlength="30" onkeydown="if(event.key==='Enter'){event.preventDefault(); agregarSubcat('${encodeURIComponent(p)}');}">
           <button type="button" class="btn btn-ghost btn-small" onclick="agregarSubcat('${encodeURIComponent(p)}')">＋ Agregar</button></div>
@@ -7002,6 +7055,44 @@ function pintarHojaCat(filtro){
     ${todas}
     ${especiales.length && !busca?`<div class="cat-sec">Movimientos entre cuentas</div><div class="cat-subs" style="padding:0;">${especiales.map(c=>`<button type="button" class="cat-chip ${sel.value===c?'on':''}" onclick="elegirCatHoja('${encodeURIComponent(c)}')">${esc(c)}</button>`).join('')}</div>`:''}`;
 }
+// Lupa: siempre las 4 que mejor encajan. Mezcla el nombre, las palabras clave (ej. "transporte" → carro,
+// "datos" → datos celulares) y lo que más usan.
+function buscarCategorias(texto, valores){
+  const b = normDesc(texto); if(!b) return [];
+  const clave = ocrClave(texto), usos = {};
+  [].concat(gastos, tarjetaGastos).forEach(g=>{ if(g && g.categoria) usos[g.categoria] = (usos[g.categoria]||0) + 1; });
+  const puntos = {};
+  const sumar = (c, p)=>{ if(valores.includes(c) && c!==CAT_TRANSFER && c!==CAT_AJUSTE) puntos[c] = Math.max(puntos[c]||0, 0) + p; };
+  CATEGORIAS.forEach(c=>{
+    const nom = normDesc(catSub(c) || nombreCatSinEmoji(c)), padre = normDesc(nombreCatSinEmoji(catPadre(c)));
+    let p = 0;
+    if(nom===b) p = 120;
+    else if(nom.startsWith(b)) p = 100;
+    else if(nom.split(' ').some(w=>w.startsWith(b))) p = 85;
+    else if(nom.includes(b)) p = 60;
+    else if(padre.startsWith(b) || padre.includes(b)) p = catSub(c) ? 35 : 45;
+    if(p) sumar(c, p);
+  });
+  // palabras clave: la primera regla que encaja pesa más
+  let peso = 130;
+  for(const [re, cat] of OCR_CATEGORIAS){
+    if(clave && re.test(clave)){ sumar(cat, peso); if(catSub(cat)) subsDe(catPadre(cat)).slice(0,3).forEach(s=>sumar(catPadre(cat)+CAT_SEP+s, 20)); else subsDe(cat).slice(0,2).forEach(s=>sumar(cat+CAT_SEP+s, 40)); peso = Math.max(40, peso-30); }
+  }
+  Object.keys(puntos).forEach(c=>{ puntos[c] += Math.min(15, usos[c]||0); });
+  const top = Object.keys(puntos).sort((x,y)=>puntos[y]-puntos[x]).slice(0,4);
+  // si hay menos de 4, completa con las vecinas de la mejor y luego con las más usadas
+  if(top.length){
+    const p = catPadre(top[0]);
+    subsDe(p).map(s=>p+CAT_SEP+s).sort((x,y)=>(usos[y]||0)-(usos[x]||0)).forEach(c=>{ if(top.length<4 && valores.includes(c) && !top.includes(c)) top.push(c); });
+  }
+  catsFrecuentes().forEach(c=>{ if(top.length<4 && valores.includes(c) && !top.includes(c)) top.push(c); });
+  return top;
+}
+function crearCatDesdeBusqueda(){
+  const sel = document.getElementById('catCrearPadre'), txt = (document.getElementById('catBuscar')||{}).value || '';
+  if(!sel || !txt.trim()) return;
+  agregarSubcat(encodeURIComponent(sel.value), txt);
+}
 function catPagsDots(){
   const c = document.getElementById('catPags'); if(!c) return;
   const i = Math.round(c.scrollLeft / Math.max(1, c.clientWidth));
@@ -7018,10 +7109,10 @@ function elegirCatHoja(v){
   cerrarHojaCat();
 }
 // Subcategorías propias: se guardan en config/ajustes.subcatsExtra (las ven las dos cuentas).
-function agregarSubcat(p){
+function agregarSubcat(p, texto){
   p = decodeURIComponent(p);
   const inp = document.getElementById('catNuevaSub');
-  const nombre = (inp && inp.value || '').replace(/›/g,'').replace(/\s+/g,' ').trim();
+  const nombre = (texto!=null ? String(texto) : (inp && inp.value || '')).replace(/›/g,'').replace(/\s+/g,' ').trim();
   if(!nombre) return;
   const nombreCap = nombre.charAt(0).toUpperCase() + nombre.slice(1);
   if(subsDe(p).some(s=>s.toLowerCase()===nombreCap.toLowerCase())){ elegirCatHoja(encodeURIComponent(p+CAT_SEP+subsDe(p).find(s=>s.toLowerCase()===nombreCap.toLowerCase()))); return; }
@@ -7031,7 +7122,7 @@ function agregarSubcat(p){
   reconstruirCategorias();
   col('config').doc('ajustes').set({ subcatsExtra:extra }, { merge:true }).catch(e=>alert("No se pudo guardar la subcategoría: "+e.message));
   // que el select del formulario también la tenga
-  if(catHojaSel){
+  if(catHojaSel && ![...catHojaSel.options].some(o=>o.value===p+CAT_SEP+nombreCap)){
     const grupo = [...catHojaSel.querySelectorAll('optgroup')].find(g=>g.label===p);
     const o = document.createElement('option'); o.value = p+CAT_SEP+nombreCap; o.textContent = catEmoji(p)+' '+nombreCap;
     (grupo || catHojaSel).appendChild(o);
@@ -7748,6 +7839,184 @@ function abonosRecientesHTML(){
     <div style="margin-top:6px;">🚫 No contar: el abono se queda anotado (y su salida del banco), pero no se resta de la tarjeta.</div>
   </div></details>`;
 }
+
+// ================= TORTUGUITA CONSEJERA =================
+// Consejos hechos en el celular con los datos de la app (sin enviar nada a ningún lado).
+// Usa estadística "robusta": medianas y desviación mediana (MAD), así un mes raro
+// (un cuadre, una compra grande de una vez) no mueve lo que se considera "normal".
+let tortugaAbierta = false, tortugaIdx = 0;
+function mediana(xs){ const a = xs.filter(x=>isFinite(x)).slice().sort((x,y)=>x-y); if(!a.length) return 0; const m = a.length>>1; return a.length%2 ? a[m] : (a[m-1]+a[m])/2; }
+// Quita los valores fuera de lo normal: más allá de 2.5 desviaciones robustas de la mediana.
+function sinAtipicos(xs){
+  if(xs.length<4) return { normales:xs.slice(), fuera:[] };
+  const med = mediana(xs), mad = Math.max(mediana(xs.map(x=>Math.abs(x-med)))*1.4826, Math.abs(med)*0.1);
+  if(mad<1) return { normales:xs.slice(), fuera:[] };
+  const normales = [], fuera = [];
+  xs.forEach((x,i)=>(Math.abs(x-med) > 2.5*mad ? fuera : normales).push(i));
+  return { normales:normales.map(i=>xs[i]), fuera };
+}
+function redondoBonito(x){ x = Math.max(0, x); const paso = x>=2000 ? 100 : x>=300 ? 50 : 10; return Math.round(x/paso)*paso; }
+function tortugaGastos(){ return gastosConCompras().filter(g=>catPadre(g.categoria)!==catPadre(CAT_AHORRO)); }
+function tortugaDatos(){
+  const hoy = new Date(), preHoy = prefijoMes(hoy), diaHoy = hoy.getDate();
+  const hasta = x=>parseInt(String(x.fecha).slice(8,10))<=diaHoy;
+  const gs = tortugaGastos(), ins = ingresos.filter(i=>!esTransfer(i) && i.categoria!==CAT_TRANSFER);
+  // Meses completos con datos (hasta 12 hacia atrás)
+  const meses = [];
+  for(let k=1; k<=12; k++){
+    const d = new Date(hoy.getFullYear(), hoy.getMonth()-k, 1), pre = prefijoMes(d);
+    const g = gs.filter(x=>x.fecha && x.fecha.startsWith(pre)), i = ins.filter(x=>x.fecha && x.fecha.startsWith(pre));
+    if(!g.length && !i.length) continue;
+    const porCat = {}, porCatHasta = {};
+    g.forEach(x=>catsDe(x).forEach(c=>{ const p = c.cat ? catPadre(c.cat) : 'Sin categoría', v = Number(x.monto||0)*c.pct/100;
+      porCat[p] = (porCat[p]||0) + v; if(hasta(x)) porCatHasta[p] = (porCatHasta[p]||0) + v; }));
+    meses.push({ pre, nombre:MESES[d.getMonth()], gasto:g.reduce((t,x)=>t+Number(x.monto||0),0), porCatHasta, ingreso:i.reduce((t,x)=>t+Number(x.monto||0),0),
+      hormiga:g.filter(x=>Number(x.monto)>0 && Number(x.monto)<50).reduce((t,x)=>t+Number(x.monto||0),0), porCat });
+  }
+  const gm = gs.filter(x=>x.fecha && x.fecha.startsWith(preHoy) && x.fecha<=hoyISO());
+  const actual = { gasto:gm.reduce((t,x)=>t+Number(x.monto||0),0), ingreso:ins.filter(x=>x.fecha && x.fecha.startsWith(preHoy)).reduce((t,x)=>t+Number(x.monto||0),0), porCat:{} };
+  gm.forEach(x=>catsDe(x).forEach(c=>{ const p = c.cat ? catPadre(c.cat) : 'Sin categoría'; actual.porCat[p] = (actual.porCat[p]||0) + Number(x.monto||0)*c.pct/100; }));
+  return { meses, actual, hoy };
+}
+function tortugaConsejos(){
+  const { meses, actual, hoy } = tortugaDatos();
+  const out = [];
+  const dia = hoy.getDate(), diasMes = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0).getDate(), faltan = diasMes - dia + 1;
+  const sigMes = MESES[(hoy.getMonth()+1)%12];
+  if(meses.length<2){
+    out.push({ ic:'🌱', t:'Estoy aprendiendo', d:`Con ${meses.length ? 'un mes' : 'menos de un mes'} de datos todavía no puedo darles números confiables. Sigan anotando y en cuanto haya 2 meses completos les doy metas y consejos.` });
+    return out;
+  }
+  // Lo normal de un mes, sin meses raros
+  const fGasto = sinAtipicos(meses.map(m=>m.gasto)), fIng = sinAtipicos(meses.map(m=>m.ingreso));
+  const raros = [...new Set(fGasto.fuera.concat(fIng.fuera))].map(i=>meses[i].nombre);
+  const mesesOk = meses.filter((m,i)=>!fGasto.fuera.includes(i) && !fIng.fuera.includes(i));
+  const base = mesesOk.length>=2 ? mesesOk : meses;
+  // Gasto típico: suma de la mediana de cada categoría (una compra grande de una sola vez no cuenta como "normal")
+  const cats = [...new Set(base.flatMap(m=>Object.keys(m.porCat)))];
+  const tipCat = {}; cats.forEach(c=>{ tipCat[c] = mediana(base.map(m=>m.porCat[c]||0)); });
+  const gastoTip = Math.max(Object.values(tipCat).reduce((t,x)=>t+x,0), mediana(base.map(m=>m.gasto))*0.85);
+  const ingTip = mediana(base.map(m=>m.ingreso));
+  const sobraTip = ingTip - gastoTip;
+  const notaRaros = raros.length ? ` Ignoré ${raros.length===1?'el mes':'los meses'} de ${raros.join(', ')} porque se salieron de lo normal.` : '';
+  if(sobraTip>0){
+    out.push({ ic:'🐢', t:`En un mes normal les sobran ~${qc(sobraTip)}`, d:`Entran ~${qc(ingTip)} y salen ~${qc(gastoTip)}. A ese paso, en 12 meses juntarían ~${qc(sobraTip*12)}.${notaRaros}`, pri:1 });
+  } else {
+    out.push({ ic:'🫣', t:'En un mes normal sale más de lo que entra', d:`Entran ~${qc(ingTip)} y salen ~${qc(gastoTip)} (faltan ~${qc(-sobraTip)}). Revisen las categorías de abajo para ver dónde recortar un poco.${notaRaros}`, pri:1 });
+  }
+  // Este mes: ritmo y cuánto pueden gastar. "Lo normal a esta altura" = lo que en un mes normal
+  // ya se había gastado al mismo día (así la renta del día 2 no parece un exceso).
+  const tipHasta = {}; cats.forEach(c=>{ tipHasta[c] = mediana(base.map(m=>m.porCatHasta[c]||0)); });
+  const esperadoHoy = Math.max(Object.values(tipHasta).reduce((t,x)=>t+x,0), 0);
+  const ingMes = Math.max(actual.ingreso, ingTip*0.9);
+  const metaAhorro = redondoBonito(Math.max(0, sobraTip)*0.8);
+  const puedenGastar = ingMes - metaAhorro - actual.gasto;
+  if(actual.gasto > esperadoHoy*1.15 && actual.gasto-esperadoHoy > 150){
+    out.push({ ic:'🐌', t:'Este mes van un poco rápido', d:`Llevan ${qc(actual.gasto)} al día ${dia}; lo normal a esta altura es ~${qc(esperadoHoy)}. Si bajan el ritmo unos días, se emparejan.`, pri:2 });
+  } else if(actual.gasto < esperadoHoy*0.85 && dia>=5 && esperadoHoy>0){
+    out.push({ ic:'✨', t:'Van mejor que un mes normal', d:`Llevan ${qc(actual.gasto)} al día ${dia} y lo normal sería ~${qc(esperadoHoy)}. ¡Bien!`, pri:3 });
+  }
+  if(puedenGastar>0){
+    out.push({ ic:'🛍️', t:`Pueden gastar ~${qc(puedenGastar/faltan)} al día`, d:`Les quedan ~${qc(puedenGastar)} para los ${faltan} días que faltan de ${MESES[hoy.getMonth()]}, guardando ${qc(metaAhorro)} de ahorro. Dense un gusto sin culpa 😉`, pri:2 });
+  } else {
+    out.push({ ic:'🧘', t:'Este mes, modo tortuga', d:`Para guardar ${qc(metaAhorro)} ya no queda margen en ${MESES[hoy.getMonth()]}. Lo importante es no endeudarse: cualquier ahorro, aunque sea pequeño, cuenta.`, pri:2 });
+  }
+  // Metas alcanzables
+  if(sobraTip>0){
+    out.push({ ic:'🎯', t:`Meta para ${MESES[hoy.getMonth()]}: ahorrar ${qc(metaAhorro)}`, d:`Es el 80% de lo que normalmente les sobra: alcanzable sin apretarse. Para ${sigMes}, intenten ${qc(redondoBonito(sobraTip*0.9))}.`, pri:2 });
+  }
+  const activas = metas.filter(m=>!m.archivada && m.estado!=='Usada' && Number(m.montoObjetivo)>0 && saldoMeta(m.id) < Number(m.montoObjetivo));
+  activas.slice(0,3).forEach(m=>{
+    const falta = Number(m.montoObjetivo) - saldoMeta(m.id), porMes = Math.max(0, sobraTip)*0.6;
+    if(porMes<=0) return;
+    const n = Math.ceil(falta/porMes), f = new Date(hoy.getFullYear(), hoy.getMonth()+n, 1);
+    out.push({ ic:'🏁', t:`“${m.nombre}”: en ~${n} ${n===1?'mes':'meses'}`, d:`Faltan ${qc(falta)}. Apartando ${qc(redondoBonito(porMes))} al mes (60% de lo que les sobra) la logran por ${MESES[f.getMonth()]} ${f.getFullYear()}.`, pri:3 });
+  });
+  // Categorías: dónde se pasan y dónde van bien (proporcional al día del mes)
+  const comparadas = cats.filter(c=>tipCat[c]>=150).map(c=>{
+    const esp = tipHasta[c], real = actual.porCat[c]||0;
+    return { c, esp, real, dif:real-esp };
+  });
+  const pasada = comparadas.filter(x=>x.dif>100 && x.real>x.esp*1.3).sort((a,b)=>b.dif-a.dif)[0];
+  if(pasada) out.push({ ic:'👀', t:`${nombreCatSinEmoji(pasada.c)} va arriba de lo normal`, d:`Llevan ${qc(pasada.real)}; a esta altura lo normal es ~${qc(pasada.esp)}. En un mes normal ahí se va ~${qc(tipCat[pasada.c])}.`, pri:2 });
+  const mayor = cats.slice().sort((a,b)=>tipCat[b]-tipCat[a])[0];
+  if(mayor && tipCat[mayor]>0 && sobraTip<ingTip){
+    const ahorro10 = tipCat[mayor]*0.1;
+    out.push({ ic:'💡', t:`Un 10% menos en ${nombreCatSinEmoji(mayor)} = ${qc(ahorro10*12)} al año`, d:`Es donde más se va el dinero (~${qc(tipCat[mayor])} al mes). Recortar un poquito ahí es lo que más rinde.`, pri:4 });
+  }
+  const hormiga = mediana(base.map(m=>m.hormiga));
+  if(hormiga>=200) out.push({ ic:'🐜', t:`Gastos hormiga: ~${qc(hormiga)} al mes`, d:`Las compras de menos de Q50 suman eso en un mes normal (${qc(hormiga*12)} al año). No es malo, pero conviene saberlo.`, pri:4 });
+  return out.sort((a,b)=>(a.pri||9)-(b.pri||9));
+}
+function renderTortuga(){
+  const cont = document.getElementById('tortugaCard'); if(!cont) return;
+  let lista;
+  try{ lista = tortugaConsejos(); }catch(e){ console.warn('Tortuguita', e); cont.innerHTML=''; return; }
+  if(!lista.length){ cont.innerHTML=''; return; }
+  tortugaIdx = tortugaIdx % lista.length;
+  const item = (x, i)=>`<div class="tort-item"><span class="tort-ic">${x.ic}</span><div><b>${esc(x.t)}</b><div class="tort-d">${esc(x.d)}</div></div></div>`;
+  const principal = lista[tortugaIdx];
+  cont.innerHTML = `<div class="tort-card ${tortugaAbierta?'open':''}">
+    <button type="button" class="tort-top" onclick="toggleTortuga()" aria-expanded="${tortugaAbierta}">
+      <span class="tort-avatar">🐢</span>
+      <span class="tort-burbuja"><small>La tortuguita dice</small><b>${tortugaAbierta ? `${lista.length} ${lista.length===1?'consejo':'consejos'} para ustedes` : esc(principal.t)}</b></span>
+      <span class="cp-chev">${ic('chev',16)}</span>
+    </button>
+    ${tortugaAbierta ? `<div class="tort-lista">${lista.map(item).join('')}
+      <div class="tort-pie">Usa todos sus datos e ignora lo que se sale de lo normal. Son estimaciones, no promesas 🐢</div></div>`
+      : `<div class="tort-d tort-resumen">${esc(principal.d)}</div>
+         ${lista.length>1?`<button type="button" class="tort-otro" onclick="otroConsejo()">Otro consejo →</button>`:''}`}
+  </div>`;
+}
+function toggleTortuga(){ tortugaAbierta = !tortugaAbierta; renderTortuga(); }
+function otroConsejo(){ tortugaIdx++; renderTortuga(); }
+
+// ================= ARRANQUE RÁPIDO =================
+// En la cuenta del hogar (sin cifrar) se guarda en este celular una copia de lo último que se vio.
+// Al abrir, la app se muestra al instante con esa copia mientras Firebase confirma la sesión;
+// en cuanto llega lo del servidor, se reemplaza. Si la sesión ya no es la misma, se borra.
+const CACHE_INICIO_KEY = 'caparados_inicio_v1';
+const CACHE_LISTAS = { ingresos:v=>ingresos=ordenarRecientes(v), gastos:v=>gastos=ordenarRecientes(v), planificacion:v=>planes=v,
+  ahorros:v=>ahorros=ordenarRecientes(v), metas:v=>metas=v, notas:v=>notas=v, deudas:v=>deudas=v, cuotas_planes:v=>cuotasPlanes=v,
+  cuotas_pagos:v=>cuotasPagos=v, tarjeta_gastos:v=>tarjetaGastos=ordenarRecientes(v), tarjeta_pagos:v=>tarjetaPagos=v,
+  tarjeta_abonos:v=>tarjetaAbonos=ordenarRecientes(v), suscripciones:v=>suscripciones=v, reembolsos:v=>reembolsos=ordenarRecientes(v),
+  liquidaciones:v=>liquidaciones=v };
+let cacheInicio = {}, precargado = false, cacheTimer = null;
+function guardarCacheInicio(){
+  if(!ESPACIO_LEGACY || ESPACIO_CIFRADO || !currentUser || precargado) return;
+  clearTimeout(cacheTimer);
+  cacheTimer = setTimeout(()=>{
+    if(!ESPACIO_LEGACY || ESPACIO_CIFRADO || !currentUser) return;
+    if(!cacheInicio.ajustes || Object.keys(CACHE_LISTAS).some(k=>!cacheInicio[k])) return;   // solo con todo completo
+    try{ localStorage.setItem(CACHE_INICIO_KEY, JSON.stringify({ uid:currentUser.uid, email:currentUser.email||'', t:Date.now(), d:aPlano(cacheInicio) })); }
+    catch(e){ borrarCacheInicio(); }
+  }, 1500);
+}
+function borrarCacheInicio(){ clearTimeout(cacheTimer); cacheInicio = {}; try{ localStorage.removeItem(CACHE_INICIO_KEY); }catch(e){} }
+(function arranqueRapido(){
+  let c = null;
+  try{ c = JSON.parse(localStorage.getItem(CACHE_INICIO_KEY)||'null'); }catch(e){}
+  if(!c || !c.uid || !c.d || (c.email||'').toLowerCase()!==LEGACY_EMAIL || currentUser) return;
+  try{
+    const d = revivir(c.d);
+    precargado = true;
+    currentUser = { uid:c.uid, email:c.email };
+    ESPACIO_LEGACY = true;
+    Object.keys(CACHE_LISTAS).forEach(k=>CACHE_LISTAS[k]((d[k]||[]).map(x=>migrarDocCats({...x}))));
+    saldosIniciales = d.saldoInicial || {};
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'block';
+    cargarAjustes(d.ajustes || null);
+    aplicarTema();
+    llenarFiltroCategorias();
+    actualizarEncabezado();
+    switchView('visual');
+    renderAll();
+  }catch(e){
+    console.warn('No se pudo usar la copia local', e);
+    precargado = false; currentUser = null; ESPACIO_LEGACY = false; borrarCacheInicio();
+  }
+})();
 </script>
 </body>
 </html>
