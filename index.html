@@ -8138,14 +8138,9 @@ function borrarCacheInicio(){ clearTimeout(cacheTimer); cacheInicio = {}; try{ l
       float k = 1. - uPress.z;                            // 0 → 1 en el tiempo
       float wob = sin(ang*3. + 1.7)*.09 + sin(ang*5. - 2.3)*.06 + sin(ang*7. + k*6.)*.04;
       float maxR = max(uSize.x, uSize.y)*.8;
-      for(int i=0;i<3;i++){
-        float fi = float(i);
-        float kk = clamp(k*1.25 - fi*.16, 0., 1.);
-        float rad = maxR * (1. - pow(1.-kk, 2.2)) * (1. + wob*(1.+fi*.6));
-        float fade = (1.-kk) * step(.001, kk);
-        ring += smoothstep(7., 0., abs(rr-rad)) * fade * (.38 - fi*.09);
-      }
-      ring += exp(-rr*rr/700.) * uPress.z * uPress.z * .18;
+      // Una sola oleada, suave y difusa
+      float rad = maxR * (1. - pow(1.-k, 2.2)) * (1. + wob);
+      ring = smoothstep(14., 0., abs(rr-rad)) * (1.-k) * (1.-k) * .16;
     }
     float a = clamp(rim + bevel*.10 + spec*.7 + pill*.6 + ring + base*.6, 0., 1.);
     vec3 col = vec3(1.) * a + disp;
