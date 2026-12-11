@@ -8113,10 +8113,10 @@ function borrarCacheInicio(){ clearTimeout(cacheTimer); cacheInicio = {}; try{ l
     float bevel = pow(lens, 2.2);
     // Luz tipo Fresnel según la dirección de la luz
     float lit = clamp(dot(-n, normalize(uLight)), 0., 1.);
-    float rim = smoothstep(2.6, 0., edge) * (.35 + .65*lit);
+    float rim = smoothstep(1.8, 0., edge) * (.12 + .38*lit);
     // Franja de color (dispersión) como en la refracción real
     float t = edge / w;
-    vec3 disp = vec3(smoothstep(.10,.0,abs(t-.10)), smoothstep(.10,.0,abs(t-.16)), smoothstep(.10,.0,abs(t-.22))) * bevel * .55;
+    vec3 disp = vec3(0.);   // sin color en el borde: vidrio transparente
     // Brillo especular que se mueve con la luz
     vec2 sp = uSize*.5 + normalize(uLight)*uSize*vec2(-.32,-.38);
     float spec = exp(-dot((px-sp)/(uSize*vec2(.28,.55)), (px-sp)/(uSize*vec2(.28,.55)))*2.2) * .45;
@@ -8132,16 +8132,27 @@ function borrarCacheInicio(){ clearTimeout(cacheTimer); cacheInicio = {}; try{ l
     // Ola al tocar
     float ring = 0.;
     if(uPress.z > 0.){
-      float rr = length(px - uPress.xy);
-      float rad = mix(4., max(uSize.x,uSize.y)*.9, 1.-uPress.z);
-      ring = smoothstep(10., 0., abs(rr-rad)) * uPress.z * .7 + exp(-rr*rr/900.) * uPress.z * .35;
+      // Olas como agua: varios anillos que se abren hacia los lados, deformados de forma irregular
+      vec2 dv = px - uPress.xy; dv.y *= 1.6;            // se estiran a los lados
+      float rr = length(dv), ang = atan(dv.y, dv.x);
+      float k = 1. - uPress.z;                            // 0 → 1 en el tiempo
+      float wob = sin(ang*3. + 1.7)*.09 + sin(ang*5. - 2.3)*.06 + sin(ang*7. + k*6.)*.04;
+      float maxR = max(uSize.x, uSize.y)*.8;
+      for(int i=0;i<3;i++){
+        float fi = float(i);
+        float kk = clamp(k*1.25 - fi*.16, 0., 1.);
+        float rad = maxR * (1. - pow(1.-kk, 2.2)) * (1. + wob*(1.+fi*.6));
+        float fade = (1.-kk) * step(.001, kk);
+        ring += smoothstep(7., 0., abs(rr-rad)) * fade * (.38 - fi*.09);
+      }
+      ring += exp(-rr*rr/700.) * uPress.z * uPress.z * .18;
     }
-    float a = clamp(rim*.9 + bevel*.22 + spec + pill + ring + base, 0., 1.);
+    float a = clamp(rim + bevel*.10 + spec*.7 + pill*.6 + ring + base*.6, 0., 1.);
     vec3 col = vec3(1.) * a + disp;
     float aa = smoothstep(.5, -.5, d);
     if(uClaro > .5){ // vidrio blanco: borde azulado sutil en vez de brillo
       vec3 c2 = mix(vec3(.04,.09,.25), vec3(1.), .6);
-      o = vec4(c2*(rim*.35+bevel*.10+ring*.25) + disp*.4, (rim*.35+bevel*.10+ring*.25+length(disp)*.3)) * aa;
+      float a2 = rim*.25+bevel*.05+ring*.22; o = vec4(c2*a2, a2) * aa;
       return;
     }
     o = vec4(col, max(a, length(disp)*.6)) * aa;
@@ -8189,7 +8200,7 @@ function borrarCacheInicio(){ clearTimeout(cacheTimer); cacheInicio = {}; try{ l
     gl.uniform2f(U.uSize,w,h); gl.uniform1f(U.uR,Math.min(r,h/2,w/2));
     let vivo=false, pz=0, lx=-.6, ly=-1;
     if(p.press){
-      const k=(ahora-p.press.t)/700; pz=Math.max(0,1-k); if(pz>0) vivo=true; else p.press=null;
+      const k=(ahora-p.press.t)/1700; pz=Math.max(0,1-k); if(pz>0) vivo=true; else p.press=null;
       if(p.press){ lx = (p.press.x/w - .5)*-2; ly = -1; }
     }
     gl.uniform2f(U.uLight,lx,ly);
