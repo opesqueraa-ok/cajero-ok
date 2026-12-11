@@ -939,6 +939,13 @@
   .tc-resumen{ margin-left:auto; font-size:13px; color:var(--text-soft); text-align:right; }
   .tc-resumen.neg{ color:var(--danger); }
   .tc-plegable-in{ padding:0 16px 12px; animation:fadeIn .2s ease; }
+  /* ---------- Vidrio líquido con refracción (WebGL2) ----------
+     Idea adaptada de "Liquid Glass" de Bilal Gürsen (MIT): https://github.com/bilalgursen/liquid-glass
+     Si no hay WebGL2 o se pide menos movimiento, queda el vidrio CSS de arriba. */
+  .lg-canvas{ position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; pointer-events:none; z-index:-1; mix-blend-mode:screen; }
+  .lg-canvas.lg-claro{ mix-blend-mode:normal; }
+  html.lg-on nav.bottomnav::before, html.lg-on .fab::before{ display:none; }
+  .lg-host{ position:relative; isolation:isolate; }
 </style>
 </head>
 <body>
@@ -8073,6 +8080,164 @@ function borrarCacheInicio(){ clearTimeout(cacheTimer); cacheInicio = {}; try{ l
     console.warn('No se pudo usar la copia local', e);
     precargado = false; currentUser = null; ESPACIO_LEGACY = false; borrarCacheInicio();
   }
+})();
+</script>
+<script>
+// ===== Vidrio líquido (refracción en borde, brillo y ola al tocar) =====
+// Basado en la idea de "Liquid Glass" de Bilal Gürsen, licencia MIT
+// (https://github.com/bilalgursen/liquid-glass). Adaptado a HTML sin React:
+// un solo contexto WebGL2 dibuja cada pieza de vidrio y se copia a su lienzo.
+// Solo dibuja cuando algo cambia (tamaño, toque, cambio de pestaña); en reposo no gasta batería.
+(function vidrioLiquido(){
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) return;
+  const gl = document.createElement('canvas').getContext('webgl2', { premultipliedAlpha:true, preserveDrawingBuffer:true, antialias:false, powerPreference:'low-power' });
+  if(!gl) return;
+  const VS = `#version 300 es
+  in vec2 p; out vec2 uv; void main(){ uv=p*.5+.5; gl_Position=vec4(p,0.,1.); }`;
+  const FS = `#version 300 es
+  precision highp float;
+  in vec2 uv; out vec4 o;
+  uniform vec2 uSize; uniform float uR; uniform vec2 uLight; uniform vec3 uPress; uniform vec2 uPill; uniform float uClaro;
+  float sdRR(vec2 q, vec2 b, float r){ vec2 d=abs(q)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
+  void main(){
+    vec2 px = vec2(uv.x, 1.-uv.y)*uSize;          // px desde arriba-izquierda
+    vec2 q = px - uSize*.5;
+    float d = sdRR(q, uSize*.5, uR);
+    if(d > 0.5){ o=vec4(0.); return; }
+    vec2 e = vec2(1.,0.);
+    vec2 n = normalize(vec2(sdRR(q+e.xy,uSize*.5,uR)-sdRR(q-e.xy,uSize*.5,uR), sdRR(q+e.yx,uSize*.5,uR)-sdRR(q-e.yx,uSize*.5,uR))+1e-5);
+    float edge = -d;                                 // distancia al borde (px)
+    float w = min(uSize.y, 70.)*.30;                 // ancho de la lente
+    float lens = 1. - smoothstep(0., w, edge);       // 1 en el borde → 0 al centro
+    float bevel = pow(lens, 2.2);
+    // Luz tipo Fresnel según la dirección de la luz
+    float lit = clamp(dot(-n, normalize(uLight)), 0., 1.);
+    float rim = smoothstep(2.6, 0., edge) * (.35 + .65*lit);
+    // Franja de color (dispersión) como en la refracción real
+    float t = edge / w;
+    vec3 disp = vec3(smoothstep(.10,.0,abs(t-.10)), smoothstep(.10,.0,abs(t-.16)), smoothstep(.10,.0,abs(t-.22))) * bevel * .55;
+    // Brillo especular que se mueve con la luz
+    vec2 sp = uSize*.5 + normalize(uLight)*uSize*vec2(-.32,-.38);
+    float spec = exp(-dot((px-sp)/(uSize*vec2(.28,.55)), (px-sp)/(uSize*vec2(.28,.55)))*2.2) * .45;
+    // Sombra interior abajo (grosor del vidrio)
+    float base = smoothstep(.0, 1., uv.y < .5 ? (.5-uv.y)*2. : 0.) * bevel * .25;
+    // Pastilla activa de la barra: lente que magnifica
+    float pill = 0.;
+    if(uPill.y > 0.){
+      vec2 pq = px - vec2(uPill.x, uSize.y*.5);
+      float pd = sdRR(pq, vec2(uPill.y*.5, 24.), 24.);
+      pill = smoothstep(3., 0., abs(pd)) * .55 + (1.-smoothstep(-8., 0., pd)) * smoothstep(-16., -2., pd) * .25;
+    }
+    // Ola al tocar
+    float ring = 0.;
+    if(uPress.z > 0.){
+      float rr = length(px - uPress.xy);
+      float rad = mix(4., max(uSize.x,uSize.y)*.9, 1.-uPress.z);
+      ring = smoothstep(10., 0., abs(rr-rad)) * uPress.z * .7 + exp(-rr*rr/900.) * uPress.z * .35;
+    }
+    float a = clamp(rim*.9 + bevel*.22 + spec + pill + ring + base, 0., 1.);
+    vec3 col = vec3(1.) * a + disp;
+    float aa = smoothstep(.5, -.5, d);
+    if(uClaro > .5){ // vidrio blanco: borde azulado sutil en vez de brillo
+      vec3 c2 = mix(vec3(.04,.09,.25), vec3(1.), .6);
+      o = vec4(c2*(rim*.35+bevel*.10+ring*.25) + disp*.4, (rim*.35+bevel*.10+ring*.25+length(disp)*.3)) * aa;
+      return;
+    }
+    o = vec4(col, max(a, length(disp)*.6)) * aa;
+  }`;
+  function sh(t,s){ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(x); return x; }
+  let prog;
+  try{ prog=gl.createProgram(); gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog);
+       if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw 0; }catch(e){ return; }
+  gl.useProgram(prog);
+  const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const U={}; ['uSize','uR','uLight','uPress','uPill','uClaro'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));
+  gl.clearColor(0,0,0,0);
+  document.documentElement.classList.add('lg-on');
+
+  const SEL = 'nav.bottomnav, .fab, .modal .btn-primary, .glass-btn';
+  const piezas = new Map();   // elemento → {cv, ctx, press, t0}
+  const DPR = Math.min(window.devicePixelRatio||1, 2);
+  let pendiente=false, animando=new Set();
+
+  function esClaro(el){
+    const m = getComputedStyle(el).backgroundColor.match(/\d+(\.\d+)?/g);
+    if(!m) return false; const [r,g,b,a=1]=m.map(Number);
+    return a>.8 && (r*.3+g*.59+b*.11) > 200;
+  }
+  function registrar(el){
+    if(piezas.has(el) || !el.isConnected) return piezas.get(el);
+    if(getComputedStyle(el).position==='static') el.classList.add('lg-host');
+    const cv=document.createElement('canvas'); cv.className='lg-canvas'; cv.setAttribute('aria-hidden','true');
+    el.insertBefore(cv, el.firstChild);
+    const p={cv, ctx:cv.getContext('2d'), press:null, w:0, h:0};
+    piezas.set(el,p); return p;
+  }
+  function buscar(){ document.querySelectorAll(SEL).forEach(registrar); pedir(); }
+  function pedir(){ if(!pendiente){ pendiente=true; requestAnimationFrame(cuadro); } }
+
+  function dibujar(el,p,ahora){
+    const w=el.clientWidth, h=el.clientHeight; if(!w||!h) return false;
+    const W=Math.round(w*DPR), H=Math.round(h*DPR);
+    if(p.cv.width!==W || p.cv.height!==H){ p.cv.width=W; p.cv.height=H; }
+    if(gl.canvas.width!==W || gl.canvas.height!==H){ gl.canvas.width=W; gl.canvas.height=H; }
+    gl.viewport(0,0,W,H); gl.clear(gl.COLOR_BUFFER_BIT);
+    const r = parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;
+    gl.uniform2f(U.uSize,w,h); gl.uniform1f(U.uR,Math.min(r,h/2,w/2));
+    let vivo=false, pz=0, lx=-.6, ly=-1;
+    if(p.press){
+      const k=(ahora-p.press.t)/700; pz=Math.max(0,1-k); if(pz>0) vivo=true; else p.press=null;
+      if(p.press){ lx = (p.press.x/w - .5)*-2; ly = -1; }
+    }
+    gl.uniform2f(U.uLight,lx,ly);
+    gl.uniform3f(U.uPress, p.press?p.press.x:0, p.press?p.press.y:0, pz);
+    let pill=[0,0];
+    if(el.matches('nav.bottomnav')){
+      const a=el.querySelector('button.active');
+      if(a){ pill=[a.offsetLeft + a.offsetWidth/2, a.offsetWidth];
+        if(p.pillX!==pill[0] || p.pillW!==pill[1]){ p.pillX=pill[0]; p.pillW=pill[1]; p.quietoDesde=ahora; }
+        if(ahora - (p.quietoDesde||0) < 120) vivo=true; }   // sigue la animación de la pastilla
+    }
+    gl.uniform2f(U.uPill,pill[0],pill[1]);
+    const claro = esClaro(el); p.cv.classList.toggle('lg-claro', claro);
+    gl.uniform1f(U.uClaro, claro?1:0);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    p.ctx.clearRect(0,0,W,H); p.ctx.drawImage(gl.canvas,0,0);
+    return vivo;
+  }
+  function cuadro(ahora){
+    pendiente=false; if(document.hidden) return;
+    let seguir=false;
+    piezas.forEach((p,el)=>{
+      if(!el.isConnected){ piezas.delete(el); return; }
+      if(animando.size && !animando.has(el) && p.w===el.clientWidth && p.h===el.clientHeight) return;
+      p.w=el.clientWidth; p.h=el.clientHeight;
+      if(dibujar(el,p,ahora)){ seguir=true; animando.add(el); } else animando.delete(el);
+    });
+    if(seguir) pedir();
+  }
+  // Toque: ola desde el dedo
+  document.addEventListener('pointerdown', ev=>{
+    const el = ev.target.closest && ev.target.closest(SEL); if(!el) return;
+    const p = registrar(el); if(!p) return;
+    const r = el.getBoundingClientRect();
+    p.press = { x:ev.clientX-r.left, y:ev.clientY-r.top, t:performance.now() };
+    animando.add(el); pedir();
+  }, {passive:true});
+  // Cambio de pestaña: la pastilla se desliza
+  document.addEventListener('click', ev=>{ if(ev.target.closest && ev.target.closest('nav.bottomnav')){ const n=document.querySelector('nav.bottomnav'); const p=piezas.get(n); if(p){ p.quietoDesde=performance.now(); animando.add(n); } setTimeout(pedir,0); } }, true);
+  window.addEventListener('resize', ()=>{ animando.clear(); pedir(); });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ animando.clear(); pedir(); } });
+  // Botones que aparecen en ventanas (modal) y cambios de tema
+  const ov=document.getElementById('modalOverlay');
+  let tb=0;
+  if(ov) new MutationObserver(()=>{ if(ov.classList.contains('active')){ clearTimeout(tb); tb=setTimeout(buscar,60); } }).observe(ov,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+  new MutationObserver(()=>{ animando.clear(); pedir(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-fondo','data-modo','data-tema']});
+  gl.canvas.addEventListener('webglcontextlost', e=>{ e.preventDefault(); document.documentElement.classList.remove('lg-on'); piezas.forEach(p=>p.cv.remove()); piezas.clear(); });
+  buscar();
 })();
 </script>
 </body>
