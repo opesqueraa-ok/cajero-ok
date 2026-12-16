@@ -4429,7 +4429,6 @@ function renderTarjeta(){
       <div class="section-title"><h2 style="font-size:15px;">${label} — ${q(label===pActual.label?quedaActual:data.total)}${label===pActual.label&&abonadoActual>0.004?` <span class="mini">abonado ${q(abonadoActual)}</span>`:''}</h2></div>
       ${ayuda(`Se paga aprox. el ${data.pago}.${hayPendientes?` ${q(data.totalConfirmado)} ya está confirmado; el resto aún no aparece en la tarjeta.`:''}`, 'Detalles del corte')}
       <button class="btn btn-ok btn-small" style="margin-bottom:12px;" onclick="debitarPeriodoTarjeta('${label}')">💸 Debitar ${q(data.totalConfirmado)} confirmado</button>
-      <button class="btn btn-ghost btn-small" style="margin-bottom:12px;" onclick="debitarPeriodoTarjeta('${label}', true)" title="Quita lo que se debe sin restar dinero de ninguna cuenta">✅ Ya pagado (sin descontar)</button>
       ${data.items.map(g=>`
         <div class="receipt" style="--bar:${barBg(g.quien, g.division)};${g.pendienteProceso?'opacity:.5;':''}">
           <div class="receipt-row">
@@ -4506,20 +4505,6 @@ function debitarPeriodoTarjeta(label, sinDescontar){
     participantes(g.quien, g.division).forEach(id=>{ montos[id] = (montos[id]||0) + parteDe(g.quien, g.division, g.monto, id, g.porcentajes); });
   });
   Object.keys(montos).forEach(k=>montos[k]=Math.round(montos[k]*100)/100);
-  if(sinDescontar){
-    // Se pagó con dinero que ya no está en las cuentas (ej. fondo monetario): solo se cierra el corte.
-    // No usa abonos (quedan a favor) ni crea gastos.
-    if(!confirm(`¿Marcar el corte "${label}" (${q(total)}) como ya pagado?\n\nSe quita de lo que deben, pero NO se resta dinero de ninguna cuenta.`)) return;
-    const b = lote(), ref = col('tarjeta_pagos').doc();
-    b.set(ref, {
-      periodo: label, fechaPago: hoyISO(), total, montos, abonosUsados:{}, sinDescontar:true,
-      items: items.map(it=>({ descripcion: it.descripcion||'', monto: it.monto, quien: it.quien, division: it.division||null, porcentajes: it.porcentajes||null, categoria: it.categoria||'' })),
-      createdAt: FieldValue.serverTimestamp()
-    });
-    items.forEach(g => b.update(col('tarjeta_gastos').doc(g.id), { pagado:true, pagoId: ref.id }));
-    b.commit().catch(e=>alert("No se pudo marcar: "+e.message));
-    return;
-  }
   // Lo que cada cuenta ya abonó se descuenta: solo se debita lo que falta.
   const abonosUsados = {}, aDebitar = {};
   Object.entries(montos).forEach(([id,m])=>{
@@ -4529,11 +4514,21 @@ function debitarPeriodoTarjeta(label, sinDescontar){
   });
   const totalAbonos = Object.values(abonosUsados).reduce((t,x)=>t+x,0);
   const totalDebitar = Object.values(aDebitar).reduce((t,x)=>t+x,0);
-  if(!confirm(`¿Cerrar el corte "${label}" (${q(total)})?${totalAbonos>0?`\n\nYa abonaron ${q(totalAbonos)}, así que solo se debitan ${q(totalDebitar)}:\n`+Object.entries(aDebitar).map(([id,m])=>`• ${nombreCuenta(id)}: ${q(m)}${abonosUsados[id]?` (abonó ${q(abonosUsados[id])})`:''}`).join('\n'):'\n\nSe crea el gasto real de cada cuenta y el corte queda en el historial.'}`)) return;
+  if(sinDescontar===undefined){
+    document.getElementById('modalTitle').textContent = `Cerrar corte ${label}`;
+    document.getElementById('modalBody').innerHTML = `
+      <p>Total del corte: <b>${q(total)}</b></p>
+      ${totalAbonos>0?`<p class="hint">Ya abonaron ${q(totalAbonos)}, así que solo se debitan ${q(totalDebitar)}:<br>`+Object.entries(aDebitar).map(([id,m])=>`• ${esc(nombreCuenta(id))}: ${q(m)}${abonosUsados[id]?` (abonó ${q(abonosUsados[id])})`:''}`).join('<br>')+'</p>':'<p class="hint">Se crea el gasto real de cada cuenta y el corte queda en el historial.</p>'}
+      <button class="btn btn-ok" style="width:100%; margin-bottom:8px;" onclick="closeModal(); debitarPeriodoTarjeta('${label}', false)">💸 Debitar ${q(totalDebitar)}</button>
+      <button class="btn btn-ghost" style="width:100%;" onclick="closeModal(); debitarPeriodoTarjeta('${label}', true)">✅ Ya pagado (sin descontar)</button>
+      ${ayuda('Usa "Ya pagado" si lo pagaron con dinero que no está en la app (ej. el fondo monetario): se cierra el corte y se usan los abonos, pero no se resta nada más de ninguna cuenta.')}`;
+    document.getElementById('modalOverlay').classList.add('active');
+    return;
+  }
 
   const batch = lote();
   Object.entries(aDebitar).forEach(([id, monto])=>{
-    if(monto > 0){
+    if(monto > 0 && !sinDescontar){
       batch.set(col('gastos').doc(), {
         fecha: hoyISO(), descripcion: 'Pago tarjeta de crédito - ' + label,
         monto, quienPaga: id, division:null, categoria: CAT_DEUDA, capa:'Pareja',
@@ -4543,7 +4538,7 @@ function debitarPeriodoTarjeta(label, sinDescontar){
   });
   const pagoRef = col('tarjeta_pagos').doc();
   batch.set(pagoRef, {
-    periodo: label, fechaPago: hoyISO(), total, montos, abonosUsados,
+    periodo: label, fechaPago: hoyISO(), total, montos, abonosUsados, ...(sinDescontar?{sinDescontar:true}:{}),
     items: items.map(it=>({ descripcion: it.descripcion||'', monto: it.monto, quien: it.quien, division: it.division||null, porcentajes: it.porcentajes||null, categoria: it.categoria||'' })),
     createdAt: FieldValue.serverTimestamp()
   });
