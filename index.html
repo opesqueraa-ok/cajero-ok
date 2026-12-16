@@ -4429,6 +4429,7 @@ function renderTarjeta(){
       <div class="section-title"><h2 style="font-size:15px;">${label} — ${q(label===pActual.label?quedaActual:data.total)}${label===pActual.label&&abonadoActual>0.004?` <span class="mini">abonado ${q(abonadoActual)}</span>`:''}</h2></div>
       ${ayuda(`Se paga aprox. el ${data.pago}.${hayPendientes?` ${q(data.totalConfirmado)} ya está confirmado; el resto aún no aparece en la tarjeta.`:''}`, 'Detalles del corte')}
       <button class="btn btn-ok btn-small" style="margin-bottom:12px;" onclick="debitarPeriodoTarjeta('${label}')">💸 Debitar ${q(data.totalConfirmado)} confirmado</button>
+      <button class="btn btn-ghost btn-small" style="margin-bottom:12px;" onclick="debitarPeriodoTarjeta('${label}', true)" title="Quita lo que se debe sin restar dinero de ninguna cuenta">✅ Ya pagado (sin descontar)</button>
       ${data.items.map(g=>`
         <div class="receipt" style="--bar:${barBg(g.quien, g.division)};${g.pendienteProceso?'opacity:.5;':''}">
           <div class="receipt-row">
@@ -4468,7 +4469,7 @@ function renderTarjeta(){
       <div class="plan-head">
         <div>
           <div class="receipt-title">${esc(p.periodo)}</div>
-          <div class="receipt-sub">Pagado el ${fmtFecha(p.fechaPago)} · ${p.items?p.items.length:0} compra(s)</div>
+          <div class="receipt-sub">Pagado el ${fmtFecha(p.fechaPago)} · ${p.items?p.items.length:0} compra(s)${p.sinDescontar?' · <i>sin descontar de las cuentas</i>':''}</div>
           <div class="receipt-sub">${reparto}</div>
         </div>
         <div class="receipt-amount num">${qh(p.total)}</div>
@@ -4496,7 +4497,7 @@ function toggleLoDebeTC(id){
   col('tarjeta_gastos').doc(id).update({ loDebe: g.loDebe ? FieldValue.delete() : otra, porDividir: FieldValue.delete() });
 }
 function togglePendienteTarjeta(id, pendiente){ col('tarjeta_gastos').doc(id).update({ pendienteProceso: pendiente }); }
-function debitarPeriodoTarjeta(label){
+function debitarPeriodoTarjeta(label, sinDescontar){
   const items = tarjetaGastos.filter(g => !g.pagado && !g.pendienteProceso && (g.fecha||'')<=hoyISO() && periodoCorte(g.fecha).label === label);
   if(items.length===0){ alert("Este corte todavía no tiene compras confirmadas. Marca como '✅ Ya procesó' las que ya aparecen en el banco."); return; }
   const total = items.reduce((s,g)=>s+Number(g.monto||0),0);
@@ -4505,6 +4506,20 @@ function debitarPeriodoTarjeta(label){
     participantes(g.quien, g.division).forEach(id=>{ montos[id] = (montos[id]||0) + parteDe(g.quien, g.division, g.monto, id, g.porcentajes); });
   });
   Object.keys(montos).forEach(k=>montos[k]=Math.round(montos[k]*100)/100);
+  if(sinDescontar){
+    // Se pagó con dinero que ya no está en las cuentas (ej. fondo monetario): solo se cierra el corte.
+    // No usa abonos (quedan a favor) ni crea gastos.
+    if(!confirm(`¿Marcar el corte "${label}" (${q(total)}) como ya pagado?\n\nSe quita de lo que deben, pero NO se resta dinero de ninguna cuenta.`)) return;
+    const b = lote(), ref = col('tarjeta_pagos').doc();
+    b.set(ref, {
+      periodo: label, fechaPago: hoyISO(), total, montos, abonosUsados:{}, sinDescontar:true,
+      items: items.map(it=>({ descripcion: it.descripcion||'', monto: it.monto, quien: it.quien, division: it.division||null, porcentajes: it.porcentajes||null, categoria: it.categoria||'' })),
+      createdAt: FieldValue.serverTimestamp()
+    });
+    items.forEach(g => b.update(col('tarjeta_gastos').doc(g.id), { pagado:true, pagoId: ref.id }));
+    b.commit().catch(e=>alert("No se pudo marcar: "+e.message));
+    return;
+  }
   // Lo que cada cuenta ya abonó se descuenta: solo se debita lo que falta.
   const abonosUsados = {}, aDebitar = {};
   Object.entries(montos).forEach(([id,m])=>{
