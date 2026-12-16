@@ -4332,10 +4332,18 @@ function calcularTarjetaBrutoSinPlan(id){
     .reduce((s,g)=>s+parteDe(g.quien, g.division, g.monto, id, g.porcentajes),0);
 }
 // Abonos a la tarjeta: dinero que ya se pagó y todavía no se usó para cerrar un corte.
+// Lo que queda de cada abono: los cortes cerrados usan primero los abonos más viejos.
+// Un abono marcado "saldado" ya no deja nada a favor (ej. sobrante que en realidad ya se pagó).
+function restoAbonos(id){
+  let usado = tarjetaPagos.reduce((t,p)=>t+Number((p.abonosUsados||{})[id]||0),0);
+  return tarjetaAbonos.filter(a=>a.cuenta===id && !a.ignorar).slice()
+    .sort((x,y)=>String(x.fecha||'').localeCompare(String(y.fecha||'')))
+    .map(a=>{ const m = Number(a.monto||0), u = Math.min(usado, m); usado -= u;
+      return { a, resto: a.saldado ? 0 : Math.round((m-u)*100)/100 }; });
+}
+function restoDeAbono(a){ const x = restoAbonos(a.cuenta).find(r=>r.a.id===a.id); return x ? x.resto : 0; }
 function creditoAbonos(id){
-  const abonado = tarjetaAbonos.filter(a=>a.cuenta===id && !a.ignorar).reduce((t,a)=>t+Number(a.monto||0),0);
-  const usado = tarjetaPagos.reduce((t,p)=>t+Number((p.abonosUsados||{})[id]||0),0);
-  return Math.max(0, Math.round((abonado-usado)*100)/100);
+  return Math.max(0, Math.round(restoAbonos(id).reduce((t,r)=>t+r.resto,0)*100)/100);
 }
 function abonosLibresTotal(){ return cuentas.reduce((t,c)=>t+creditoAbonos(c.id),0); }
 function calcularTarjetaPendienteSinPlan(id){
@@ -4376,7 +4384,7 @@ function renderTarjeta(){
     return { c, disp, pend, abonado: Math.min(cred, bruto), aFavor: cred>bruto+0.004 ? cred-bruto : 0, despues: disp-pend };
   });
   const totalDespues = porCuenta.reduce((t,x)=>t+x.despues,0);
-  const abonosVivos = tarjetaAbonos.filter(x=>!x.ignorar && creditoAbonos(x.cuenta)>0.004);
+  const abonosVivos = tarjetaAbonos.filter(x=>!x.ignorar && restoDeAbono(x)>0.004);
 
   document.getElementById('tarjetaResumen').innerHTML = `
     <div class="hero tc-hero">
@@ -7886,7 +7894,7 @@ function guardarAbonoTC(){
 }
 function deshacerAbonoTC(abonoId){
   const a = tarjetaAbonos.find(x=>x.id===abonoId); if(!a) return;
-  if(!a.ignorar && creditoAbonos(a.cuenta) < Number(a.monto)-0.004){ alert("Este abono ya se usó para cerrar un corte, así que no se puede deshacer."); return; }
+  if(!a.ignorar && !a.saldado && restoDeAbono(a) < Number(a.monto)-0.004){ alert("Este abono ya se usó (en parte) para cerrar un corte, así que no se puede deshacer. Usa 🧹 Ya se pagó para quitar lo que sobra."); return; }
   if(!confirm(`¿Deshacer el abono de ${q(a.monto)} de ${nombreCuenta(a.cuenta)}?${a.gastoId?' Se borra también su salida del banco.':''}`)) return;
   const batch = lote();
   batch.delete(col('tarjeta_abonos').doc(abonoId));
@@ -7895,18 +7903,24 @@ function deshacerAbonoTC(abonoId){
 }
 function toggleIgnorarAbonoTC(abonoId){
   const a = tarjetaAbonos.find(x=>x.id===abonoId); if(!a) return;
-  if(!a.ignorar && creditoAbonos(a.cuenta) < Number(a.monto)-0.004){ alert("Este abono ya se usó para cerrar un corte."); return; }
+  if(!a.ignorar && restoDeAbono(a) < Number(a.monto)-0.004){ alert("Este abono ya se usó (en parte) para cerrar un corte. Usa 🧹 Ya se pagó para quitar lo que sobra."); return; }
   col('tarjeta_abonos').doc(abonoId).update({ ignorar: !a.ignorar });
 }
+function saldarAbonoTC(abonoId){
+  const a = tarjetaAbonos.find(x=>x.id===abonoId); if(!a) return;
+  if(!confirm(`¿Quitar lo que queda de este abono (${q(restoDeAbono(a))})?\n\nÚsalo si ese dinero ya se usó para pagar la tarjeta. No cambia el saldo de ninguna cuenta.`)) return;
+  col('tarjeta_abonos').doc(abonoId).update({ saldado:true });
+}
 function abonosRecientesHTML(){
-  const vivos = tarjetaAbonos.filter(a=>a.ignorar || creditoAbonos(a.cuenta)>0.004).slice(0,6);
+  const vivos = tarjetaAbonos.filter(a=>a.ignorar || restoDeAbono(a)>0.004).slice(0,6);
   if(!vivos.length) return '';
   return `<details class="ayuda" style="margin:0 0 14px;"><summary>💳 Abonos de este corte (${vivos.length})</summary><div class="ayuda-txt">
     ${vivos.map(a=>`<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
-      <span>${fmtFecha(a.fecha)} · <span class="dot" style="background:${colorCuenta(a.cuenta)[0]}"></span> ${esc(nombreCuenta(a.cuenta))} · <b>${q(a.monto)}</b>${a.deBanco===false?' · no salió del banco':''}${a.ignorar?' · <i>no cuenta</i>':''}</span>
+      <span>${fmtFecha(a.fecha)} · <span class="dot" style="background:${colorCuenta(a.cuenta)[0]}"></span> ${esc(nombreCuenta(a.cuenta))} · <b>${q(a.monto)}</b>${!a.ignorar && restoDeAbono(a) < Number(a.monto)-0.004 ? ` (queda ${q(restoDeAbono(a))})` : ''}${a.deBanco===false?' · no salió del banco':''}${a.ignorar?' · <i>no cuenta</i>':''}</span>
       <span style="display:flex; gap:4px;"><button class="btn btn-ghost btn-small" onclick="toggleIgnorarAbonoTC('${a.id}')" title="${a.ignorar?'Volver a contarlo':'No restarlo de la tarjeta (ej. vino de cuadrar)'}">${a.ignorar?'✅ Contar':'🚫 No contar'}</button>
+      ${!a.ignorar ? `<button class="btn btn-ghost btn-small" onclick="saldarAbonoTC('${a.id}')" title="Ya se pagó: quitar lo que queda">🧹</button>` : ''}
       <button class="btn btn-ghost btn-small" onclick="deshacerAbonoTC('${a.id}')">↩️</button></span></div>`).join('')}
-    <div style="margin-top:6px;">🚫 No contar: el abono se queda anotado (y su salida del banco), pero no se resta de la tarjeta.</div>
+    <div style="margin-top:6px;">🚫 No contar: el abono se queda anotado (y su salida del banco), pero no se resta de la tarjeta. 🧹 Ya se pagó: quita lo que sobra de un abono que ya se usó.</div>
   </div></details>`;
 }
 
