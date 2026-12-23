@@ -946,6 +946,62 @@
   .lg-canvas.lg-claro{ mix-blend-mode:normal; }
   html.lg-on nav.bottomnav::before, html.lg-on .fab::before{ display:none; }
   .lg-host{ position:relative; isolation:isolate; }
+  /* ---------- Mi mes / empezar limpio ---------- */
+  .mes-card, .arr-card{ background:var(--card); border-radius:var(--radius); padding:18px; margin-bottom:18px; box-shadow:var(--shadow-sm); }
+  .mes-cab{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .mes-cab h3{ font-size:17px; }
+  .mes-cab .btn{ padding:6px 10px; }
+  .mes-fila{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; font-weight:700; }
+  .mes-fila small{ display:block; font-size:11.5px; font-weight:600; color:var(--text-soft); line-height:1.4; margin-top:2px; }
+  .mes-fila .num{ white-space:nowrap; font-weight:700; }
+  .mes-res{ margin-top:12px; padding:12px 14px; border-radius:14px; font-size:13.5px; font-weight:600; line-height:1.45; background:var(--ok-bg); }
+  .mes-res.ojo{ background:var(--warn-bg); }
+  .mes-pie{ margin-top:10px; font-size:12.5px; font-weight:600; color:var(--text-soft); line-height:1.5; }
+  .mes-pie b{ color:var(--text); white-space:nowrap; }
+  .arr-card b{ font-size:15.5px; } .arr-card p{ margin:6px 0 12px; font-size:13.5px; font-weight:600; color:var(--text-soft); line-height:1.45; }
+  .arr-cuenta{ background:var(--card); border-radius:16px; padding:14px 14px 2px; margin-bottom:12px; box-shadow:var(--shadow-sm); }
+  .arr-cuenta > b{ display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+  .arr-dif{ font-size:12px; font-weight:600; color:var(--text-soft); margin:-8px 0 14px; line-height:1.4; }
+  html[data-fondo="medianoche"] :is(.mes-card, .arr-card){ border:1px solid rgba(255,255,255,.12); }
+
+  /* ---------- Computadora: barra a la izquierda y varias columnas a la vez ---------- */
+  .pc-cab{ display:none; }
+  @media (min-width:1024px){
+    body{ padding-bottom:24px; padding-left:220px; }
+    #loginScreen{ margin-left:-220px; }
+    header.topbar, main{ max-width:1680px; padding-left:28px; padding-right:28px; }
+    header.topbar{ padding-top:22px; }
+    .nav-fade, .fab, #movSegmented, #ahoSegmented, #compSegmented{ display:none !important; }
+    nav.bottomnav{ left:16px; top:16px; bottom:16px; transform:none; width:188px; max-width:none; height:auto; border-radius:26px;
+      flex-direction:column; justify-content:flex-start; align-items:stretch; gap:8px; padding:20px 12px; background-color:rgba(var(--brand-rgb),.88); }
+    nav.bottomnav button{ color:rgba(255,255,255,.88); }
+    nav.bottomnav .lg-canvas{ display:none; }
+    nav.bottomnav button, nav.bottomnav button.active{ justify-content:flex-start; padding:0 16px; width:100%; }
+    nav.bottomnav button .nav-lbl{ max-width:none; opacity:1; margin-left:12px; }
+    nav.bottomnav button:not(.active):hover{ background:rgba(255,255,255,.14); }
+    .pc-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .pc-cab h2{ font-size:18px; }
+    #view-visual.active{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 24px; align-items:start; }
+    #view-visual .pc-ancha{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 24px; align-items:start; }
+    .pc-col{ min-width:0; }
+    .pc-col > .section-title:first-child{ margin-top:4px; }
+    .mov-panel, .aho-panel, .comp-panel{ display:block !important; min-width:0; max-height:calc(100vh - 118px); overflow-y:auto; scrollbar-width:thin; padding:4px 6px 20px; }
+    #view-movimientos.active, #view-compromisos.active, #view-ahorro.active{ display:grid; gap:0 20px; align-items:start; }
+    #view-movimientos.active, #view-compromisos.active{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    #view-ahorro.active{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    #aho-metas{ order:-1; }
+    #mov-gastos{ order:1; } #mov-planificacion{ order:2; } #mov-ingresos{ order:3; } #mov-reembolsos{ order:4; }
+    .modal-overlay, .cat-hoja-overlay{ align-items:center; }
+    .modal, .cat-hoja{ max-width:560px; border-radius:26px; }
+  }
+  @media (min-width:1280px){
+    #view-movimientos.active, #view-compromisos.active{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+    #mov-gastos, #mov-planificacion, #comp-tarjeta, #comp-suscripciones{ grid-row:span 2; }
+    #mov-ingresos, #mov-reembolsos, #comp-cuotas, #comp-deudas{ max-height:calc(50vh - 64px); }
+  }
+  @media (min-width:1440px){
+    #view-visual.active{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+  }
 </style>
 </head>
 <body>
@@ -1001,9 +1057,9 @@
         <button data-seg="reembolsos" onclick="switchMovSegment('reembolsos')">Transferir</button>
       </div>
 
-      <div id="mov-ingresos" class="mov-panel" style="display:none;"><div id="ingresosList"></div></div>
+      <div id="mov-ingresos" class="mov-panel" style="display:none;"><div class="pc-cab"><h2>Ingresos</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('movimientos','ingresos')">+ Agregar</button></div><div id="ingresosList"></div></div>
 
-      <div id="mov-gastos" class="mov-panel">
+      <div id="mov-gastos" class="mov-panel"><div class="pc-cab"><h2>Gastos</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('movimientos','gastos')">+ Agregar</button></div>
         <button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirHacerCuentas()">🧮 Hacer cuentas</button>
         <div id="cuentasPendientesBanner"></div>
         <div class="filtros-gastos" id="filtrosGastos">
@@ -1020,7 +1076,7 @@
         <div id="gastosList"></div>
       </div>
 
-      <div id="mov-planificacion" class="mov-panel" style="display:none;">
+      <div id="mov-planificacion" class="mov-panel" style="display:none;"><div class="pc-cab"><h2>Planes</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('movimientos','planificacion')">+ Agregar</button></div>
         <details class="ayuda"><summary>ⓘ ¿Cómo funcionan los planes?</summary><div class="ayuda-txt">
           Anota lo que piensas gastar en el mes para saber cuánto te queda libre de verdad.
           <b>💰</b> paga el plan (completo o solo una parte), <b>⏭️ Posponer</b> lo pasa al mes siguiente, a la quincena o a un día que elijas (mientras tanto no resta del disponible),
@@ -1031,7 +1087,7 @@
         <div id="planList"></div>
       </div>
 
-      <div id="mov-reembolsos" class="mov-panel" style="display:none;">
+      <div id="mov-reembolsos" class="mov-panel" style="display:none;"><div class="pc-cab"><h2>Transferir</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('movimientos','reembolsos')">+ Agregar</button></div>
         <details class="ayuda"><summary>ⓘ ¿Cómo funcionan las transferencias?</summary><div class="ayuda-txt">
           Úsalas para mover dinero de una cuenta a otra: del banco al efectivo, o cuando uno le pasa dinero al otro.
           Se registra una salida en la cuenta de origen y una entrada en la de destino, siempre enlazadas.
@@ -1050,7 +1106,7 @@
         <button data-seg="movs" onclick="switchAhoSegment('movs')">Ahorro</button>
       </div>
 
-      <div id="aho-movs" class="aho-panel" style="display:none;">
+      <div id="aho-movs" class="aho-panel" style="display:none;"><div class="pc-cab"><h2>Ahorro</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('ahorro','movs')">+ Agregar</button></div>
         <details class="ayuda"><summary>ⓘ ¿Cómo funciona el ahorro?</summary><div class="ayuda-txt">
           <b>Aporte</b>: sale de tu disponible y entra al ahorro. <b>Retiro</b>: el dinero vuelve del ahorro a tu disponible.
           <b>Gasto desde ahorro</b>: pagas algo directo con lo ahorrado, sin tocar tu disponible normal.
@@ -1060,7 +1116,7 @@
         <div id="ahorroList"></div>
       </div>
 
-      <div id="aho-metas" class="aho-panel">
+      <div id="aho-metas" class="aho-panel"><div class="pc-cab"><h2>Metas</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('ahorro','metas')">+ Agregar</button></div>
         <div id="metasList"></div>
       </div>
     </section>
@@ -1074,7 +1130,7 @@
         <button data-seg="deudas" onclick="switchCompSegment('deudas')">Deudas</button>
       </div>
 
-      <div id="comp-tarjeta" class="comp-panel">
+      <div id="comp-tarjeta" class="comp-panel"><div class="pc-cab"><h2>Tarjeta</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('compromisos','tarjeta')">+ Agregar</button></div>
         <details class="ayuda"><summary>ⓘ ¿Cómo funciona la tarjeta?</summary><div class="ayuda-txt">
           Anota cada compra con tarjeta y a qué cuenta le toca pagarla (no importa de quién sea la tarjeta).
           <b>Libre</b> es tu disponible; <b>Después de tarjeta</b> es lo que te queda cuando pagues el corte.
@@ -1089,7 +1145,7 @@
         <div id="tarjetaHistorial"></div>
       </div>
 
-      <div id="comp-suscripciones" class="comp-panel" style="display:none;">
+      <div id="comp-suscripciones" class="comp-panel" style="display:none;"><div class="pc-cab"><h2>Suscripciones</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('compromisos','suscripciones')">+ Agregar</button></div>
         <div id="subsResumen"></div>
         <div class="segmented" id="subsOrdenSegmented">
           <button class="active" data-orden="calendario" onclick="switchSubsOrden('calendario')">Por calendario</button>
@@ -1098,7 +1154,7 @@
         <div id="subsList"></div>
       </div>
 
-      <div id="comp-cuotas" class="comp-panel" style="display:none;">
+      <div id="comp-cuotas" class="comp-panel" style="display:none;"><div class="pc-cab"><h2>Cuotas</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('compromisos','cuotas')">+ Agregar</button></div>
         <details class="ayuda"><summary>ⓘ ¿Cómo funcionan las cuotas?</summary><div class="ayuda-txt">
           Registra una compra a plazos y las cuotas se generan solas. Marca cada cuota cuando la pagues:
           se crea el gasto real. Puedes cambiar el monto de una cuota si pagaste de más para adelantar.
@@ -1107,7 +1163,7 @@
         <div id="cuotasList"></div>
       </div>
 
-      <div id="comp-deudas" class="comp-panel" style="display:none;">
+      <div id="comp-deudas" class="comp-panel" style="display:none;"><div class="pc-cab"><h2>Deudas</h2><button class="btn btn-ghost btn-small" onclick="pcAgregar('compromisos','deudas')">+ Agregar</button></div>
         <details class="ayuda"><summary>ⓘ ¿Cómo funcionan las deudas?</summary><div class="ayuda-txt">
           Anota lo que debes o lo que te deben, aunque no tenga fecha. Al pagar se crea un gasto;
           al cobrar, un ingreso. Se puede pagar o cobrar por partes y la deuda queda abierta con lo que falta.
@@ -1119,6 +1175,7 @@
 
     <!-- ============ VISUAL ============ -->
     <section class="view active" id="view-visual">
+      <div class="pc-col">
       <div id="hoyHero"></div>
 
       <div class="atajos">
@@ -1128,7 +1185,11 @@
         <button class="atajo" onclick="atajo('cuadrar')"><span class="atajo-ic"><svg class="ico ico-l" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>Cuadrar</button>
       </div>
 
+      <div id="arranqueCard"></div>
       <div id="tortugaCard"></div>
+      <div id="mesCard"></div>
+      </div>
+      <div class="pc-col">
 
       <div class="section-title"><h2>Sobres del mes</h2>
         <button class="btn btn-ghost btn-small" onclick="abrirSobres()"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Editar</button></div>
@@ -1140,6 +1201,8 @@
       </div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
+      </div>
+      <div class="pc-col">
 
       <div class="chart-card">
         <h3>Gasto por categoría (mes actual)</h3>
@@ -1158,17 +1221,21 @@
         <div class="segmented" id="segAcumulado"></div>
         <canvas id="chartAcumulado"></canvas>
       </div>
+      </div>
+      <div class="pc-col pc-ancha">
 
       <div class="chart-card">
-        <h3>Ingresos vs. gastos (últimos 6 meses)</h3>
+        <h3>Lo ganado vs. gastos (últimos 6 meses)</h3>
         <div class="segmented" id="segMensual"></div>
         <canvas id="chartMensual"></canvas>
+        <button class="btn btn-ghost btn-small" id="verAntesBtn" style="display:none; margin-top:12px;" onclick="verAntesDelCorte=!verAntesDelCorte; renderChartMensual()"></button>
       </div>
 
       <div class="chart-card">
         <h3>Ahorro acumulado en el tiempo</h3>
         <div class="segmented" id="segAhorro"></div>
         <canvas id="chartAhorro"></canvas>
+      </div>
       </div>
 
     </section>
@@ -2884,13 +2951,15 @@ function gastoDeVista(g, v){ return v==='Pareja' ? Number(g.monto||0) : parteDe(
 function gastosDesdeAhorro(id){ return gastos.filter(g=>g.ahorroDe===id).reduce((s,g)=>s+Number(g.monto||0),0); }
 // Ingresos que entran directo al ahorro (ahorroA = esa cuenta): suben el ahorro y no el dinero de la cuenta.
 function ingresosAlAhorro(id){ return ingresos.filter(i=>i.ahorroA===id).reduce((s,i)=>s+Number(i.monto||0),0); }
+// Corrección del ahorro hecha al empezar limpio (no es un movimiento).
+function ahorroInicial(id){ return Number((saldosIniciales._ahorro||{})[id]||0); }
 function calcularAhorro(id){
   const movs = ahorros.filter(a=>a.quien===id);
   const aportes = movs.filter(a=>a.tipo==='Aporte').reduce((s,a)=>s+Number(a.monto||0),0);
   const retiros = movs.filter(a=>a.tipo==='Retiro').reduce((s,a)=>s+Number(a.monto||0),0);
   const gastosAhorro = movs.filter(a=>a.tipo==='GastoAhorro').reduce((s,a)=>s+Number(a.monto||0),0);
   const desdeGastos = gastosDesdeAhorro(id), ingresosAhorro = ingresosAlAhorro(id);
-  return { aportes, retiros, gastosAhorro, desdeGastos, ingresosAhorro, saldoAhorro: aportes - retiros - gastosAhorro - desdeGastos + ingresosAhorro };
+  return { aportes, retiros, gastosAhorro, desdeGastos, ingresosAhorro, saldoAhorro: ahorroInicial(id) + aportes - retiros - gastosAhorro - desdeGastos + ingresosAhorro };
 }
 // TOTAL = dinero real que hay. DISPONIBLE = total - lo planificado pendiente.
 // "Gasto desde ahorro" resta del ahorro pero no del disponible (ese dinero ya salió al aportarlo).
@@ -3848,7 +3917,7 @@ function abrirUsarMeta(metaId){
     <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${hoyISO()}"></div>
     <div class="field"><label>Nota (opcional)</label><input id="f_nota" placeholder="Ej. Compra del removedor"></div>
     <div id="usoMetaPreview"></div>
-    <div class="field-check"><input type="checkbox" id="f_cerrar" checked><label for="f_cerrar">Marcar la meta como usada</label></div>
+    <div class="field-check"><input type="checkbox" id="f_cerrar"><label for="f_cerrar">Ya terminamos con esta meta (cerrarla)</label></div>
     ${ayuda('Se resta del ahorro de cada cuenta según lo que aportó, y queda en la lista de Ahorro como "Gasto desde ahorro". Tu disponible no cambia: ese dinero ya había salido cuando lo ahorraron. Si usaron menos de lo ahorrado, lo que sobra se queda como ahorro general.', '¿Qué pasa al usarlo?')}
     <button class="btn btn-primary" onclick="confirmarUsoMeta('${metaId}')">🛍️ Usar ahorro</button>`;
   previewUsoMeta(metaId);
@@ -3989,14 +4058,31 @@ function confirmarPasarMeta(origenId){
   batch.commit().catch(e=>alert("No se pudo pasar el dinero: "+e.message));
   closeModal();
 }
+// Cada "Usar ahorro" es un grupo de movimientos. Del más nuevo al más viejo.
+function usosDeMeta(metaId){
+  const g = {};
+  ahorros.filter(a=>a.metaId===metaId && a.origen==='uso-meta').forEach(a=>{
+    const k = a.grupoId || ('t'+msCreado(a));
+    const x = g[k] || (g[k] = { movs:[], monto:0, fecha:a.fecha, t:0 });
+    x.movs.push(a); x.monto = Math.round((x.monto+Number(a.monto||0))*100)/100; x.t = Math.max(x.t, msCreado(a)||0);
+  });
+  return Object.values(g).sort((a,b)=>b.t-a.t || String(b.fecha).localeCompare(String(a.fecha)));
+}
+// Deshace SOLO el último uso. Antes borraba todos los usos de la meta, y volvía a aparecer
+// en el ahorro dinero que ya se había gastado meses atrás.
 function deshacerUsoMeta(metaId){
   const m = metas.find(x=>x.id===metaId); if(!m) return;
-  if(!confirm(`¿Deshacer el uso de "${m.nombre}"? El dinero vuelve al ahorro y la meta queda activa otra vez.`)) return;
+  const usos = usosDeMeta(metaId), ultimo = usos[0], previo = usos[1];
+  const msg = !ultimo ? `¿Abrir otra vez "${m.nombre}"? No se mueve dinero.`
+    : `¿Deshacer el último uso de "${m.nombre}"? Regresan ${q(ultimo.monto)} al ahorro (${fmtFecha(ultimo.fecha)}) y la meta queda activa.`
+      + (previo ? ` Lo que usaron antes (${usos.length-1}) no se toca.` : '');
+  if(!confirm(msg)) return;
   const batch = lote();
-  ahorros.filter(a=>a.metaId===metaId && a.origen==='uso-meta').forEach(a=>batch.delete(col('ahorros').doc(a.id)));
+  if(ultimo) ultimo.movs.forEach(a=>batch.delete(col('ahorros').doc(a.id)));
   batch.update(col('metas').doc(metaId), {
     estado: m.estadoPrevio && m.estadoPrevio!=='Usada' ? m.estadoPrevio : 'Activa',
-    estadoPrevio: FieldValue.delete(), montoUsado: FieldValue.delete(), fechaUso: FieldValue.delete(), notaUso: FieldValue.delete()
+    estadoPrevio: FieldValue.delete(), notaUso: FieldValue.delete(),
+    montoUsado: previo ? previo.monto : FieldValue.delete(), fechaUso: previo ? previo.fecha : FieldValue.delete()
   });
   batch.commit().catch(e=>alert("No se pudo deshacer: "+e.message));
 }
@@ -4899,14 +4985,14 @@ function renderKpis(){
   const gs = gastosGenerales();
   const gMes = gs.filter(g=>g.fecha && g.fecha.startsWith(pre)).reduce((t,g)=>t+Number(g.monto||0),0);
   const gAnt = gs.filter(g=>g.fecha && g.fecha.startsWith(preAnt) && g.fecha<=hastaAnt).reduce((t,g)=>t+Number(g.monto||0),0);
-  const ing = ingresos.filter(i=>!esTransfer(i));
+  const ing = ingresos.filter(esGanado), compara = enAnalisis(preAnt+'-01');
   const iMes = ing.filter(i=>i.fecha && i.fecha.startsWith(pre)).reduce((t,i)=>t+Number(i.monto||0),0);
   const iAnt = ing.filter(i=>i.fecha && i.fecha.startsWith(preAnt)).reduce((t,i)=>t+Number(i.monto||0),0);
   const aMes = ahorros.filter(a=>a.fecha && a.fecha.startsWith(pre)).reduce((t,a)=>t+(a.tipo==='Aporte'?1:-1)*Number(a.monto||0),0);
   const pct = (a,b)=> b>0 ? (a-b)/b*100 : null;
   const tiles = [
-    { k:'gasto', c:'rosa', num:qc(gMes), lbl:'Gastado este mes', extra:pastilla(pct(gMes,gAnt), true), nota:'vs. mismo día del mes pasado' },
-    { k:'ingreso', c:'verde', num:qc(iMes), lbl:'Ingresos del mes', extra:pastilla(pct(iMes,iAnt)), nota:'vs. todo el mes pasado' },
+    { k:'gasto', c:'rosa', num:qc(gMes), lbl:'Gastado este mes', extra:compara?pastilla(pct(gMes,gAnt), true):'', nota:'vs. mismo día del mes pasado' },
+    { k:'ingreso', c:'verde', num:qc(iMes), lbl:'Ganado este mes', extra:compara?pastilla(pct(iMes,iAnt)):'', nota:'vs. todo el mes pasado' },
     { k:'dia', c:'azul', num:qc(gMes/Math.max(1,dia)), lbl:'Promedio por día', extra:'', nota:'' },
     { k:'ahorro', c:'ambar', num:qc(aMes), lbl:'Ahorrado este mes', extra:'', nota:'' },
   ];
@@ -4954,6 +5040,7 @@ function renderVisual(){
   if(!cuentas.length) return;
   renderHoy();
   renderTortuga();
+  renderMes();
   renderKpis();
   renderSobres();
   renderTop3Gastos();
@@ -4998,7 +5085,8 @@ function renderChartAcumulado(){
   const hoy = new Date(), esActual = hoy.getFullYear()===visualAnio && hoy.getMonth()===visualMes;
   let acumulado = acumularMes(visualAnio, visualMes);
   if(esActual) acumulado = acumulado.map((x,i)=> i < hoy.getDate() ? x : null);   // no dibujar días que no han pasado
-  const pm = new Date(visualAnio, visualMes-1, 1), anterior = acumularMes(pm.getFullYear(), pm.getMonth());
+  const pm = new Date(visualAnio, visualMes-1, 1), cruza = enAnalisis(prefijoMes(new Date(visualAnio, visualMes, 1))+'-01') && !enAnalisis(prefijoMes(pm)+'-01');
+  const anterior = cruza ? [] : acumularMes(pm.getFullYear(), pm.getMonth());
   const labels = Array.from({length:diasEnMes}, (_,i)=>i+1);
   const color = colorChart(v);
   const ultimo = acumulado.filter(x=>x!=null).slice(-1)[0] || 0, idxUlt = acumulado.filter(x=>x!=null).length - 1;
@@ -5057,14 +5145,18 @@ function renderChartMensual(){
   const hoy = new Date(), meses = [];
   for(let i=5;i>=0;i--){
     const d = new Date(hoy.getFullYear(), hoy.getMonth()-i, 1);
-    meses.push({ label: MESES[d.getMonth()].slice(0,3), prefijo: prefijoMes(d) });
+    const pre = prefijoMes(d);
+    if(verAntesDelCorte || enAnalisis(pre+'-01')) meses.push({ label: MESES[d.getMonth()].slice(0,3), prefijo: pre });
   }
-  const ingresosVista = ingresos.filter(i=>!esTransfer(i) && (v==='Pareja' || i.persona===v));
+  const btnAntes = document.getElementById('verAntesBtn');
+  if(btnAntes){ const c = corte(); btnAntes.style.display = c && prefijoMes(new Date(hoy.getFullYear(), hoy.getMonth()-5, 1)) < c.slice(0,7) ? '' : 'none';
+    btnAntes.textContent = verAntesDelCorte ? 'Ocultar lo de antes' : `Ver también antes de ${fmtMesCorte()}`; }
+  const ingresosVista = ingresos.filter(i=>esGanado(i) && (v==='Pareja' || i.persona===v));
   const ing = meses.map(m=>ingresosVista.filter(i=>i.fecha&&i.fecha.startsWith(m.prefijo)).reduce((s,i)=>s+Number(i.monto||0),0));
   const gas = meses.map(m=>gastosParaVista(v).filter(g=>g.fecha&&g.fecha.startsWith(m.prefijo)).reduce((s,g)=>s+gastoDeVista(g,v),0));
-  const previos = gas.slice(0,5).filter(x=>x>0), prom = previos.length ? previos.reduce((t,x)=>t+x,0)/previos.length : null;
+  const previos = gas.slice(0,-1).filter(x=>x>0), prom = previos.length ? previos.reduce((t,x)=>t+x,0)/previos.length : null;
   const [ca, cb] = acentos(), ult = gas.length-1;
-  cabezaChart('chartMensual', `<div class="ch-lbl">Gastos de este mes</div><div class="ch-num num">${qc(gas[ult])}</div>${prom?pastilla((gas[ult]-prom)/prom*100, true)+'<span class="ch-nota">vs. promedio de 5 meses</span>':''}
+  cabezaChart('chartMensual', `<div class="ch-lbl">Gastos de este mes</div><div class="ch-num num">${qc(gas[ult])}</div>${prom?pastilla((gas[ult]-prom)/prom*100, true)+'<span class="ch-nota">vs. promedio de los meses anteriores</span>':''}
     <div class="ch-ley"><span><i style="background:${cb}"></i>Gastos</span><span><i style="background:rgba(127,127,127,.35)"></i>Meses anteriores</span><span><i class="ln" style="background:${cssVar('--ok','#3E8E7E')}"></i>Ingresos</span></div>`);
   if(chartMensualInst) chartMensualInst.destroy();
   chartMensualInst = new Chart(document.getElementById('chartMensual').getContext('2d'), {
@@ -5080,9 +5172,14 @@ function renderChartMensual(){
 function renderChartAhorro(){
   pintarSegChart('ahorro');
   const v = filtroChart.ahorro;
-  const movs = (v==='Pareja' ? ahorros : ahorros.filter(a=>a.quien===v)).slice().sort((a,b)=>(a.fecha>b.fecha?1:-1));
-  let acc=0; const labels=[], data=[];
-  movs.forEach(a=>{ acc += (a.tipo==='Aporte' ? 1 : -1) * Number(a.monto||0); labels.push(fmtFecha(a.fecha)); data.push(Math.round(acc*100)/100); });
+  const mia = id=>v==='Pareja' || id===v;
+  const movs = ahorros.filter(a=>mia(a.quien)).map(a=>({ fecha:a.fecha, d:(a.tipo==='Aporte'?1:-1)*Number(a.monto||0) }))
+    .concat(gastos.filter(g=>g.ahorroDe && mia(g.ahorroDe)).map(g=>({ fecha:g.fecha, d:-Number(g.monto||0) })))
+    .concat(ingresos.filter(i=>i.ahorroA && mia(i.ahorroA)).map(i=>({ fecha:i.fecha, d:Number(i.monto||0) })))
+    .sort((a,b)=>String(a.fecha||'').localeCompare(String(b.fecha||'')));
+  let acc = cuentas.filter(c=>mia(c.id)).reduce((t,c)=>t+ahorroInicial(c.id),0); const labels=[], data=[], c0 = corte();
+  if(c0){ movs.filter(a=>(a.fecha||'')<c0).forEach(a=>{ acc += a.d; }); labels.push(fmtFecha(c0)); data.push(Math.round(acc*100)/100); }
+  movs.filter(a=>!c0 || (a.fecha||'')>=c0).forEach(a=>{ acc += a.d; labels.push(fmtFecha(a.fecha)); data.push(Math.round(acc*100)/100); });
   const color = colorChart(v);
   cabezaChart('chartAhorro', data.length ? `<div class="ch-lbl">Ahorro total</div><div class="ch-num num">${qc(acc)}</div>` : '');
   if(chartAhorroInst) chartAhorroInst.destroy();
@@ -5190,8 +5287,9 @@ function renderAjustesForm(){
 
     ${ESPACIO_CIFRADO ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirPrivacidad()">${ic('candado',16)} Privacidad y clave</button>` : ''}
     ${ESPACIO_LEGACY ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirInvitaciones()">${ic('invitar',16)} Invitar a alguien</button>` : ''}
+    <button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="cerrarAjustesSinGuardar(); abrirArranque()">🌱 Empezar limpio y sueldos</button>
     <button class="btn btn-primary" onclick="guardarAjustes()">Guardar ajustes</button>
-    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 30 nov 2026 · v9 · con sonidos${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
+    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 22 dic 2026 · v10 · con sonidos${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
 }
 function agregarCuentaBorrador(){
   const b = ajustesBorrador; if(b.cuentas.length>=MAX_CUENTAS) return;
@@ -5233,12 +5331,12 @@ function guardarAjustes(){
     cuentas: b.cuentas.map(c=>({ id:c.id, nombre:String(c.nombre).trim(), color:Number(c.color)||0, pista:String(c.pista||'').trim() })),
     sobres: listaSobres().filter(x=>x.quien==='todos' || b.cuentas.some(c=>c.id===x.quien))
   };
-  const saldos = {};
+  const saldos = saldosIniciales._ahorro ? { _ahorro: saldosIniciales._ahorro } : {};
   data.cuentas.forEach(c=>{ saldos[c.id] = Number(b.saldos[c.id]||0); });
   try{ if(TEMAS[b.temaDisp]) localStorage.setItem('caparados_tema_disp', b.temaDisp); }catch(e){}
-  Promise.all([ col('config').doc('ajustes').set(data), col('config').doc('saldoInicial').set(saldos) ])
+  Promise.all([ col('config').doc('ajustes').set(data, { merge:true }), col('config').doc('saldoInicial').set(saldos) ])
     .catch(e=>alert("No se pudieron guardar los ajustes: "+e.message));
-  cargarAjustes(data);
+  cargarAjustes({ ...ajustes, ...data });
   saldosIniciales = saldos;
   ajustesAbierto = false; ajustesBorrador = null;
   document.getElementById('modalOverlay').classList.remove('active');
@@ -5426,11 +5524,11 @@ function openAddModal(){
   if(currentView==='movimientos' && currentMovSegment==='ingresos'){
     title.textContent="Nuevo ingreso";
     body.innerHTML=`${bloqueCaptura('ingreso')}
-      <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Salario, Bono..."></div>
-      <div class="field"><label>Monto (Q)</label><input id="f_monto" type="number" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+      <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Salario, Bono..." oninput="sugerirTipoIngreso()"></div>
+      <div class="field"><label>Monto (Q)</label><input id="f_monto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="sugerirTipoIngreso()"></div>
       <div class="field"><label>Fecha</label><input id="f_fecha" type="date" value="${hoyISO()}"></div>
       <div class="field"><label>¿A qué cuenta entra?</label>${selectorCuentaSimple('f_persona', ultimaCuenta())}</div>
-      <div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS_INGRESO, null)}</select></div>
+      ${campoTipoIngreso()}
       ${campoDestinoIngreso('normal')}
       <button class="btn btn-primary" onclick="guardarIngreso()">Guardar ingreso</button>`;
   }
@@ -5576,6 +5674,7 @@ function guardarIngreso(){
   const persona=document.getElementById('f_persona').value;
   const categoria=document.getElementById('f_cat').value;
   if(!montoOk(monto)||!fecha){ alert("Falta la fecha o el monto (debe ser mayor a 0)."); return; }
+  if(!categoria){ alert("Elige qué es este ingreso (salario, transferencia...)."); return; }
   const hora=horaDeCaptura(fecha);
   const alAhorro=(document.getElementById('f_destino_ing')||{}).value==='ahorro';
   col('ingresos').add({ descripcion, monto, fecha, persona, categoria, ...(hora ? { hora } : {}), ...(alAhorro ? { ahorroA:persona } : {}), createdAt: FieldValue.serverTimestamp() });
@@ -5637,7 +5736,7 @@ function formAhorroNuevo(tipo){
     ${comunes}${campoCategorias(CATEGORIAS, null)}${campoMetaAhorro(null)}${campoRepone('')}${casillaPorDividir(false)}`;
   else if(tipo==='Ingreso') campos = `
     <div class="field"><label>Descripción</label><input id="f_desc" placeholder="Ej. Intereses, pago..."></div>
-    ${comunes}<div class="field"><label>Categoría</label><select id="f_cat">${opcionesCategoria(CATEGORIAS_INGRESO, null)}</select></div>${campoMetaAhorro(null)}`;
+    ${comunes}${campoTipoIngreso()}${campoMetaAhorro(null)}`;
   else campos = `${comunes}${campoMetaAhorro(null)}
     <div class="field"><label>Nota (opcional)</label><input id="f_nota" placeholder="${tipo==='Aporte'?'Ej. Ahorro de quincena':'Ej. Para pagar la renta'}"></div>`;
   document.getElementById('ahCampos').innerHTML = `<p class="hint" style="margin:4px 0 12px;">${AH_AYUDA[tipo]}</p>${campos}
@@ -5657,6 +5756,7 @@ function guardarAhorroNuevo(tipo){
       ...(cats.categorias ? { categorias:cats.categorias } : {}), capa:'Personal', ahorroDe:quien, ...(metaId ? { metaId } : {}),
       ...marcaNuevo(marca), ...(repone ? { reponeAhorro:repone } : {}), createdAt:ts });
   } else if(tipo==='Ingreso'){
+    if(!v('f_cat')){ alert("Elige qué es este ingreso (salario, transferencia...)."); return; }
     col('ingresos').add({ descripcion:(v('f_desc')||'').trim(), monto, fecha, persona:quien, ahorroA:quien, categoria:v('f_cat'),
       ...(metaId ? { metaId } : {}), createdAt:ts });
   } else {
@@ -7452,7 +7552,7 @@ function cqNuevo(tipo, extra){
   const c0 = ultimaCuenta() || (cuentas[0]&&cuentas[0].id);
   const c1 = (cuentas.find(c=>c.id!==c0)||cuentas[0]||{}).id;
   if(tipo==='gasto') Object.assign(base, { descripcion:'', categoria:CATEGORIAS[0], duenio:c0, pagador:c0 });
-  if(tipo==='ingreso') Object.assign(base, { descripcion:'', categoria:CATEGORIAS_INGRESO[0], cuenta:c0 });
+  if(tipo==='ingreso') Object.assign(base, { descripcion:'', categoria:'💵 Otro ingreso', cuenta:c0 });
   if(tipo==='transfer') Object.assign(base, { motivo:'', desde:c0, hacia: cuentas.length>1 ? c1 : CQ_AH });
   Object.assign(base, extra||{});
   cq.items.push(base);
@@ -7652,6 +7752,8 @@ function guardarCuadre(){
   const filas = cqCalcular();
   const ajustes = filas.filter(f=>f.dif!=null && Math.abs(f.dif)>=0.01 && cq.ajustar[f.id]);
   if(!items.length && !ajustes.length) return;
+  const enorme = ajustes.filter(f=>Math.abs(f.dif)>=500).map(f=>`${cqNombre(f.id)}: ${q(Math.abs(f.dif))}`);
+  if(enorme.length && !confirm(`⚠️ Este ajuste es muy grande (${enorme.join(' · ')}). Casi siempre es un movimiento que falta o está repetido. ¿Guardarlo como "sin explicar" de todos modos?`)) return;
   if(!confirm(`Se van a guardar ${items.length} movimiento(s)${ajustes.length?` y ${ajustes.length} ajuste(s) de saldo`:''}. ¿Continuar?`)) return;
   const batch = lote(), ts = ()=>FieldValue.serverTimestamp();
   items.forEach(it=>{
@@ -7943,17 +8045,20 @@ function tortugaGastos(){ return gastosConCompras().filter(g=>catPadre(g.categor
 function tortugaDatos(){
   const hoy = new Date(), preHoy = prefijoMes(hoy), diaHoy = hoy.getDate();
   const hasta = x=>parseInt(String(x.fecha).slice(8,10))<=diaHoy;
-  const gs = tortugaGastos(), ins = ingresos.filter(i=>!esTransfer(i) && i.categoria!==CAT_TRANSFER);
+  const gs = tortugaGastos().filter(x=>enAnalisis(x.fecha)), ins = ingresos.filter(i=>esGanado(i) && enAnalisis(i.fecha));
+  const dev = ingresos.filter(i=>esDevuelto(i) && enAnalisis(i.fecha));   // lo que les devolvieron baja el gasto, no es ganancia
   // Meses completos con datos (hasta 12 hacia atrás)
   const meses = [];
   for(let k=1; k<=12; k++){
     const d = new Date(hoy.getFullYear(), hoy.getMonth()-k, 1), pre = prefijoMes(d);
     const g = gs.filter(x=>x.fecha && x.fecha.startsWith(pre)), i = ins.filter(x=>x.fecha && x.fecha.startsWith(pre));
     if(!g.length && !i.length) continue;
-    const porCat = {}, porCatHasta = {};
-    g.forEach(x=>catsDe(x).forEach(c=>{ const p = c.cat ? catPadre(c.cat) : 'Sin categoría', v = Number(x.monto||0)*c.pct/100;
+    const porCat = {}, porCatHasta = {}, bruto = g.reduce((t,x)=>t+Number(x.monto||0),0);
+    const devuelto = dev.filter(x=>x.fecha && x.fecha.startsWith(pre)).reduce((t,x)=>t+Number(x.monto||0),0);
+    const f = bruto>0 ? Math.max(0, bruto-devuelto)/bruto : 1;
+    g.forEach(x=>catsDe(x).forEach(c=>{ const p = c.cat ? catPadre(c.cat) : 'Sin categoría', v = Number(x.monto||0)*c.pct/100*f;
       porCat[p] = (porCat[p]||0) + v; if(hasta(x)) porCatHasta[p] = (porCatHasta[p]||0) + v; }));
-    meses.push({ pre, nombre:MESES[d.getMonth()], gasto:g.reduce((t,x)=>t+Number(x.monto||0),0), porCatHasta, ingreso:i.reduce((t,x)=>t+Number(x.monto||0),0),
+    meses.push({ pre, nombre:MESES[d.getMonth()], gasto:bruto*f, porCatHasta, ingreso:i.reduce((t,x)=>t+Number(x.monto||0),0),
       hormiga:g.filter(x=>Number(x.monto)>0 && Number(x.monto)<50).reduce((t,x)=>t+Number(x.monto||0),0), porCat });
   }
   const gm = gs.filter(x=>x.fecha && x.fecha.startsWith(preHoy) && x.fecha<=hoyISO());
@@ -7966,9 +8071,10 @@ function tortugaConsejos(){
   const out = [];
   const dia = hoy.getDate(), diasMes = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0).getDate(), faltan = diasMes - dia + 1;
   const sigMes = MESES[(hoy.getMonth()+1)%12];
+  consejosDelMes(out);
   if(meses.length<2){
-    out.push({ ic:'🌱', t:'Estoy aprendiendo', d:`Con ${meses.length ? 'un mes' : 'menos de un mes'} de datos todavía no puedo darles números confiables. Sigan anotando y en cuanto haya 2 meses completos les doy metas y consejos.` });
-    return out;
+    out.push({ ic:'🌱', t:'Estoy aprendiendo', d:`Con ${meses.length ? 'un mes' : 'menos de un mes'} de datos todavía no puedo decirles qué es lo normal${corte()?` (solo cuento desde ${fmtMesCorte()})`:''}. Con 2 meses completos les doy metas y consejos.`, pri:5 });
+    return out.sort((a,b)=>(a.pri||9)-(b.pri||9));
   }
   // Lo normal de un mes, sin meses raros
   const fGasto = sinAtipicos(meses.map(m=>m.gasto)), fIng = sinAtipicos(meses.map(m=>m.ingreso));
@@ -8058,6 +8164,236 @@ function renderTortuga(){
 }
 function toggleTortuga(){ tortugaAbierta = !tortugaAbierta; renderTortuga(); }
 function otroConsejo(){ tortugaIdx++; renderTortuga(); const b = document.querySelector('#tortugaCard .tort-3d'); if(b){ b.classList.add('salta'); setTimeout(()=>b.classList.remove('salta'), 460); } }
+
+// ================= DATOS REALES: EMPEZAR LIMPIO Y MI MES =================
+// Desde la "fecha de corte" cuentan los análisis (tortuguita, comparaciones, gráficas). Lo de antes
+// no se borra: sigue en las listas. En hogar el corte es el 1 de enero de 2027 aunque nadie toque nada.
+const CORTE_HOGAR = '2027-01-01';
+const CAT_SALARIO = '💰 Salario', CAT_DEVUELTO = '🔁 Reembolso';
+const CATS_NO_GANADO = [CAT_DEVUELTO, '🤝 Préstamo recibido', '💰 Cobro de préstamo dado'];
+let verAntesDelCorte = false, mesCuenta = 'todos', mesAtras = 0;
+function arranque(){ return (ajustes && ajustes.arranque) || {}; }
+function fechaCorte(){ return arranque().fecha || (ESPACIO_LEGACY ? CORTE_HOGAR : ''); }
+function corte(){ const f = fechaCorte(); return f && hoyISO()>=f ? f : ''; }
+function enAnalisis(fecha){ const c = corte(); return !c || String(fecha||'')>=c; }
+function fmtMesCorte(){ const f = fechaCorte(); return f ? MESES[Number(f.slice(5,7))-1].toLowerCase()+' '+f.slice(0,4) : ''; }
+function red2(x){ return Math.round(x*100)/100; }
+function sueldoDe(id){ return Number((arranque().sueldos||{})[id]||0); }
+// Ganado = dinero nuevo de verdad. Transferencias, ajustes, préstamos y reembolsos no lo son.
+function esGanado(i){ return !!i && !esTransfer(i) && !CATS_NO_GANADO.includes(i.categoria); }
+function esDevuelto(i){ return !!i && !esTransfer(i) && i.categoria===CAT_DEVUELTO; }
+
+// ----- Qué tipo de ingreso es -----
+function campoTipoIngreso(){
+  return `<div class="field"><label>¿Qué es?</label><select id="f_cat" onchange="this.dataset.tocado='1'; pistaTipoIngreso()"><option value="">Elige qué es…</option>${opcionesCategoria(CATEGORIAS_INGRESO, null)}</select></div><div class="hint" id="pistaIngreso"></div>`;
+}
+function sugerirTipoIngreso(){
+  const s = document.getElementById('f_cat'); if(!s || s.dataset.tocado) return;
+  const d = ocrQuitarAcentos((document.getElementById('f_desc')||{}).value||'').toLowerCase();
+  const m = parseFloat((document.getElementById('f_monto')||{}).value)||0;
+  const sueldo = sueldoDe((document.getElementById('f_persona')||{}).value);
+  const cerca = x=>x>0 && m>0 && Math.abs(m-x)<=x*0.03;
+  s.value = /transfer/.test(d) ? CAT_TRANSFER : /\b(salario|sueldo|quincena|planilla|nomina)\b/.test(d) || cerca(sueldo) || cerca(sueldo/2) ? CAT_SALARIO : '';
+  pistaTipoIngreso();
+}
+function pistaTipoIngreso(){
+  const s = document.getElementById('f_cat'), p = document.getElementById('pistaIngreso'); if(!s || !p) return;
+  const x = { categoria:s.value };
+  p.textContent = !s.value ? '' : s.value===CAT_SALARIO ? '✓ Cuenta como salario del mes.' : esGanado(x) ? '✓ Cuenta como dinero ganado.' : 'Sube el saldo, pero no cuenta como dinero ganado.';
+}
+
+// ----- Cómo empezó, cómo va y qué sobra de un mes -----
+// Dinero de una cuenta (sin ahorro) justo antes de una fecha.
+function saldoAntesDe(id, iso){
+  const ya = x=>String(x.fecha||'')<iso, n = x=>Number(x.monto||0);
+  let t = Number(saldosIniciales[id]||0);
+  ingresos.forEach(i=>{ if(i.persona===id && ya(i)) t += n(i); if(i.ahorroA===id && ya(i)) t -= n(i); });
+  gastos.forEach(g=>{ if(!ya(g)) return; t -= parteDe(g.quienPaga, g.division, g.monto, id, g.porcentajes); if(g.ahorroDe===id) t += n(g); });
+  ahorros.forEach(a=>{ if(a.quien===id && ya(a)) t += a.tipo==='Aporte' ? -n(a) : a.tipo==='Retiro' ? n(a) : 0; });
+  return red2(t);
+}
+// Lo que ya tenía destino al empezar el mes: planes, suscripciones y tarjeta por pagar.
+function comprometidoAl(id, anio, mes){
+  const ini = `${anio}-${String(mes+1).padStart(2,'0')}-01`, fin = `${anio}-${String(mes+1).padStart(2,'0')}-31`, hoy = hoyISO(), n = x=>Number(x.monto||0);
+  const suma = (l, f)=>l.reduce((t,x)=>t+f(x),0);
+  const planesM = planes.filter(p=>{
+    if(p.persona!==id || p.incluirEnSaldo===false) return false;
+    if(!(p.estado==='Planificado' || (p.estado==='Ejecutado' && (p.fechaEjecutado||'')>=ini))) return false;
+    if(p.pospuestoHasta) return p.pospuestoHasta<=fin;
+    const k = MESES.indexOf(p.mes); return k<0 || !Number(p.anio) || Number(p.anio)*12+k <= anio*12+mes;
+  });
+  const parciales = p=>suma(gastos.filter(g=>g.vinculoPlanId===p.id && g.origen==='plan-parcial' && g.fecha>=ini), n)
+    + (p.estado==='Planificado' ? suma(tarjetaGastos.filter(g=>g.vinculoPlanId===p.id && g.fecha>=ini), n) : 0);
+  let t = suma(planesM, p=>n(p)+parciales(p));
+  const parteSub = s=>parteDe(s.quienPaga, s.division, s.monto, id, s.porcentajes);
+  t += suma(suscripciones.filter(s=>s.activa && (s.frecuencia!=='Anual' || Number(String(s.ultimoDebito||s.fechaInicio||'').slice(5,7))-1===mes)), parteSub);
+  if(ini>hoy) t += subsPendientesCuenta(id);
+  // Tarjeta: lo que se debe hoy, sin las compras de este mes y sumando lo que ya se pagó en el mes.
+  const compras = suma(tarjetaGastos.filter(g=>!g.vinculoPlanId && g.fecha>=ini && g.fecha<=hoy), g=>parteDe(g.quien, g.division, g.monto, id, g.porcentajes));
+  const pagos = suma(gastos.filter(g=>g.origen==='tarjeta' && g.fecha>=ini), g=>parteDe(g.quienPaga, g.division, g.monto, id, g.porcentajes));
+  t += Math.max(0, calcularTarjetaPendienteSinPlan(id) - compras + pagos);
+  return red2(t);
+}
+// Solo lo libre es sobrante. Si lo planificado es más que lo que hay (Q1,100 para una renta de Q2,200), todo está apartado.
+function sobranteAl(id, anio, mes){
+  const hay = saldoAntesDe(id, `${anio}-${String(mes+1).padStart(2,'0')}-01`), comp = comprometidoAl(id, anio, mes);
+  const apartado = red2(Math.min(Math.max(0,hay), comp));
+  return { hay, apartado, libre: red2(Math.max(0, hay)-apartado) };
+}
+function resumenMes(ids, anio, mes){
+  const pre = `${anio}-${String(mes+1).padStart(2,'0')}`, del = x=>x.fecha && x.fecha.startsWith(pre) && x.fecha<=hoyISO();
+  const r = { pre, hay:0, apartado:0, libre:0, salario:0, extra:0, gasto:0, sinExplicar:0 };
+  const gs = tortugaGastos().filter(del);
+  ids.forEach(id=>{
+    const s = sobranteAl(id, anio, mes); r.hay += s.hay; r.apartado += s.apartado; r.libre += s.libre;
+    ingresos.filter(i=>i.persona===id && del(i)).forEach(i=>{ const m = Number(i.monto||0);
+      if(esGanado(i)) r[i.categoria===CAT_SALARIO ? 'salario' : 'extra'] += m;
+      else if(esDevuelto(i)) r.gasto -= m;
+      else if(i.categoria===CAT_AJUSTE) r.sinExplicar += m; });
+    gs.forEach(g=>{ r.gasto += parteDe(g.quienPaga, g.division, g.monto, id, g.porcentajes); });
+    gastos.filter(g=>g.categoria===CAT_AJUSTE && del(g)).forEach(g=>{ r.sinExplicar += parteDe(g.quienPaga, g.division, g.monto, id, g.porcentajes); });
+  });
+  Object.keys(r).forEach(k=>{ if(typeof r[k]==='number') r[k] = red2(r[k]); });
+  r.ganado = red2(r.salario + r.extra); r.resultado = red2(r.ganado - r.gasto);
+  return r;
+}
+function moverMes(d){ mesAtras = Math.max(0, mesAtras+d); renderMes(); }
+function verMesDe(v){ mesCuenta = v; renderMes(); }
+function renderMes(){
+  renderArranqueCard();
+  const cont = document.getElementById('mesCard'); if(!cont) return;
+  if(mesCuenta!=='todos' && !cuentaPorId(mesCuenta)) mesCuenta = 'todos';
+  const hoy = new Date(), f = k=>new Date(hoy.getFullYear(), hoy.getMonth()-k, 1);
+  if(mesAtras && !enAnalisis(prefijoMes(f(mesAtras))+'-01')) mesAtras = 0;
+  const d = f(mesAtras), masViejo = mesAtras<11 && enAnalisis(prefijoMes(f(mesAtras+1))+'-01');
+  const ids = mesCuenta==='todos' ? cuentas.map(c=>c.id) : [mesCuenta];
+  const r = resumenMes(ids, d.getFullYear(), d.getMonth()), varios = ids.length>1;
+  const nom = MESES[d.getMonth()], ant = MESES[(d.getMonth()+11)%12].toLowerCase();
+  const fila = (t, nota, v)=>`<div class="mes-fila"><span>${t}${nota?`<small>${nota}</small>`:''}</span><span class="num">${qh(v)}</span></div>`;
+  let res;
+  if(!r.ganado && !r.gasto) res = `<div class="mes-res">Todavía no hay movimientos en ${nom.toLowerCase()}.</div>`;
+  else if(r.resultado>=0) res = `<div class="mes-res">🐢 De lo ganado en ${nom.toLowerCase()} ${mesAtras?'quedaron':'quedan'} <b>${q(r.resultado)}</b>.</div>`;
+  else res = `<div class="mes-res ojo">Se ha gastado <b>${q(-r.resultado)}</b> más de lo ganado en ${nom.toLowerCase()}. Eso salió de dinero que ya tenían de antes.</div>`;
+  const sig = new Date(d.getFullYear(), d.getMonth()+1, 1);
+  const cierre = ids.map(id=>sobranteAl(id, sig.getFullYear(), sig.getMonth())).reduce((a,x)=>({ apartado:a.apartado+x.apartado, libre:a.libre+x.libre }), { apartado:0, libre:0 });
+  cont.innerHTML = `<div class="mes-card">
+    <div class="mes-cab"><button class="btn btn-ghost btn-small" onclick="moverMes(1)" aria-label="Mes anterior" ${masViejo?'':'disabled'}>◀</button>
+      <h3>${nom} ${d.getFullYear()}</h3>
+      <button class="btn btn-ghost btn-small" onclick="moverMes(-1)" aria-label="Mes siguiente" ${mesAtras?'':'disabled'}>▶</button></div>
+    ${cuentas.length>1?`<div class="segmented">${[['todos','Todos']].concat(cuentas.map(c=>[c.id,c.nombre])).map(([v,t])=>`<button class="${v===mesCuenta?'active':''}" onclick="verMesDe('${v}')">${esc(t)}</button>`).join('')}</div>`:''}
+    ${fila('Sobrante de '+ant, 'Lo que quedó libre. No cuenta como ganado.', r.libre)}
+    ${fila('Apartado de '+ant, 'Ya tenía destino: planes, suscripciones y tarjeta.', r.apartado)}
+    ${fila('Ganado', `Salario ${q(r.salario)} · Otros ${q(r.extra)}`, r.ganado)}
+    ${fila('Gastado', '', r.gasto)}
+    ${r.sinExplicar>0.004?fila('⚖️ Sin explicar', 'Ajustes de saldo. No cuentan como ganado ni gastado.', r.sinExplicar):''}
+    ${res}
+    <div class="mes-pie">${mesAtras?`Pasó a ${MESES[sig.getMonth()].toLowerCase()}:`:`Si ${nom.toLowerCase()} cerrara hoy, ${MESES[sig.getMonth()].toLowerCase()} empezaría con`} <b>${q(cierre.libre)}</b> de sobrante y <b>${q(cierre.apartado)}</b> apartados.${mesAtras?'':` Anota los planes de ${MESES[sig.getMonth()].toLowerCase()} para que no se vean como libres.`}</div>
+  </div>`;
+}
+// Consejos que no necesitan historia: sirven desde el primer día.
+function consejosDelMes(out){
+  const hoy = new Date(), ids = cuentas.map(c=>c.id), r = resumenMes(ids, hoy.getFullYear(), hoy.getMonth());
+  const sueldo = ids.reduce((t,id)=>t+sueldoDe(id),0), nom = MESES[hoy.getMonth()].toLowerCase();
+  if(corte() && sueldo>0){
+    const comp = ids.reduce((t,id)=>t+comprometidoAl(id, hoy.getFullYear(), hoy.getMonth()),0), queda = sueldo - comp;
+    const dias = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0).getDate();
+    out.push(queda>0
+      ? { ic:'🧭', t:`De sus sueldos quedan ~${qr(queda,'abajo')} para ${nom}`, d:`Ganan ~${qr(sueldo,'abajo')} y ~${qr(comp)} ya tienen destino. Son ~${qr(queda/dias,'abajo')} por día sin tocar el sobrante.`, pri:2 }
+      : { ic:'🧭', t:`Los sueldos no alcanzan para lo planeado en ${nom}`, d:`Ganan ~${qr(sueldo,'abajo')} y hay ~${qr(comp)} con destino. Conviene posponer algún plan.`, pri:0 });
+  }
+  if(corte() && r.sinExplicar>=100 && r.sinExplicar > (r.ganado+r.gasto)*0.05)
+    out.push({ ic:'🔎', t:`Hay ${qr(r.sinExplicar)} sin explicar en ${nom}`, d:'Son ajustes de saldo. Si se acuerdan de qué fueron, edítenlos y pónganles su categoría para que mis consejos sean más exactos.', pri:1 });
+}
+
+// ----- Empezar limpio -----
+// Pone los saldos en lo que hay de verdad SIN crear movimientos de ajuste: corrige el punto de partida.
+function renderArranqueCard(){
+  const cont = document.getElementById('arranqueCard'); if(!cont) return;
+  const f = fechaCorte(), a = arranque();
+  if(!ESPACIO_LEGACY || !f || (a.hecho && a.hecho>=f)){ cont.innerHTML = ''; return; }
+  const dias = Math.round((new Date(f+'T00:00:00') - new Date(hoyISO()+'T00:00:00'))/86400000);
+  if(dias>0 && a.sueldos){ cont.innerHTML = ''; return; }
+  cont.innerHTML = `<div class="arr-card"><b>🌱 ${dias>0?`En ${dias} día${dias===1?'':'s'} empiezan de cero`:'Empiecen de cero'}</b>
+    <p>${dias>0?`Desde el ${fmtFecha(f)} los análisis solo cuentan datos nuevos. Pueden dejar listos sus sueldos.`:'Escriban cuánto hay de verdad en cada cuenta. Se corrige sin crear ajustes y 2026 queda guardado.'}</p>
+    <button class="btn btn-primary" onclick="abrirArranque()">${dias>0?'Preparar':'Empezar limpio'}</button></div>`;
+}
+function abrirArranque(){
+  const a = arranque(), ah = cqSaldoAhorro();
+  document.getElementById('modalTitle').textContent = '🌱 Empezar limpio';
+  document.getElementById('modalBody').innerHTML = `
+    <p class="hint" style="margin:0 0 14px;">Nada se borra. Lo anterior a esta fecha queda en las listas, pero la tortuguita ya no lo usa.</p>
+    <div class="field"><label>Contar desde</label><input id="arr_fecha" type="date" value="${fechaCorte() || hoyISO().slice(0,8)+'01'}"></div>
+    ${cuentas.map((c,i)=>`<div class="arr-cuenta"><b><span class="dot" style="background:${colorCuenta(c.id)[0]}"></span>${esc(c.nombre)}</b>
+      <div class="field"><label>Sueldo al mes (Q)</label><input id="arr_s${i}" type="number" step="0.01" inputmode="decimal" placeholder="Ej. 5000" value="${sueldoDe(c.id)||''}"></div>
+      <div class="field"><label>¿Cuánto hay hoy de verdad, sin el ahorro? (Q)</label><input id="arr_r${i}" type="number" step="0.01" inputmode="decimal" placeholder="Vacío = no cambiar" oninput="previewArranque()"></div>
+      <div class="arr-dif" id="arr_d${i}"></div></div>`).join('')}
+    <div class="arr-cuenta"><b>🐷 Ahorro${cuentas.length>1?' (de los dos)':''}</b>
+      <div class="field"><label>¿Cuánto hay ahorrado de verdad? (Q)</label><input id="arr_ah" type="number" step="0.01" inputmode="decimal" placeholder="Vacío = no cambiar" oninput="previewArranque()"></div>
+      <div class="arr-dif" id="arr_dah" data-ah="${ah}"></div></div>
+    <button class="btn btn-primary" onclick="guardarArranque()">Guardar</button>
+    ${a.correccion ? `<button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="deshacerArranque()">↩️ Deshacer la última corrección</button>` : ''}`;
+  previewArranque();
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function difArranque(idInput, calculado){
+  const v = parseFloat((document.getElementById(idInput)||{}).value);
+  return isNaN(v) ? null : red2(v - calculado);
+}
+function previewArranque(){
+  const pinta = (el, calc, dif)=>{ if(el) el.innerHTML = `La app cree que hay ${q(calc)}.` + (dif==null ? '' : Math.abs(dif)<0.005 ? ' ✓ Ya cuadra.' : ` Se corrige ${dif>0?'+':'−'}${q(Math.abs(dif))} sin crear un ajuste.`); };
+  cuentas.forEach((c,i)=>{ const t = calcularSaldo(c.id).total; pinta(document.getElementById('arr_d'+i), t, difArranque('arr_r'+i, t)); });
+  const ah = cqSaldoAhorro(); pinta(document.getElementById('arr_dah'), ah, difArranque('arr_ah', ah));
+}
+function escribirArranque(difs, difsAh, arr){
+  const saldos = {}, ah = {};
+  cuentas.forEach(c=>{
+    if(difs[c.id]) saldos[c.id] = red2(Number(saldosIniciales[c.id]||0) + difs[c.id]);
+    if(difsAh[c.id]) ah[c.id] = red2(ahorroInicial(c.id) + difsAh[c.id]);
+  });
+  if(Object.keys(ah).length) saldos._ahorro = { ...(saldosIniciales._ahorro||{}), ...ah };
+  const batch = lote();
+  if(Object.keys(saldos).length) batch.set(col('config').doc('saldoInicial'), saldos, { merge:true });
+  batch.set(col('config').doc('ajustes'), { arranque:arr }, { merge:true });
+  return batch.commit().catch(e=>alert('No se pudo guardar: '+e.message));
+}
+function guardarArranque(){
+  const fecha = document.getElementById('arr_fecha').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){ alert('Elige desde qué fecha contar.'); return; }
+  const sueldos = {}, difs = {}, difsAh = {}; let escribio = false;
+  cuentas.forEach((c,i)=>{
+    sueldos[c.id] = Math.max(0, parseFloat(document.getElementById('arr_s'+i).value)||0);
+    const d = difArranque('arr_r'+i, calcularSaldo(c.id).total);
+    if(d!=null){ escribio = true; if(Math.abs(d)>=0.005) difs[c.id] = d; }
+  });
+  const dAh = difArranque('arr_ah', cqSaldoAhorro());
+  if(dAh!=null){ escribio = true; if(Math.abs(dAh)>=0.005) cqMitades(Math.abs(dAh)).forEach(x=>{ difsAh[x.id] = dAh<0 ? -x.monto : x.monto; }); }
+  const a = arranque(), arr = { ...a, fecha, sueldos };
+  if(escribio){
+    if(!confirm('Los saldos van a quedar en lo que escribiste, sin crear ajustes. Se puede deshacer. ¿Continuar?')) return;
+    Object.assign(arr, { hecho:hoyISO() });
+  }
+  if(Object.keys(difs).length || Object.keys(difsAh).length){
+    // Mapas completos (con ceros): al guardar encima no quedan restos de una corrección anterior.
+    const lleno = m=>Object.fromEntries(cuentas.map(c=>[c.id, m[c.id]||0]));
+    Object.assign(arr, { correccion:lleno(difs), correccionAhorro:lleno(difsAh), hechoPrevio:a.hecho||null });
+  }
+  escribirArranque(difs, difsAh, arr);
+  closeModal();
+}
+function deshacerArranque(){
+  const a = arranque(); if(!a.correccion) return;
+  const lista = cuentas.filter(c=>a.correccion[c.id]).map(c=>`${c.nombre} ${q(-a.correccion[c.id])}`);
+  const ah = red2(cuentas.reduce((t,c)=>t+Number((a.correccionAhorro||{})[c.id]||0),0)); if(ah) lista.push(`Ahorro ${q(-ah)}`);
+  if(!confirm(`¿Deshacer la última corrección? Cambia: ${lista.join(' · ')}.`)) return;
+  const neg = m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[k,-v]));
+  escribirArranque(neg(a.correccion), neg(a.correccionAhorro), { ...a, correccion:null, correccionAhorro:null, hecho:a.hechoPrevio||null, hechoPrevio:null });
+  closeModal();
+}
+// Computadora: botón "+ Agregar" de cada columna.
+function pcAgregar(vista, seg){
+  ({ movimientos:switchMovSegment, ahorro:switchAhoSegment, compromisos:switchCompSegment })[vista](seg);
+  openAddModal();
+}
 
 // ================= ARRANQUE RÁPIDO =================
 // En la cuenta del hogar (sin cifrar) se guarda en este celular una copia de lo último que se vio.
