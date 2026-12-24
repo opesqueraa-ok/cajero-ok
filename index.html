@@ -3597,7 +3597,7 @@ function renderAhorro(){
       <div class="bc-block"><div class="hay-num num${total<0?' neg':''}">${q(total)}</div>
       <div class="sub">${cuentas.length>1 ? saldos.map(({c,s})=>`${esc(c.nombre)} ${q(s)}`).join(' · ') : 'Dinero que tienen guardado hoy'}</div></div>
     </div>`;
-  document.getElementById('ahorroTotalCard').innerHTML += reponerHTML();
+  document.getElementById('ahorroTotalCard').innerHTML += ahorroNegativoHTML() + reponerHTML();
   document.getElementById('ahorroGrid').innerHTML = saldos.map(({c,s})=>`
     <div class="balance-card" style="${fondoCuenta(c.id)}">
       <div class="name">${esc(c.nombre)}</div>
@@ -8379,6 +8379,44 @@ function guardarArranque(){
   }
   escribirArranque(difs, difsAh, arr);
   closeModal();
+}
+// ----- Ahorro de alguien en negativo -----
+// El ahorro es de los dos: si a uno le queda menos de cero, se pone en 0 y lo que faltaba baja del otro.
+// El total ahorrado y el dinero de las cuentas no cambian, y no se crea ningún movimiento.
+function repartoSinNegativos(){
+  const s = cuentas.map(c=>({ id:c.id, v:red2(calcularAhorro(c.id).saldoAhorro) }));
+  const pos = s.filter(x=>x.v>0), suma = red2(pos.reduce((t,x)=>t+x.v,0)), total = red2(s.reduce((t,x)=>t+x.v,0));
+  if(total<0 || !s.some(x=>x.v<0)) return null;
+  let queda = total;
+  pos.forEach((x,i)=>{ x.n = i===pos.length-1 ? queda : red2(total*x.v/suma); queda = red2(queda-x.n); });
+  return s.map(x=>({ id:x.id, antes:x.v, nuevo:x.n||0 }));
+}
+function ahorroNegativoHTML(){
+  const p = repartoSinNegativos(), u = ajustes.repartoAhorro;
+  if(p) return `<div class="arr-card"><b>🐷 El ahorro de ${esc(p.filter(x=>x.antes<0).map(x=>nombreCuenta(x.id)).join(' y '))} está en negativo</b>
+    <p>Quedaría: ${p.map(x=>`${esc(nombreCuenta(x.id))} ${q(x.nuevo)}`).join(' · ')}. El total no cambia.</p>
+    <button class="btn btn-primary" onclick="corregirAhorroNegativo()">Corregir</button></div>`;
+  if(u && u.fecha===hoyISO()) return `<div style="margin:0 0 12px;"><button class="btn btn-ghost btn-small" onclick="deshacerRepartoAhorro()">↩️ Deshacer la corrección del ahorro</button></div>`;
+  return '';
+}
+function guardarRepartoAhorro(difs, registro){
+  const ah = { ...(saldosIniciales._ahorro||{}) };
+  Object.entries(difs).forEach(([id,d])=>{ ah[id] = red2(Number(ah[id]||0)+d); });
+  const batch = lote();
+  batch.set(col('config').doc('saldoInicial'), { _ahorro:ah }, { merge:true });
+  batch.set(col('config').doc('ajustes'), { repartoAhorro:registro }, { merge:true });
+  return batch.commit().catch(e=>alert('No se pudo guardar: '+e.message));
+}
+function corregirAhorroNegativo(){
+  const p = repartoSinNegativos(); if(!p) return;
+  if(!confirm(`El ahorro va a quedar así: ${p.map(x=>`${nombreCuenta(x.id)} ${q(x.nuevo)}`).join(' · ')}. El total no cambia. ¿Continuar?`)) return;
+  const difs = Object.fromEntries(p.map(x=>[x.id, red2(x.nuevo-x.antes)]));
+  guardarRepartoAhorro(difs, { fecha:hoyISO(), difs });
+}
+function deshacerRepartoAhorro(){
+  const u = ajustes.repartoAhorro; if(!u) return;
+  if(!confirm('¿Deshacer la corrección del ahorro? Cada quien vuelve a lo que tenía antes.')) return;
+  guardarRepartoAhorro(Object.fromEntries(Object.entries(u.difs).map(([k,v])=>[k,-v])), null);
 }
 function deshacerArranque(){
   const a = arranque(); if(!a.correccion) return;
