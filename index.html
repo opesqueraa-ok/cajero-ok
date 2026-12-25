@@ -360,6 +360,10 @@
     box-shadow: var(--shadow-md);
   }
   .balance-card .name{ font-size:13px; color:var(--text-soft); margin-bottom:8px; font-weight:700; }
+  /* Tarjetas de dinero con gradiente del tema: todo el texto va en claro */
+  .bc-grad{ --text:#fff; --text-soft:rgba(255,255,255,.97); --danger:#FFD6DC; color:#fff; }
+  .bc-grad .bc-divider{ background:rgba(255,255,255,.26); }
+  .bc-grad .dec, .hero .dec{ opacity:.86; }
   .bc-block{ margin-bottom:10px; }
   .bc-block .lbl{ font-size:11.5px; color:var(--text-soft); font-weight:700; }
   .ahorro-hay .hay-num{ font-size:40px; font-weight:800; line-height:1.1; letter-spacing:-0.02em; margin:4px 0 2px; }
@@ -544,55 +548,55 @@
   }
 
   /* ---------- Visual ---------- */
-  .hero{ background:var(--brand); color:#fff; border-radius:30px; padding:26px 16px 16px; margin-bottom:20px;
+  .hero{ background:var(--g-hero, var(--brand)); color:#fff; border-radius:30px; padding:26px 16px 16px; margin-bottom:20px;
     box-shadow:0 10px 30px rgba(var(--brand-rgb),.28); }
   .hero.entra{ animation:heroIn 450ms cubic-bezier(.2,.8,.2,1); }
   html[data-modo="oscuro"] .hero{ box-shadow:0 10px 30px rgba(0,0,0,.35); }
   @keyframes heroIn{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } }
   .hero button{ font-family:var(--font); color:inherit; }
   .hero-total{ display:flex; flex-direction:column; align-items:center; width:100%; background:none; border:none; padding:4px 0 22px; cursor:pointer; }
-  .hero-sub{ font-size:13px; font-weight:600; color:rgba(255,255,255,.7); margin-top:4px; }
-  .hero-lbl{ display:inline-flex; align-items:center; gap:4px; font-size:13.5px; font-weight:700; color:rgba(255,255,255,.75); }
+  .hero-sub{ font-size:13px; font-weight:600; color:rgba(255,255,255,.9); margin-top:4px; }
+  .hero-lbl{ display:inline-flex; align-items:center; gap:4px; font-size:13.5px; font-weight:700; color:rgba(255,255,255,.9); }
   .hero-chev{ transition:transform 300ms ease; }
   .hero-total.open .hero-chev{ transform:rotate(180deg); }
   .hero-big{ font-size:44px; font-weight:700; letter-spacing:-0.025em; line-height:1.15; margin-top:2px; white-space:nowrap; }
   .hero-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .hero-grid > :last-child:nth-child(odd){ grid-column:1 / -1; }
-  .hero-tile{ text-align:left; background:rgba(255,255,255,.09); border:1.5px solid transparent; border-radius:20px; padding:16px 14px 14px; cursor:pointer; min-width:0;
+  .hero-tile{ text-align:left; background:rgba(0,0,0,.18); border:1.5px solid rgba(255,255,255,.10); border-radius:20px; padding:16px 14px 14px; cursor:pointer; min-width:0;
     transition:background-color 200ms ease, border-color 200ms ease, transform 100ms ease-out; }
   .hero.entra .hero-tile{ animation:tileIn 500ms cubic-bezier(.2,.8,.2,1) backwards; }
   .hero.entra .hero-tile:nth-child(2){ animation-delay:60ms; } .hero.entra .hero-tile:nth-child(3){ animation-delay:120ms; } .hero.entra .hero-tile:nth-child(4){ animation-delay:180ms; }
   @keyframes tileIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
   .hero-tile:active{ transform:scale(.97); }
-  .hero-tile.on{ background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.35); }
-  .hero-tile-top{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; color:rgba(255,255,255,.78); min-width:0; }
+  .hero-tile.on{ background:rgba(0,0,0,.30); border-color:rgba(255,255,255,.35); }
+  .hero-tile-top{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; color:rgba(255,255,255,.9); min-width:0; }
   .hero-tile-top .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .hero-tile-top .dot{ width:9px; height:9px; flex-shrink:0; box-shadow:0 0 0 2px rgba(255,255,255,.25); }
   .hero-tile-num{ display:block; font-size:24px; font-weight:700; letter-spacing:-0.02em; margin-top:8px; white-space:nowrap; }
-  .hero-tile-lbl{ display:block; font-size:12px; font-weight:600; color:rgba(255,255,255,.65); margin-top:4px; }
+  .hero-tile-lbl{ display:block; font-size:12px; font-weight:600; color:rgba(255,255,255,.9); margin-top:4px; }
   .hero-neg{ color:#FFC2CB; }
   .hero-panel{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows 380ms cubic-bezier(.2,.8,.2,1), opacity 260ms ease; }
   .hero-panel.open{ grid-template-rows:1fr; opacity:1; }
   .hero-panel-in{ overflow:hidden; min-height:0; }
-  .hero-detalle{ background:rgba(255,255,255,.08); border-radius:18px; padding:4px 14px; margin:2px 0 12px; }
+  .hero-detalle{ background:rgba(0,0,0,.18); border-radius:18px; padding:4px 14px; margin:2px 0 12px; }
   .hero-grid + .hero-panel .hero-detalle{ margin:12px 0 0; }
-  .hero-fila{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; font-size:13.5px; font-weight:600; color:rgba(255,255,255,.8); }
+  .hero-fila{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; font-size:13.5px; font-weight:600; color:rgba(255,255,255,.9); }
   .hero-item + .hero-item{ border-top:1px solid rgba(255,255,255,.12); }
   button.hero-fila{ width:100%; background:none; border:none; text-align:left; cursor:pointer; font-family:var(--font); }
   .hero-fila .hero-info{ display:inline-block; width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.45); margin-left:7px; flex-shrink:0; transition:opacity 200ms; }
   .hero-item.ver .hero-info{ opacity:0; }
   .hero-nota{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows 300ms cubic-bezier(.2,.8,.2,1), opacity 220ms ease; }
   .hero-item.ver .hero-nota{ grid-template-rows:1fr; opacity:1; }
-  .hero-nota > div{ overflow:hidden; min-height:0; font-size:12px; font-weight:600; color:rgba(255,255,255,.68); line-height:1.4; }
+  .hero-nota > div{ overflow:hidden; min-height:0; font-size:12px; font-weight:600; color:rgba(255,255,255,.9); line-height:1.4; }
   .hero-nota > div > div{ padding:0 0 10px 22px; }
   .hero-fila b{ color:#fff; font-size:15px; font-weight:700; white-space:nowrap; }
-  .hero-fila small{ display:block; font-size:11.5px; color:rgba(255,255,255,.62); font-weight:600; margin-top:1px; }
+  .hero-fila small{ display:block; font-size:11.5px; color:rgba(255,255,255,.9); font-weight:600; margin-top:1px; }
   .hero-fila .ico{ opacity:.8; margin-right:6px; }
   .hero-fila-lbl{ display:flex; align-items:center; min-width:0; }
   .hero-mini-btn{ background:rgba(255,255,255,.14); border:none; border-radius:999px; padding:5px 10px; font-size:12px; font-weight:700; cursor:pointer; margin-left:8px; display:inline-flex; align-items:center; gap:4px; }
   .hero-barra{ height:6px; border-radius:6px; background:rgba(255,255,255,.18); overflow:hidden; margin-top:6px; width:100%; }
   .hero-barra span{ display:block; height:100%; border-radius:6px; background:#fff; opacity:.85; }
-  .hero-ver{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0 4px; font-size:12px; font-weight:700; color:rgba(255,255,255,.7); border-top:1px solid rgba(255,255,255,.12); }
+  .hero-ver{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0 4px; font-size:12px; font-weight:700; color:rgba(255,255,255,.9); border-top:1px solid rgba(255,255,255,.12); }
   .hero-seg{ display:inline-flex; background:rgba(0,0,0,.18); border-radius:999px; padding:3px; gap:2px; }
   .hero-seg button{ border:none; background:none; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:700; color:rgba(255,255,255,.75); cursor:pointer; }
   .hero-seg button.active{ background:#fff; color:var(--brand); }
@@ -657,8 +661,8 @@
     border:2px solid var(--line); background:var(--card); color:var(--text); font-family:var(--font); font-weight:700; font-size:13.5px; cursor:pointer;
   }
   .tema-btn.on{ border-color:var(--brand); }
-  .tema-sw{ display:flex; gap:4px; }
-  .tema-sw i{ width:18px; height:18px; border-radius:50%; display:block; }
+  .tema-sw{ display:flex; align-items:flex-end; gap:4px; width:100%; height:52px; padding:8px; border-radius:10px; box-sizing:border-box; }
+  .tema-sw i{ width:16px; height:16px; border-radius:50%; display:block; box-shadow:0 0 0 1.5px rgba(255,255,255,.65); }
 
   /* ---------- Llenar desde captura ---------- */
   .ocr-box{ margin-bottom:16px; }
@@ -742,18 +746,17 @@
   .cl-pct{ font-size:12px; font-weight:700; color:var(--text-soft); min-width:34px; text-align:right; }
   /* KPIs del mes */
   .kpi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 8px; }
-  .kpi{ display:flex; align-items:center; gap:12px; background:var(--card); border-radius:22px; padding:14px 12px; box-shadow:var(--shadow-sm); min-width:0; }
+  .kpi{ display:flex; align-items:center; gap:12px; border-radius:22px; padding:14px 12px; box-shadow:var(--shadow-sm); min-width:0; }
   .kpi-grid.entra .kpi{ animation:tileIn 520ms cubic-bezier(.2,.8,.2,1) backwards; }
   .kpi-grid.entra .kpi:nth-child(2){ animation-delay:60ms; } .kpi-grid.entra .kpi:nth-child(3){ animation-delay:120ms; } .kpi-grid.entra .kpi:nth-child(4){ animation-delay:180ms; }
   .kpi-ic{ width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .kpi-rosa{ background:#F7DDE6; color:#B0476B; } .kpi-verde{ background:#D9F1E6; color:#2E8A64; }
-  .kpi-azul{ background:#DCE8FB; color:#3567C6; } .kpi-ambar{ background:#F8EACD; color:#B07A1C; }
-  html[data-modo="oscuro"] .kpi-rosa{ background:rgba(239,122,140,.2); color:#F6AAB6; } html[data-modo="oscuro"] .kpi-verde{ background:rgba(63,193,165,.2); color:#86E0CB; }
-  html[data-modo="oscuro"] .kpi-azul{ background:rgba(91,141,239,.22); color:#A9C6FF; } html[data-modo="oscuro"] .kpi-ambar{ background:rgba(242,180,90,.2); color:#F7D08F; }
+  .kpi{ color:#fff; } .kpi-ic{ background:rgba(255,255,255,.18); color:#fff; }
+  .kpi-rosa{ background:var(--g-kpi1); } .kpi-verde{ background:var(--g-kpi2); } .kpi-azul{ background:var(--g-kpi3); } .kpi-ambar{ background:var(--g-kpi4); }
   .kpi-txt{ min-width:0; }
   .kpi-txt b{ display:block; font-size:18px; letter-spacing:-0.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .kpi-txt small{ display:block; font-size:11.5px; font-weight:600; color:var(--text-soft); margin-top:2px; line-height:1.35; }
+  .kpi-txt small{ display:block; font-size:11.5px; font-weight:600; color:rgba(255,255,255,.9); margin-top:2px; line-height:1.35; }
   .kpi-txt .pill-delta{ font-size:10.5px; padding:1px 7px; margin-top:3px; }
+  .kpi-txt .pill-delta.bien{ background:#fff; color:#1F6B50; } .kpi-txt .pill-delta.mal{ background:#fff; color:#9B3346; }
   /* Íconos de línea animados (estilo Iconly) */
   svg.ico-l.dibuja{ animation:icoPop 560ms cubic-bezier(.34,1.56,.64,1); }
   svg.ico-l.dibuja :is(path,rect,circle,line,polyline){ stroke-dasharray:1 1; animation:icoDibujar 700ms cubic-bezier(.4,0,.2,1) both; }
@@ -854,19 +857,19 @@
   html[data-fondo="medianoche"] body::before{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
     background:linear-gradient(180deg, #000 0%, #000 17%, #050B26 26%, #0A1A55 44%, #143A9E 66%, #2A6BE0 86%, #4C93F6 100%); }
   /* Tarjetas de vidrio */
-  html[data-fondo="medianoche"] :is(.chart-card, .kpi, .sobre, .sobre-crear, .plan-card, .meta-card, .hoy-card, .cat-padre, .cq-item, .cq-subs, .division-panel, .top-btn, .brand-mark, .atajo-ic, .ct-ic){
+  html[data-fondo="medianoche"] :is(.chart-card, .sobre, .sobre-crear, .plan-card, .meta-card, .hoy-card, .cat-padre, .cq-item, .cq-subs, .division-panel, .top-btn, .brand-mark, .atajo-ic, .ct-ic){
     border:1px solid rgba(255,255,255,.12);
     -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%);
   }
   html[data-fondo="medianoche"] .receipt{ background:rgba(255,255,255,.06); }
-  html[data-fondo="medianoche"] .balance-card{ background:linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.12);
+  html[data-fondo="medianoche"] .balance-card:not(.bc-grad){ background:linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.12);
     -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%); }
   /* La tarjeta principal queda sobre lo negro, como en la referencia */
-  html[data-fondo="medianoche"] .hero{ background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.10)); border:1px solid rgba(255,255,255,.10);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 20px 50px rgba(0,0,0,.35); -webkit-backdrop-filter:blur(24px) saturate(170%); backdrop-filter:blur(24px) saturate(170%); }
+  html[data-fondo="medianoche"] .hero{ border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 20px 50px rgba(0,0,0,.35); }
   html[data-fondo="medianoche"] .hero-tile{ background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.08); }
   html[data-fondo="medianoche"] .hero-seg button.active{ color:#0A1640; }
-  html[data-fondo="medianoche"] .kpi-ic{ border:1px solid rgba(255,255,255,.14); }
+  html[data-fondo="medianoche"] .bc-grad{ border:1px solid rgba(255,255,255,.12); }
   html[data-fondo="medianoche"] .atajo-ic{ color:#fff; background:rgba(255,255,255,.10); }
   html[data-fondo="medianoche"] .cat-pick, html[data-fondo="medianoche"] .cat-chip{ background:rgba(255,255,255,.07); }
   html[data-fondo="medianoche"] .cat-chip.on{ background:#fff; color:#0A1640; border-color:#fff; }
@@ -913,7 +916,7 @@
   .tc-hero .hero-sub{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; color:rgba(255,255,255,.85); }
   .tc-dias{ display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.18); color:#fff; }
   .tc-dias.ojo{ background:#F2B45A; color:#3A2600; } .tc-dias.mal{ background:#FF8FA0; color:#4A0010; }
-  .tc-cortes{ margin:14px 0 0; background:rgba(255,255,255,.08); border-radius:16px; padding:4px 12px; text-align:left; }
+  .tc-cortes{ margin:14px 0 0; background:rgba(0,0,0,.18); border-radius:16px; padding:4px 12px; text-align:left; }
   .tc-corte{ display:flex; justify-content:space-between; gap:10px; padding:9px 0; font-size:13px; font-weight:600; color:rgba(255,255,255,.85); }
   .tc-corte + .tc-corte{ border-top:1px solid rgba(255,255,255,.12); }
   .tc-corte b{ color:#fff; white-space:nowrap; }
@@ -1646,6 +1649,32 @@ const TEMAS = {
   oceano:{ nombre:'Océano', brand:'#1F3A5F', cuentas:[
     ['#2E6A9E','#7FA9CE'],['#6D8BA8','#A9BDD0'],['#2F8A8A','#79BDBD'],['#4B5B70','#8594A7'],['#5E9BC7','#A7CBE4'],['#3E5F7F','#7F9BB6'] ]},
 };
+// Gradientes de las tarjetas del dinero (texto blanco encima: todos los tonos dan contraste de 4.5 o más).
+// hero: [base, luz de arriba, luz de abajo, sombra] · cuentas: uno por cada color de cuenta · kpi: gastado, ganado, por día, ahorrado.
+const GRADIENTES = {
+  caparados:{ hero:['#4A3550','#7F4468','#27618D','#33253F'],
+    cuentas:[['#9A5670','#64406A'],['#2A6FA8','#1C6C7C'],['#2A7466','#1F5A6A'],['#8A6010','#96482A'],['#7A56A0','#4E3F8A'],['#A54C2E','#83395A']],
+    kpi:[['#A8486A','#743C6E'],['#2A7660','#1F6070'],['#356BB0','#4A4B9A'],['#8C610F','#96482A']] },
+  mono:{ hero:['#1C1C1F','#55555C','#3A4654','#0F0F11'],
+    cuentas:[['#46464C','#1F1F22'],['#6A6A72','#46464C'],['#4F6577','#303E4B'],['#1F1F22','#45454B'],['#707076','#515157'],['#5A5A60','#36363B']],
+    kpi:[['#55555C','#2A2A2E'],['#4F6577','#303E4B'],['#6A6A72','#46464C'],['#29292C','#4C4C52']] },
+  bosque:{ hero:['#24402F','#6B7434','#1F6658','#182B20'],
+    cuentas:[['#3F6E50','#225040'],['#866428','#64521F'],['#5F7236','#3A5A34'],['#8A5636','#603A2E'],['#2C6E60','#1D525C'],['#686839','#484E2D']],
+    kpi:[['#8F5036','#673833'],['#3A6E46','#205246'],['#5C7033','#3A583A'],['#84621C','#665022']] },
+  medianoche:{ hero:['#080C26','#3E2C9E','#1450B8','#0A1240'],
+    cuentas:[['#2F62D0','#4634B0'],['#7A4FB8','#4838A0'],['#14746A','#155688'],['#90600F','#8A3F4A'],['#B0405A','#762E84'],['#1C6E96','#2A4EAA']],
+    kpi:[['#A83E66','#662E8A'],['#14745E','#13587E'],['#2F62D0','#3A3DAA'],['#8E5F0F','#883E56']] },
+  oceano:{ hero:['#17335A','#1C7088','#3B4C98','#0E2240'],
+    cuentas:[['#2C6698','#1D4880'],['#526E88','#365272'],['#1F7070','#165468'],['#4B5B70','#2F3C54'],['#2C709E','#285492'],['#3E5F7F','#264266']],
+    kpi:[['#A04A5A','#643F6E'],['#1D7468','#165A74'],['#2C68A2','#2D4A8C'],['#84641E','#684C2C']] },
+};
+// Pliegues suaves de luz, tipo seda, encima de cada gradiente. Todo es CSS: no gasta batería ni descarga imágenes.
+const PLIEGUE = 'linear-gradient(115deg, rgba(255,255,255,0) 18%, rgba(255,255,255,.05) 34%, rgba(255,255,255,0) 47%, rgba(0,0,0,.10) 60%, rgba(255,255,255,.035) 76%, rgba(255,255,255,0) 90%)';
+function gradHero(temaId){
+  const [base,luz,baja,sombra] = (GRADIENTES[temaId]||GRADIENTES.caparados).hero;
+  return `${PLIEGUE}, radial-gradient(95% 90% at 100% 0%, ${luz} 0%, ${luz}00 70%), radial-gradient(95% 95% at 0% 100%, ${baja} 0%, ${baja}00 72%), linear-gradient(160deg, ${base}, ${sombra})`;
+}
+function gradPar([a,b]){ return `${PLIEGUE}, radial-gradient(110% 120% at 0% 0%, ${a} 0%, ${a}00 75%), linear-gradient(135deg, ${a}, ${b})`; }
 const CARD_BASE_CLARO = '#FFFFFF', CARD_BASE_OSCURO = '#1F1D22';
 
 function hexRgb(h){ h=String(h).replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
@@ -1708,6 +1737,8 @@ function aplicarTema(temaId){
   r.style.setProperty('--brand', t.brand);
   r.style.setProperty('--brand-rgb', hexRgb(t.brand).join(','));
   r.style.setProperty('--login-b', t.cuentas[1][0]);
+  r.style.setProperty('--g-hero', gradHero(temaVisible));
+  (GRADIENTES[temaVisible]||GRADIENTES.caparados).kpi.forEach((par,i)=>r.style.setProperty('--g-kpi'+(i+1), gradPar(par)));
   r.style.setProperty('--acc-a', t.cuentas[0][0]);
   r.style.setProperty('--acc-b', t.cuentas[1][0]);
   r.style.setProperty('--neutral-a', mix(t.cuentas[0][0], base, oscuro?.78:.9));
@@ -1773,12 +1804,8 @@ function barBg(valor, division){
   if(p.length===1){ const [a,b]=colorCuenta(p[0]); return `linear-gradient(180deg, ${a}, ${b})`; }
   return `linear-gradient(180deg, ${p.map(id=>colorCuenta(id)[0]).join(', ')})`;
 }
-function fondoPar(par){
-  const oscuro = esOscuro(), base = oscuro ? CARD_BASE_OSCURO : CARD_BASE_CLARO;
-  return `background:linear-gradient(135deg, ${mix(par[0],base,oscuro?.74:.9)} 0%, ${mix(par[1],base,oscuro?.82:.76)} 100%);`;
-}
-function fondoCuenta(id){ return fondoPar(colorCuenta(id)); }
-function fondoIdx(i){ const p=paleta(); return fondoPar(p[i%p.length]); }
+function fondoIdx(i){ const g=(GRADIENTES[temaVisible]||GRADIENTES.caparados).cuentas; return `background:${gradPar(g[((i%g.length)+g.length)%g.length])};`; }
+function fondoCuenta(id){ return fondoIdx(paleta().indexOf(colorCuenta(id))); }
 function colorChart(v){
   if(v==='Pareja') return temaActual().fondo ? '#8FB4FF' : esOscuro() ? '#EEEAF0' : temaActual().brand;
   return colorCuenta(v)[0];
@@ -3108,7 +3135,7 @@ function guardarAjusteSaldo(id){
 function tarjetaSaldoHTML(id){
   const {total, porPagar, porPagarSubs, disponible, saldoAhorro, debePareja, cobraPareja} = calcularSaldo(id);
   return `
-    <div class="balance-card" style="${fondoCuenta(id)}">
+    <div class="balance-card bc-grad" style="${fondoCuenta(id)}">
       <div class="name">${esc(nombreCuenta(id))}</div>
       <div class="bc-block bc-editable" onclick="abrirCuadre()" title="Toca para cuadrar con el banco">
         <div class="lbl">Total que hay ${ic('editar',12)}</div>
@@ -3369,7 +3396,7 @@ function renderPlanificacion(){
       const pend = pendientes.filter(p=>p.persona===c.id);
       const total = pend.reduce((s,p)=>s+Number(p.monto||0),0);
       return `
-      <div class="balance-card" style="${fondoCuenta(c.id)}">
+      <div class="balance-card bc-grad" style="${fondoCuenta(c.id)}">
         <div class="name">${esc(c.nombre)} · pendiente</div>
         <div class="bc-block"><div class="big num">${q(total)}</div>
         <div class="sub">${pend.length} plan(es) sin pagar${(()=>{ const f=futuros.filter(p=>p.persona===c.id); return f.length?` · ${f.length} para meses siguientes (${q(f.reduce((s,p)=>s+Number(p.monto||0),0))})`:''; })()}</div></div>
@@ -3592,14 +3619,14 @@ function renderAhorro(){
   const saldos = cuentas.map(c=>({ c, s: calcularAhorro(c.id).saldoAhorro }));
   const total = saldos.reduce((a,x)=>a+x.s,0);
   document.getElementById('ahorroTotalCard').innerHTML = `
-    <div class="balance-card ahorro-hay" style="margin-bottom:12px;">
+    <div class="balance-card bc-grad ahorro-hay" style="background:var(--g-hero); margin-bottom:12px;">
       <div class="name">🐷 Lo que HAY ahorrado</div>
       <div class="bc-block"><div class="hay-num num${total<0?' neg':''}">${q(total)}</div>
       <div class="sub">${cuentas.length>1 ? saldos.map(({c,s})=>`${esc(c.nombre)} ${q(s)}`).join(' · ') : 'Dinero que tienen guardado hoy'}</div></div>
     </div>`;
   document.getElementById('ahorroTotalCard').innerHTML += ahorroNegativoHTML() + reponerHTML();
   document.getElementById('ahorroGrid').innerHTML = saldos.map(({c,s})=>`
-    <div class="balance-card" style="${fondoCuenta(c.id)}">
+    <div class="balance-card bc-grad" style="${fondoCuenta(c.id)}">
       <div class="name">${esc(c.nombre)}</div>
       <div class="bc-block"><div class="lbl">Ahorrado</div><div class="big num">${q(s)}</div></div>
     </div>`).join("");
@@ -4140,12 +4167,12 @@ function renderDeudas(){
   const nosDeben = deudas.filter(d=>!d.pagada && d.tipo==='NosDeben');
   document.getElementById('deudasResumen').innerHTML = `
     <div class="balance-grid" style="margin-bottom:16px;">
-      <div class="balance-card" style="${fondoIdx(0)}">
+      <div class="balance-card bc-grad" style="${fondoIdx(0)}">
         <div class="name">Debemos</div>
         <div class="bc-block"><div class="big num">${q(debemos.reduce((s,d)=>s+Number(d.monto||0),0))}</div>
         <div class="sub">${debemos.length} pendiente(s)</div></div>
       </div>
-      <div class="balance-card" style="${fondoIdx(1)}">
+      <div class="balance-card bc-grad" style="${fondoIdx(1)}">
         <div class="name">Nos deben</div>
         <div class="bc-block"><div class="big num">${q(nosDeben.reduce((s,d)=>s+Number(d.monto||0),0))}</div>
         <div class="sub">${nosDeben.length} pendiente(s)</div></div>
@@ -4301,7 +4328,7 @@ function renderCuotas(){
   const activos = cuotasPlanes.filter(p=>pagadoDePlan(p.id) < Number(p.valorTotal||0));
   const pendienteTotal = activos.reduce((s,p)=>s + (Number(p.valorTotal||0) - pagadoDePlan(p.id)), 0);
   document.getElementById('cuotasResumen').innerHTML = `
-    <div class="balance-card" style="margin-bottom:16px;">
+    <div class="balance-card bc-grad" style="background:var(--g-hero); margin-bottom:16px;">
       <div class="name">Pendiente en cuotas</div>
       <div class="bc-block"><div class="big num">${q(pendienteTotal)}</div>
       <div class="sub">${activos.length} financiamiento(s) activo(s)</div></div>
@@ -4701,7 +4728,7 @@ function renderSuscripciones(){
   document.getElementById('subsResumen').innerHTML = `
     <div class="balance-grid" style="margin-bottom:6px;">
       ${porCuenta.map(({c,t,pend})=>`
-        <div class="balance-card" style="${fondoCuenta(c.id)}">
+        <div class="balance-card bc-grad" style="${fondoCuenta(c.id)}">
           <div class="name">${esc(c.nombre)}</div>
           <div class="bc-block"><div class="lbl">Falta pagar este mes</div><div class="big num">${q(pend)}</div></div>
           <div class="bc-divider"></div>
@@ -4997,8 +5024,8 @@ function renderKpis(){
     { k:'ahorro', c:'ambar', num:qc(aMes), lbl:'Ahorrado este mes', extra:'', nota:'' },
   ];
   cont.classList.toggle('entra', kpiEntrada);
-  cont.innerHTML = tiles.map(t=>`<div class="kpi">
-      <span class="kpi-ic kpi-${t.c}">${icL(KPI_IC[t.k], 21)}</span>
+  cont.innerHTML = tiles.map(t=>`<div class="kpi kpi-${t.c}">
+      <span class="kpi-ic">${icL(KPI_IC[t.k], 21)}</span>
       <div class="kpi-txt"><b class="num">${t.num}</b><small>${t.lbl} ${t.extra}</small></div>
     </div>`).join('');
   if(kpiEntrada) animarIconos(cont);
@@ -5238,7 +5265,7 @@ function renderAjustesForm(){
     <div class="tema-grid">
       ${Object.entries(TEMAS).map(([k,t])=>`
         <button class="tema-btn ${k===b.temaDisp?'on':''}" onclick="elegirTemaBorrador('${k}')">
-          <span class="tema-sw"><i style="background:${t.brand}"></i>${t.cuentas.slice(0,3).map(cc=>`<i style="background:${cc[0]}"></i>`).join('')}</span>
+          <span class="tema-sw" style="background:${gradHero(k)}">${GRADIENTES[k].cuentas.slice(0,3).map(g=>`<i style="background:${gradPar(g)}"></i>`).join('')}</span>
           ${t.nombre}
         </button>`).join('')}
     </div>
