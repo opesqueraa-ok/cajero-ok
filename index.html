@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="CaparaDos">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   /* ===== Tokens: el tema (JS) pone --brand y los acentos; el modo (claro/oscuro) pone las superficies ===== */
   :root{
@@ -29,6 +29,9 @@
   }
   html[data-letra="jakarta"]{ --font:'Plus Jakarta Sans',sans-serif; }
   html[data-letra="jakarta"] .num, html[data-letra="jakarta"] .hero-big, html[data-letra="jakarta"] .hero-tile-num{ letter-spacing:-0.03em; }
+  /* Elegante: Playfair Display en títulos y Lora en lo demás, con números parejos */
+  html[data-letra="elegante"]{ --font:'Lora',serif; --font-tit:'Playfair Display',serif; font-variant-numeric:lining-nums; }
+  html[data-letra="elegante"] .num{ font-variant-numeric:lining-nums tabular-nums; }
   html[data-modo="oscuro"]{
     color-scheme: dark;
     --bg:#141316; --card:#1F1D22; --text:#EEEAF0; --text-soft:#A9A2AD; --line:#34313A;
@@ -43,7 +46,7 @@
     font-family:var(--font); -webkit-font-smoothing:antialiased;
     padding-bottom:120px;
   }
-  h1,h2,h3{ font-family:var(--font); font-weight:700; margin:0; letter-spacing:-0.01em; }
+  h1,h2,h3{ font-family:var(--font-tit, var(--font)); font-weight:700; margin:0; letter-spacing:-0.01em; }
   .num{ font-variant-numeric:tabular-nums; font-weight:600; }
 
   /* ---------- Login ---------- */
@@ -365,8 +368,12 @@
   .bc-grad, .hero, .kpi{ text-shadow:0 1px 2px rgba(0,0,0,.4), 0 0 10px rgba(0,0,0,.28); }
   .bc-grad :is(.name, .lbl, .sub){ text-shadow:0 0 2px rgba(0,0,0,.5), 0 0 7px rgba(0,0,0,.6), 0 0 12px rgba(0,0,0,.45); }
   .pill-delta, .tc-dias, .hero-seg{ text-shadow:none; }
+  .cq-cuenta.bc-grad :is(span, b, small, .cq-nombre, .cq-estado){ color:#fff; }
+  .cq-cuenta.bc-grad .cq-linea .num{ background:rgba(0,0,0,.32); border-radius:7px; padding:1px 6px; }
+  .cq-cuenta.bc-grad{ text-shadow:0 0 2px rgba(0,0,0,.5), 0 0 7px rgba(0,0,0,.55); }
   .bc-grad .bc-divider{ background:rgba(255,255,255,.26); }
   .bc-grad .dec, .hero .dec{ opacity:.92; }
+  .hero-sub .dec{ opacity:1; }
   .bc-block{ margin-bottom:10px; }
   .bc-block .lbl{ font-size:11.5px; color:var(--text-soft); font-weight:700; }
   .ahorro-hay .hay-num{ font-size:40px; font-weight:800; line-height:1.1; letter-spacing:-0.02em; margin:4px 0 2px; }
@@ -384,14 +391,14 @@
 
   /* ---------- Recibos (lista de movimientos) ---------- */
   .receipt{
-    background:var(--card); border-radius:0; margin:0; padding:14px 16px 14px 20px;
+    background:var(--card); border-radius:0; margin:0; padding:14px 16px 14px 22px;
     position:relative;
   }
   .receipt + .receipt{ border-top:1px solid var(--line); }
   .receipt:not(.receipt + .receipt){ border-top-left-radius:18px; border-top-right-radius:18px; }
   .receipt:not(:has(+ .receipt)){ border-bottom-left-radius:18px; border-bottom-right-radius:18px; margin-bottom:12px; }
   .receipt::before{
-    content:""; position:absolute; left:0; top:14px; bottom:14px; width:4px; border-radius:0 4px 4px 0;
+    content:""; position:absolute; left:0; top:12px; bottom:12px; width:8px; border-radius:0 8px 8px 0;
     background:var(--bar, var(--text-soft));
   }
   main .receipt{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -423,7 +430,7 @@
   .rc-titulo{ display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap; }
   .rc-desc{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .rc-linea{ display:flex; align-items:center; gap:5px; }
-  .rc-linea .dot{ width:8px; height:8px; flex-shrink:0; }
+  .rc-linea .dot{ width:12px; height:12px; flex-shrink:0; }
   .rc-linea .dot + .dot{ margin-left:-3px; }
   .rc-der{ text-align:right; flex-shrink:0; max-width:46%; display:flex; flex-direction:column; align-items:flex-end; }
   .rc-cat{ font-size:12px; color:var(--text-soft); font-weight:600; margin-top:3px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -477,7 +484,7 @@
   .tag.pendiente{ background:var(--warn-bg); color:var(--warn-fg); }
   .strike{ text-decoration:line-through; opacity:.55; }
   .actions-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .dot{ display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:middle; }
+  .dot{ display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:middle; }
   .dot-lg{ display:inline-block; width:22px; height:22px; border-radius:50%; flex-shrink:0; }
 
   .fab{
@@ -552,9 +559,8 @@
 
   /* ---------- Visual ---------- */
   .hero{ background:var(--g-hero, var(--brand)); color:#fff; border-radius:30px; padding:26px 16px 16px; margin-bottom:20px;
-    box-shadow:0 10px 30px rgba(var(--brand-rgb),.28); }
+    box-shadow:var(--s-hero, 0 10px 30px rgba(var(--brand-rgb),.28)); }
   .hero.entra{ animation:heroIn 450ms cubic-bezier(.2,.8,.2,1); }
-  html[data-modo="oscuro"] .hero{ box-shadow:0 10px 30px rgba(0,0,0,.35); }
   @keyframes heroIn{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } }
   .hero button{ font-family:var(--font); color:inherit; }
   .hero-total{ display:flex; flex-direction:column; align-items:center; width:100%; background:none; border:none; padding:4px 0 22px; cursor:pointer; }
@@ -574,7 +580,7 @@
   .hero-tile.on{ background:rgba(0,0,0,.48); border-color:rgba(255,255,255,.35); }
   .hero-tile-top{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; color:rgba(255,255,255,.9); min-width:0; }
   .hero-tile-top .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .hero-tile-top .dot{ width:9px; height:9px; flex-shrink:0; box-shadow:0 0 0 2px rgba(255,255,255,.25); }
+  .hero-tile-top .dot{ width:12px; height:12px; flex-shrink:0; box-shadow:0 0 0 2px rgba(255,255,255,.25); }
   .hero-tile-num{ display:block; font-size:24px; font-weight:700; letter-spacing:-0.02em; margin-top:8px; white-space:nowrap; }
   .hero-tile-lbl{ display:block; font-size:12px; font-weight:600; color:rgba(255,255,255,.98); margin-top:4px; }
   .hero-neg{ color:#FFC2CB; }
@@ -748,16 +754,17 @@
   .cl-barra span{ display:block; height:100%; border-radius:6px; transform-origin:left; animation:barIn 700ms cubic-bezier(.2,.8,.2,1); }
   .cl-pct{ font-size:12px; font-weight:700; color:var(--text-soft); min-width:34px; text-align:right; }
   /* KPIs del mes */
-  .kpi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 8px; }
+  .kpi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 20px; }
   .kpi{ display:flex; align-items:center; gap:12px; border-radius:22px; padding:14px 12px; box-shadow:var(--shadow-sm); min-width:0; }
   .kpi-grid.entra .kpi{ animation:tileIn 520ms cubic-bezier(.2,.8,.2,1) backwards; }
   .kpi-grid.entra .kpi:nth-child(2){ animation-delay:60ms; } .kpi-grid.entra .kpi:nth-child(3){ animation-delay:120ms; } .kpi-grid.entra .kpi:nth-child(4){ animation-delay:180ms; }
   .kpi-ic{ width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .kpi{ color:#fff; } .kpi-ic{ background:rgba(0,0,0,.34); color:#fff; }
   .kpi{ position:relative; isolation:isolate; overflow:hidden; }
-  /* La imagen va en espejo: lo claro queda detrás del ícono y el número sobre lo oscuro */
+  /* El gradiente va en espejo: lo claro queda detrás del ícono y el número sobre lo oscuro */
   .kpi::before{ content:""; position:absolute; inset:0; z-index:-1; transform:scaleX(-1); background:var(--g-k); }
-  .kpi-rosa{ --g-k:var(--g-kpi1); } .kpi-verde{ --g-k:var(--g-kpi2); } .kpi-azul{ --g-k:var(--g-kpi3); } .kpi-ambar{ --g-k:var(--g-kpi4); }
+  .kpi-rosa{ --g-k:var(--g-kpi1); box-shadow:var(--s-kpi1); } .kpi-verde{ --g-k:var(--g-kpi2); box-shadow:var(--s-kpi2); }
+  .kpi-azul{ --g-k:var(--g-kpi3); box-shadow:var(--s-kpi3); } .kpi-ambar{ --g-k:var(--g-kpi4); box-shadow:var(--s-kpi4); }
   .kpi-txt{ min-width:0; }
   .kpi-txt b{ display:block; font-size:18px; letter-spacing:-0.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .kpi-txt small{ display:block; font-size:11.5px; font-weight:600; color:rgba(255,255,255,.9); margin-top:2px; line-height:1.35; }
@@ -827,7 +834,7 @@
   .tort-main{ display:flex; align-items:center; gap:10px; }
   .tort-txt{ flex:1; min-width:0; }
   .tort-cab{ font-size:12px; font-weight:700; color:var(--text-soft); display:flex; align-items:center; gap:6px; }
-  .tort-tit{ display:block; font-size:19px; font-weight:800; line-height:1.25; letter-spacing:-.01em; margin:8px 0 6px; color:var(--text); }
+  .tort-tit{ display:block; font-family:var(--font-tit, var(--font)); font-size:19px; font-weight:800; line-height:1.25; letter-spacing:-.01em; margin:8px 0 6px; color:var(--text); }
   .tort-3d{ flex:none; width:108px; height:108px; margin:-6px -8px -6px 0; background:none; border:0; padding:0; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent; }
   .tort-3d img{ width:100%; height:100%; object-fit:contain; animation:tortNada 3.2s ease-in-out infinite; filter:drop-shadow(0 10px 10px rgba(0,0,0,.14)); }
   .tort-3d.salta img{ animation:tortSalta .45s ease; }
@@ -872,7 +879,7 @@
     -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%); }
   /* La tarjeta principal queda sobre lo negro, como en la referencia */
   html[data-fondo="medianoche"] .hero{ border:1px solid rgba(255,255,255,.10);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 20px 50px rgba(0,0,0,.35); }
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), var(--s-hero); }
     html[data-fondo="medianoche"] .hero-seg button.active{ color:#0A1640; }
   html[data-fondo="medianoche"] .bc-grad{ border:1px solid rgba(255,255,255,.12); }
   html[data-fondo="medianoche"] .atajo-ic{ color:#fff; background:rgba(255,255,255,.10); }
@@ -966,6 +973,7 @@
   .mes-res.ojo{ background:var(--warn-bg); }
   .mes-pie{ margin-top:10px; font-size:12.5px; font-weight:600; color:var(--text-soft); line-height:1.5; }
   .mes-pie b{ color:var(--text); white-space:nowrap; }
+  .arr-card .btn-primary, html[data-fondo] .arr-card .btn-primary{ background:var(--g-boton); color:#fff; border:none; box-shadow:var(--s-hero); text-shadow:0 1px 2px rgba(0,0,0,.4), 0 0 8px rgba(0,0,0,.35); }
   .arr-card b{ font-size:15.5px; } .arr-card p{ margin:6px 0 12px; font-size:13.5px; font-weight:600; color:var(--text-soft); line-height:1.45; }
   .arr-cuenta{ background:var(--card); border-radius:16px; padding:14px 14px 2px; margin-bottom:12px; box-shadow:var(--shadow-sm); }
   .arr-cuenta > b{ display:flex; align-items:center; gap:6px; margin-bottom:10px; }
@@ -1654,37 +1662,76 @@ const TEMAS = {
   oceano:{ nombre:'Océano', brand:'#1F3A5F', cuentas:[
     ['#2E6A9E','#7FA9CE'],['#6D8BA8','#A9BDD0'],['#2F8A8A','#79BDBD'],['#4B5B70','#8594A7'],['#5E9BC7','#A7CBE4'],['#3E5F7F','#7F9BB6'] ]},
 };
-// Fondos de las tarjetas del dinero: manchas vivas, claras y oscuras, exportadas de getgradients.com (Mesh Static)
-// con los colores de cada tema. Están en /fondos: <tema>-hero.webp y <tema>-<color de cuenta>.webp.
-// Lo claro va en las orillas, donde no hay números. Los tonos de aquí abajo son el respaldo mientras carga la imagen.
-// hero: [base, luz de arriba, luz de abajo, sombra] · cuentas: uno por color de cuenta · kpi: qué color usan gastado, ganado, por día y ahorrado.
+// Gradientes de las tarjetas del dinero: manchas vivas, claras y oscuras. Se dibujan con CSS, así que se ven nítidas
+// en cualquier pantalla, no descargan nada y cada tarjeta puede tener un patrón distinto.
+// cuentas: uno por color de cuenta [vivo, profundo, claro, acento, casi negro] · combo: tarjetas de todos juntos,
+// mitad de un color y mitad del otro ([vivo, profundo, claro] de cada uno + casi negro) · kpi: qué color usan gastado, ganado, por día y ahorrado.
 const GRADIENTES = {
-  caparados:{ hero:['#4A3550','#7F4468','#27618D','#33253F'],
-    cuentas:[['#9A5670','#64406A'],['#2A6FA8','#1C6C7C'],['#2A7466','#1F5A6A'],['#8A6010','#96482A'],['#7A56A0','#4E3F8A'],['#A54C2E','#83395A']],
-    kpi:[0, 2, 1, 3] },
-  mono:{ hero:['#1C1C1F','#55555C','#3A4654','#0F0F11'],
-    cuentas:[['#46464C','#1F1F22'],['#6A6A72','#46464C'],['#4F6577','#303E4B'],['#1F1F22','#45454B'],['#707076','#515157'],['#5A5A60','#36363B']],
-    kpi:[0, 2, 1, 3] },
-  bosque:{ hero:['#24402F','#6B7434','#1F6658','#182B20'],
-    cuentas:[['#3F6E50','#225040'],['#866428','#64521F'],['#5F7236','#3A5A34'],['#8A5636','#603A2E'],['#2C6E60','#1D525C'],['#686839','#484E2D']],
-    kpi:[3, 0, 4, 1] },
-  medianoche:{ hero:['#080C26','#3E2C9E','#1450B8','#0A1240'],
-    cuentas:[['#2F62D0','#4634B0'],['#7A4FB8','#4838A0'],['#14746A','#155688'],['#90600F','#8A3F4A'],['#B0405A','#762E84'],['#1C6E96','#2A4EAA']],
-    kpi:[4, 2, 0, 3] },
-  oceano:{ hero:['#17335A','#1C7088','#3B4C98','#0E2240'],
-    cuentas:[['#2C6698','#1D4880'],['#526E88','#365272'],['#1F7070','#165468'],['#4B5B70','#2F3C54'],['#2C709E','#285492'],['#3E5F7F','#264266']],
-    kpi:[3, 2, 0, 1] },
+  caparados:{ combo:[['#D23A80','#8A2560','#FF9DB8'],['#1F78D0','#16509C','#6CC8FF'],'#160A2A'],
+    cuentas:[['#C8386F','#8A2457','#FF9DB8','#FFB07A','#2B0A1E'],['#1F78C4','#17539A','#6FD0FF','#7CF0D6','#061A38'],['#148467','#0E5F56','#6FF0B8','#C6F56A','#04211E'],['#C0561A','#8F3413','#FFC64D','#FF8A4A','#2E0D05'],['#8447C8','#57299A','#D3A2FF','#FF9BD6','#190936'],['#CF4024','#93261E','#FF9A5C','#FFD06A','#2C0707']],
+    kpi:[0,2,1,3] },
+  mono:{ combo:[['#5A5A64','#34343B','#EDEDF2'],['#4E6A82','#2C4256','#B9D6EC'],'#050506'],
+    cuentas:[['#4A4A52','#2B2B30','#E9E9EE','#A9A9B4','#060607'],['#74747E','#515159','#FFFFFF','#CFCFD8','#1A1A1D'],['#4E6A82','#334A5E','#D6E8F7','#9CC3E0','#0A131B'],['#333338','#19191C','#C9C9D1','#8A8A94','#000000'],['#7A746E','#57524D','#FFF6EA','#D8CCBE','#1C1917'],['#5C5C66','#3E3E46','#DADAF0','#A6A6C4','#0C0C12']],
+    kpi:[0,2,1,3] },
+  bosque:{ combo:[['#1E8A48','#125E38','#A8F07A'],['#99670D','#6A450D','#FFD166'],'#04170D'],
+    cuentas:[['#1E8A48','#125E38','#9DF08A','#E2F56A','#04190D'],['#B0700F','#7E4A0E','#FFD766','#C6E85A','#251403'],['#6B8A1C','#466213','#DDF56E','#8FE68A','#141C04'],['#B4522A','#7E3418','#FFB27A','#FFDC7A','#260D05'],['#12857A','#0C5C58','#7CF0D2','#C8F58A','#031B1A'],['#87801C','#5C5712','#F5EB7A','#FFC46A','#1B1903']],
+    kpi:[3,0,4,1] },
+  oceano:{ combo:[['#1470C4','#0E4688','#74D8FF'],['#0F8290','#0B5A68','#6CF5E0'],'#020E24'],
+    cuentas:[['#1672C8','#104C94','#74D8FF','#7CF5E0','#031330'],['#5A6FC0','#3B4C94','#BFD0FF','#8FE0FF','#0C1230'],['#0F8290','#0B5A68','#6CF5E0','#B4F59A','#021A20'],['#3F5C94','#29406E','#A9C8FF','#FFC2A8','#070F22'],['#1B7AB8','#125688','#8CE6FF','#C3B4FF','#04182A'],['#2A5FA8','#1B417A','#9CD0FF','#8CF0C8','#051026']],
+    kpi:[3,2,0,1] },
+  medianoche:{ combo:[['#2B5CF0','#1C2F9E','#6CC8FF'],['#8A3FE0','#4E2398','#EE9CFF'],'#02020E'],
+    cuentas:[['#2B5CF0','#1C3BB0','#7CD4FF','#B49CFF','#040A2C'],['#8A3FE0','#5C2AA8','#F09CFF','#7CB8FF','#14062E'],['#0C8574','#085C5A','#5CF5CC','#7CC8FF','#011A1C'],['#BC5E12','#883A18','#FFCB5C','#FF8FA8','#260C06'],['#D0305E','#901E52','#FF9CA8','#D88CFF','#2A0618'],['#1678B8','#10548C','#7CECFF','#9CA8FF','#021628']],
+    kpi:[4,2,0,3] },
 };
-const FONDOS_V = 1;   // subir este número si se cambian las imágenes
-function imgFondo(temaId, cual){ return `url(fondos/${temaId}-${cual}.webp?v=${FONDOS_V}) center/100% 100% no-repeat`; }
-function gradHero(temaId){
-  const t = GRADIENTES[temaId] ? temaId : 'caparados', [base,luz,baja,sombra] = GRADIENTES[t].hero;
-  return `${imgFondo(t,'hero')}, radial-gradient(95% 90% at 100% 0%, ${luz} 0%, ${luz}00 70%), radial-gradient(95% 95% at 0% 100%, ${baja} 0%, ${baja}00 72%), linear-gradient(160deg, ${base}, ${sombra})`;
+// Patrones: dónde va cada mancha [color, x%, y%, ancho%, alto%]. Lo claro queda en las orillas, lejos de los números.
+// color: 0 vivo, 1 profundo, 2 claro, 3 acento, 4 casi negro.
+const PATRONES = [
+  [[2,104,-4,46,58],[3,106,52,34,42],[4,98,108,62,52],[0,0,0,50,70]],
+  [[3,108,16,36,62],[4,104,74,46,46],[2,74,122,46,38],[0,-6,96,60,56]],
+  [[4,96,-8,58,56],[2,110,56,40,48],[3,88,120,54,38],[0,8,-10,60,48]],
+  [[3,82,-18,50,44],[2,112,34,36,40],[4,106,102,58,60],[0,-8,60,46,72]],
+  [[4,108,34,46,46],[3,98,-12,52,40],[2,108,108,46,50],[0,-4,4,40,90]],
+  [[2,70,-26,66,46],[4,112,40,50,58],[3,104,116,50,44],[0,-10,104,72,50]],
+  [[4,102,-4,48,72],[3,112,70,36,38],[2,58,130,70,42],[0,0,34,44,58]],
+  [[2,114,82,42,66],[3,102,8,34,36],[4,64,-20,60,40],[0,-6,110,54,70]],
+  [[3,114,48,36,74],[2,96,-20,42,42],[4,82,118,68,46],[0,14,110,66,40]],
+  [[4,110,86,54,42],[2,110,38,38,36],[3,66,-22,54,38],[0,-8,20,58,60]],
+  [[2,100,124,64,46],[4,112,58,42,48],[3,110,2,44,48],[0,-6,48,50,64]],
+  [[3,60,126,60,40],[2,112,14,40,66],[4,106,112,40,44],[0,2,-8,74,50]],
+];
+function semillaDe(t){ let h = 2166136261; for(const c of String(t)) h = Math.imul(h^c.charCodeAt(0), 16777619); return h>>>0; }
+function alAzar(t){ let a = semillaDe(t); return ()=>{ a = (a+0x6D2B79F5)|0; let x = Math.imul(a^(a>>>15), 1|a); x = (x+Math.imul(x^(x>>>7), 61|x))^x; return ((x^(x>>>14))>>>0)/4294967296; }; }
+// Mancha con borde muy suave (varios pasos para que no se note dónde termina).
+function mancha(color, x, y, w, h){
+  const [r,g,b] = hexRgb(color), c = a=>`rgba(${r},${g},${b},${a})`, n = v=>Math.round(v*10)/10;
+  return `radial-gradient(${n(w)}% ${n(h)}% at ${n(x)}% ${n(y)}%, ${c(1)} 0%, ${c(.96)} 22%, ${c(.80)} 40%, ${c(.52)} 58%, ${c(.24)} 76%, ${c(.07)} 90%, ${c(0)} 100%)`;
 }
-function gradCuenta(temaId, i){
-  const t = GRADIENTES[temaId] ? temaId : 'caparados', g = GRADIENTES[t].cuentas, k = ((i%g.length)+g.length)%g.length;
-  return `${imgFondo(t,k).replace('center/100%','left/120%')}, linear-gradient(135deg, ${g[k][0]}, ${g[k][1]})`;
+function gradTema(temaId){ return GRADIENTES[temaId] || GRADIENTES.caparados; }
+function palCuenta(i, temaId){ const g = gradTema(temaId||temaVisible).cuentas; return g[((i%g.length)+g.length)%g.length]; }
+// patron: número del patrón; cada lugar de la app usa el suyo para que no se repitan.
+function gradCuenta(temaId, i, patron){
+  const pal = palCuenta(i, temaId), n = patron||0, az = alAzar('t'+n), mov = m=>(az()-.5)*m;
+  const capas = PATRONES[n%PATRONES.length].map(([c,x,y,w,h])=>mancha(pal[c], x+mov(8), y+mov(10), w*(1+mov(.24)), h*(1+mov(.24))));
+  return `${capas.join(', ')}, linear-gradient(${Math.round(100+az()*70)}deg, ${pal[0]}, ${pal[1]} 45%, ${pal[1]})`;
 }
+// Tarjetas de todos: la mitad izquierda de un color y la derecha del otro.
+function gradCombo(temaId, patron){
+  const [[m1,d1,c1],[m2,d2,c2],k] = gradTema(temaId).combo;
+  const capas = patron
+    ? [[c2,104,-6,40,54],[c1,-6,104,40,56],[k,50,122,46,46],[m2,96,56,48,62],[m1,2,30,44,66]]
+    : [[c1,-5,-6,38,50],[c2,110,68,36,56],[k,100,-10,40,44],[c2,60,118,38,26],[m1,8,72,42,62],[m2,86,48,50,74]];
+  return `${capas.map(x=>mancha(...x)).join(', ')}, linear-gradient(100deg, ${d1} 12%, ${mix(d1,d2,.5)} 46%, ${d2} 72%)`;
+}
+function sombraDe(color, fondo){ const [r,g,b] = hexRgb(color); return `0 2px 6px rgba(${r},${g},${b},.22), 0 14px 28px -6px rgba(${r},${g},${b},${fondo?.5:.42})`; }
+// Franja de las listas y puntitos: mismo color de la cuenta, con un orden de tonos distinto en cada registro.
+function franja(ids, semilla){
+  const az = alAzar(semilla), tonos = [];
+  ids.forEach(id=>{ const [m,d,c,a] = palCuenta(idxCuenta(id)); const o = [m,c,d,a].sort(()=>az()-.5); if(ids.length===1) o.push(m); tonos.push(...(ids.length>1 ? o.slice(0,3) : o)); });
+  let y = 0; const pasos = tonos.map((t,i)=>{ const p = i===0 ? 0 : i===tonos.length-1 ? 100 : Math.round(y); y = (i+1)/(tonos.length-1)*100 + (az()-.5)*60/tonos.length; return `${t} ${p}%`; });
+  return `linear-gradient(${Math.round(165+az()*30)}deg, ${pasos.join(', ')})`;
+}
+function puntoPal([m,d,c,a]){ return `radial-gradient(circle at 28% 24%, ${c} 0%, ${c}00 62%), radial-gradient(circle at 82% 86%, ${a} 0%, ${a}00 52%), linear-gradient(140deg, ${m}, ${d})`; }
+function puntoBg(id){ return puntoPal(palCuenta(idxCuenta(id))); }
 const CARD_BASE_CLARO = '#FFFFFF', CARD_BASE_OSCURO = '#1F1D22';
 
 function hexRgb(h){ h=String(h).replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
@@ -1726,9 +1773,10 @@ function diaCorte(){ return Math.min(28, Math.max(1, Number(ajustes.diaCorte)||1
 function diaPago(){ return Math.min(28, Math.max(1, Number(ajustes.diaPago)||5)); }
 
 // Tipo de letra: se elige en cada dispositivo.
-function letraActual(){ try{ return localStorage.getItem('caparados_letra')==='jakarta' ? 'jakarta' : 'quicksand'; }catch(e){ return 'quicksand'; } }
+const LETRAS = { quicksand:'Quicksand', jakarta:'Plus Jakarta Sans', elegante:'Lora' };
+function letraActual(){ try{ const l = localStorage.getItem('caparados_letra'); return LETRAS[l] ? l : 'quicksand'; }catch(e){ return 'quicksand'; } }
 function setLetra(l){
-  try{ localStorage.setItem('caparados_letra', l==='jakarta'?'jakarta':'quicksand'); }catch(e){}
+  try{ localStorage.setItem('caparados_letra', LETRAS[l]?l:'quicksand'); }catch(e){}
   aplicarTema(ajustesBorrador ? ajustesBorrador.temaDisp : undefined);
   if(ajustesAbierto) renderAjustesForm();
   renderAll();
@@ -1747,10 +1795,13 @@ function aplicarTema(temaId){
   r.style.setProperty('--brand', t.brand);
   r.style.setProperty('--brand-rgb', hexRgb(t.brand).join(','));
   r.style.setProperty('--login-b', t.cuentas[1][0]);
-  r.style.setProperty('--g-hero', gradHero(temaVisible));
-  (GRADIENTES[temaVisible]||GRADIENTES.caparados).kpi.forEach((color,i)=>r.style.setProperty('--g-kpi'+(i+1), gradCuenta(temaVisible, color)));
-  r.style.setProperty('--acc-a', t.cuentas[0][0]);
-  r.style.setProperty('--acc-b', t.cuentas[1][0]);
+  r.style.setProperty('--g-hero', gradCombo(temaVisible));
+  r.style.setProperty('--g-hero2', gradCombo(temaVisible, 1));
+  r.style.setProperty('--g-boton', gradCombo(temaVisible, 1));
+  r.style.setProperty('--s-hero', sombraDe(gradTema(temaVisible).combo[0][1], !!t.fondo));
+  gradTema(temaVisible).kpi.forEach((color,i)=>{ r.style.setProperty('--g-kpi'+(i+1), gradCuenta(temaVisible, color, [7,8,9,2][i])); r.style.setProperty('--s-kpi'+(i+1), sombraDe(palCuenta(color)[1], !!t.fondo)); });
+  r.style.setProperty('--acc-a', palCuenta(0)[0]);
+  r.style.setProperty('--acc-b', palCuenta(1)[0]);
   r.style.setProperty('--neutral-a', mix(t.cuentas[0][0], base, oscuro?.78:.9));
   r.style.setProperty('--neutral-b', mix(t.cuentas[1][0], base, oscuro?.82:.88));
   r.style.setProperty('--tag-pl-bg', mix(t.cuentas[0][0], base, oscuro?.7:.84));
@@ -1762,7 +1813,7 @@ function aplicarTema(temaId){
     const cs = getComputedStyle(r);
     Chart.defaults.color = cs.getPropertyValue('--text-soft').trim() || '#7B6C7B';
     Chart.defaults.borderColor = cs.getPropertyValue('--line').trim() || '#DADADA';
-    Chart.defaults.font.family = letraActual()==='jakarta' ? 'Plus Jakarta Sans' : 'Quicksand';
+    Chart.defaults.font.family = LETRAS[letraActual()];
   }
 }
 aplicarTema(temaVisible);
@@ -1774,11 +1825,11 @@ try{
 
 function cuentaPorId(id){ return cuentas.find(c=>c.id===id); }
 function nombreCuenta(id){ const c=cuentaPorId(id); return c ? c.nombre : (id||'—'); }
-function colorCuenta(id){
-  const c = cuentaPorId(id), p = paleta();
-  const idx = c ? c.color : Math.max(0, LEGACY_PAR.indexOf(id));
-  return p[((idx%p.length)+p.length)%p.length];
+function idxCuenta(id){
+  const c = cuentaPorId(id);
+  return c ? c.color : Math.max(0, LEGACY_PAR.indexOf(id));
 }
+function colorCuenta(id){ const [vivo,,claro] = palCuenta(idxCuenta(id)); return [vivo, claro]; }
 // Quién participa en un registro: una cuenta, varias ("dividido") o el "50/50" antiguo.
 function participantes(valor, division){
   if(valor==='dividido' && Array.isArray(division) && division.length) return division;
@@ -1808,18 +1859,13 @@ function etiquetaQuien(valor, division, pcts){
   if(p.length<=1) return nombreCuenta(p[0]);
   return tienePcts(valor, pcts, p) ? p.map(id=>`${nombreCuenta(id)} ${fmtPct(pcts[id])}%`).join(' + ') : p.map(nombreCuenta).join(' + ');
 }
-function barBg(valor, division){
+function barBg(valor, division, semilla){
   const p = participantes(valor, division);
-  if(!p.length) return 'var(--text-soft)';
-  if(p.length===1){ const [a,b]=colorCuenta(p[0]); return `linear-gradient(180deg, ${a}, ${b})`; }
-  return `linear-gradient(180deg, ${p.map(id=>colorCuenta(id)[0]).join(', ')})`;
+  return p.length ? franja(p, semilla||p.join()) : 'var(--text-soft)';
 }
-function fondoIdx(i){ return `background:${gradCuenta(temaVisible, i)};`; }
-function fondoCuenta(id){ return fondoIdx(paleta().indexOf(colorCuenta(id))); }
-function colorChart(v){
-  if(v==='Pareja') return temaActual().fondo ? '#8FB4FF' : esOscuro() ? '#EEEAF0' : temaActual().brand;
-  return colorCuenta(v)[0];
-}
+function fondoIdx(i, patron){ return `background:${gradCuenta(temaVisible, i, patron)}; box-shadow:${sombraDe(palCuenta(i)[1], !!temaActual().fondo)};`; }
+// lugar: número fijo de cada pantalla; a cada cuenta le toca un patrón distinto dentro de ella.
+function fondoCuenta(id, lugar){ return fondoIdx(idxCuenta(id), (lugar||0) + Math.max(0, cuentas.findIndex(c=>c.id===id))*5); }
 function ayuda(texto, titulo){
   return `<details class="ayuda"><summary>ⓘ ${titulo||'¿Cómo funciona?'}</summary><div class="ayuda-txt">${texto}</div></details>`;
 }
@@ -1855,7 +1901,7 @@ function selectorQuien(id, valor, division, permitirDividir, extraOnchange, opts
       ${cuentas.map(c=>`
         <div class="div-fila">
           <label class="chip"><input type="checkbox" id="${id}_chk_${c.id}" ${part.includes(c.id)?'checked':''} onchange="cambioCuentaDivision('${id}')">
-            <span class="dot" style="background:${colorCuenta(c.id)[0]}"></span> ${esc(c.nombre)}</label>
+            <span class="dot" style="background:${puntoBg(c.id)}"></span> ${esc(c.nombre)}</label>
           <span class="div-pct"><input type="number" inputmode="decimal" min="0" max="100" step="any" id="${id}_pct_${c.id}" value="${exact[c.id]!=null?fmtPct(exact[c.id]):''}" oninput="cambioPctDivision('${id}','${c.id}')"> %</span>
           <span class="div-pct">Q <input class="div-q" type="number" inputmode="decimal" min="0" step="0.01" id="${id}_q_${c.id}" oninput="cambioMontoDivision('${id}','${c.id}')"></span>
         </div>`).join('')}
@@ -3145,7 +3191,7 @@ function guardarAjusteSaldo(id){
 function tarjetaSaldoHTML(id){
   const {total, porPagar, porPagarSubs, disponible, saldoAhorro, debePareja, cobraPareja} = calcularSaldo(id);
   return `
-    <div class="balance-card bc-grad" style="${fondoCuenta(id)}">
+    <div class="balance-card bc-grad" style="${fondoCuenta(id, 0)}">
       <div class="name">${esc(nombreCuenta(id))}</div>
       <div class="bc-block bc-editable" onclick="abrirCuadre()" title="Toca para cuadrar con el banco">
         <div class="lbl">Total que hay ${ic('editar',12)}</div>
@@ -3172,7 +3218,7 @@ function renderIngresos(){
     return;
   }
   list.innerHTML = ingresos.map(i=>`
-    <div class="receipt" style="--bar:${barBg(i.persona)}">
+    <div class="receipt" style="--bar:${barBg(i.persona, null, i.id)}">
       <div class="receipt-row">
         <div class="rc-izq">
           <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(i.descripcion)||"(sin descripción)"}</span>${i.origen==='reembolso'?'<span class="mini">Transferencia</span>':''}${i.origen==='deuda'?'<span class="mini">Cobro de deuda</span>':''}${i.origen==='ajuste'?'<span class="mini">Ajuste</span>':''}${i.ahorroA?`<span class="mini ahorro">${ic('ahorro',11)} Al ahorro</span>`:''}</div>
@@ -3281,7 +3327,7 @@ function etiquetasGasto(g){
   return t.join('');
 }
 function puntosQuien(valor, division){
-  return participantes(valor, division).map(id=>`<span class="dot" style="background:${colorCuenta(id)[0]}"></span>`).join('');
+  return participantes(valor, division).map(id=>`<span class="dot" style="background:${puntoBg(id)}"></span>`).join('');
 }
 function catUnaHTML(cat){ return cat ? `<div class="rc-cat">${catCortaHTML(cat)}</div>` : `<div class="rc-cat sin">Sin categoría</div>`; }
 function categoriasHTML(g){
@@ -3293,7 +3339,7 @@ function categoriasHTML(g){
 function gastoReciboHTML(g){
   const dividible = !g.liquidacionId && !esTransfer(g) && participantes(g.quienPaga, g.division).length===1;
   return `
-    <div class="receipt ${(g.porDividir || g.loDebe) && !g.liquidacionId ? 'marcado' : ''}" style="--bar:${barBg(g.quienPaga, g.division)}">
+    <div class="receipt ${(g.porDividir || g.loDebe) && !g.liquidacionId ? 'marcado' : ''}" style="--bar:${barBg(g.quienPaga, g.division, g.id)}">
       <div class="receipt-row">
         <div class="rc-izq">
           <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||"(sin descripción)"}</span>${etiquetasGasto(g)}</div>
@@ -3406,7 +3452,7 @@ function renderPlanificacion(){
       const pend = pendientes.filter(p=>p.persona===c.id);
       const total = pend.reduce((s,p)=>s+Number(p.monto||0),0);
       return `
-      <div class="balance-card bc-grad" style="${fondoCuenta(c.id)}">
+      <div class="balance-card bc-grad" style="${fondoCuenta(c.id, 2)}">
         <div class="name">${esc(c.nombre)}</div>
         <div class="bc-block"><div class="lbl">Pendiente</div><div class="big num">${q(total)}</div>
         <div class="sub">${pend.length} plan(es) sin pagar${(()=>{ const f=futuros.filter(p=>p.persona===c.id); return f.length?` · ${f.length} para meses siguientes (${q(f.reduce((s,p)=>s+Number(p.monto||0),0))})`:''; })()}</div></div>
@@ -3445,7 +3491,7 @@ function renderPlanificacion(){
         <button class="btn btn-danger btn-small" onclick="borrarPlan('${p.id}')" aria-label="Borrar">${IC.trash}</button>`;
     }
     return `
-    <div class="receipt" style="--bar:${barBg(p.persona)}">
+    <div class="receipt" style="--bar:${barBg(p.persona, null, p.id)}">
       <div class="receipt-row">
         <div class="rc-izq">
           <div class="rc-titulo"><span class="${tituloClass} rc-desc">${esc(p.concepto)}</span><span class="mini ${tagClass}">${esc(p.estado)}</span>${veces>0?`<span class="mini">Pospuesto x${veces}</span>`:''}${p.incluirEnSaldo===false?'<span class="mini">No resta</span>':''}${p.estado==='Planificado' && !planTocaYa(p)?'<span class="mini plan">⏳ '+(p.pospuestoHasta ? esc(fmtFecha(p.pospuestoHasta)) : esc(p.mes))+'</span>':''}</div>
@@ -3629,14 +3675,14 @@ function renderAhorro(){
   const saldos = cuentas.map(c=>({ c, s: calcularAhorro(c.id).saldoAhorro }));
   const total = saldos.reduce((a,x)=>a+x.s,0);
   document.getElementById('ahorroTotalCard').innerHTML = `
-    <div class="balance-card bc-grad ahorro-hay" style="${fondoIdx(4)} margin-bottom:12px;">
+    <div class="balance-card bc-grad ahorro-hay" style="${fondoIdx(4, 3)} margin-bottom:12px;">
       <div class="name">🐷 Lo que HAY ahorrado</div>
       <div class="bc-block"><div class="hay-num num${total<0?' neg':''}">${q(total)}</div>
       <div class="sub">${cuentas.length>1 ? saldos.map(({c,s})=>`${esc(c.nombre)} ${q(s)}`).join(' · ') : 'Dinero que tienen guardado hoy'}</div></div>
     </div>`;
   document.getElementById('ahorroTotalCard').innerHTML += ahorroNegativoHTML() + reponerHTML();
   document.getElementById('ahorroGrid').innerHTML = saldos.map(({c,s})=>`
-    <div class="balance-card bc-grad" style="${fondoCuenta(c.id)}">
+    <div class="balance-card bc-grad" style="${fondoCuenta(c.id, 4)}">
       <div class="name">${esc(c.nombre)}</div>
       <div class="bc-block"><div class="lbl">Ahorrado</div><div class="big num">${q(s)}</div></div>
     </div>`).join("");
@@ -3673,7 +3719,7 @@ function miniMeta(metaId){
 // Descripción [meta] / cuenta / fecha y hora · a la derecha el monto y debajo qué fue.
 function filaAhorroHTML(f){
   const btn = (accion, icono, etiqueta)=>`<button class="btn btn-ghost btn-small" onclick="${accion}" aria-label="${etiqueta}">${icono}</button>`;
-  const quienHTML = (ids)=>`<div class="receipt-sub rc-linea">${ids.map(id=>`<span class="dot" style="background:${colorCuenta(id)[0]}"></span>`).join('')}<span>${ids.map(id=>esc(nombreCuenta(id))).join(' y ')}</span></div>`;
+  const quienHTML = (ids)=>`<div class="receipt-sub rc-linea">${ids.map(id=>`<span class="dot" style="background:${puntoBg(id)}"></span>`).join('')}<span>${ids.map(id=>esc(nombreCuenta(id))).join(' y ')}</span></div>`;
   const recibo = ({ bar, titulo, minis, quien, fecha, monto, signo, color, que, acciones })=>`
     <div class="receipt" style="--bar:${bar}">
       <div class="receipt-row">
@@ -3691,13 +3737,13 @@ function filaAhorroHTML(f){
     </div>`;
   if(f.g){
     const g = f.g;
-    return recibo({ bar:barBg(g.ahorroDe), titulo:esc(g.descripcion)||'(sin descripción)', minis:(g.metaId?miniMeta(g.metaId):'') + (g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)}</span>` : ''),
+    return recibo({ bar:barBg(g.ahorroDe, null, g.id), titulo:esc(g.descripcion)||'(sin descripción)', minis:(g.metaId?miniMeta(g.metaId):'') + (g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)}</span>` : ''),
       quien:quienHTML([g.ahorroDe]), fecha:fechaHora(g), monto:g.monto, signo:'−', color:'var(--text)', que:esc(g.categoria||'Gasto'),
       acciones: btn(`editarGasto('${g.id}')`, IC.edit, 'Editar') + btn(`eliminarGasto('${g.id}')`, IC.trash, 'Borrar') });
   }
   if(f.i){
     const i = f.i;
-    return recibo({ bar:barBg(i.ahorroA), titulo:esc(i.descripcion)||'Ingreso', minis:i.metaId?miniMeta(i.metaId):'',
+    return recibo({ bar:barBg(i.ahorroA, null, i.id), titulo:esc(i.descripcion)||'Ingreso', minis:i.metaId?miniMeta(i.metaId):'',
       quien:quienHTML([i.ahorroA]), fecha:fechaHora(i), monto:i.monto, signo:'+', color:'var(--ok)', que:'Ingreso',
       acciones: btn(`editarIngreso('${i.id}')`, IC.edit, 'Editar') + btn(`eliminarIngreso('${i.id}')`, IC.trash, 'Borrar') });
   }
@@ -3707,7 +3753,7 @@ function filaAhorroHTML(f){
     const ret = movs.filter(x=>x.tipo==='Retiro'), apo = movs.filter(x=>x.tipo==='Aporte');
     const de = metas.find(m=>m.id===(ret[0]||{}).metaId), a2 = metas.find(m=>m.id===(apo[0]||{}).metaId);
     const nom = m=>m ? esc((m.emoji||'🎯')+' '+m.nombre) : 'Ahorro general';
-    return recibo({ bar:barBg(ids[0]), titulo:`${nom(de)} → ${nom(a2)}`, quien:quienHTML(ids), fecha:fechaHora(a),
+    return recibo({ bar:barBg(ids[0], null, a.id), titulo:`${nom(de)} → ${nom(a2)}`, quien:quienHTML(ids), fecha:fechaHora(a),
       monto:apo.reduce((t,x)=>t+Number(x.monto||0),0), signo:'', color:'var(--text-soft)', que:'Entre metas',
       acciones: btn(`eliminarAhorro('${a.id}')`, IC.trash, 'Deshacer') });
   }
@@ -3765,7 +3811,7 @@ function reponerHTML(){
     <div class="name">${ic('ahorro',14)} Por reponer al ahorro</div>
     <div class="sub" style="margin:4px 0 8px;">${tot.map(x=>`<b>${esc(x.c.nombre)}</b> debe reponer <b class="num">${q(x.m)}</b>`).join(' · ')}</div>
     ${p.map(g=>`<div class="cq-linea" style="align-items:center; gap:8px; margin-top:6px;">
-      <span><span class="dot" style="background:${colorCuenta(g.reponeAhorro)[0]}"></span> ${esc(g.descripcion)||'(sin descripción)'}<br><small style="color:var(--text-soft);">${fmtFecha(g.fecha)} · lo gastó ${esc(nombreCuenta(g.ahorroDe))} · repone ${esc(nombreCuenta(g.reponeAhorro))}</small></span>
+      <span><span class="dot" style="background:${puntoBg(g.reponeAhorro)}"></span> ${esc(g.descripcion)||'(sin descripción)'}<br><small style="color:var(--text-soft);">${fmtFecha(g.fecha)} · lo gastó ${esc(nombreCuenta(g.ahorroDe))} · repone ${esc(nombreCuenta(g.reponeAhorro))}</small></span>
       <span style="white-space:nowrap;"><b class="num">${q(g.monto)}</b> <button class="btn btn-ok btn-small" onclick="marcarRepuesto('${g.id}')">Ya lo repuso</button></span>
     </div>`).join('')}
   </div>`;
@@ -3922,7 +3968,7 @@ function barraMetaHTML(m, usada, pct){
     return `<span style="width:${(x.monto/total*100).toFixed(2)}%; background:linear-gradient(90deg, ${a}, ${b});"></span>`;
   }).join('');
   const leyenda = cuentas.length>1 ? `<div class="meta-leyenda">${partes.map(x=>
-    `<span><span class="dot" style="background:${colorCuenta(x.id)[0]}"></span>${esc(nombreCuenta(x.id))} ${q(x.monto)} · ${Math.round(x.monto/total*100)}%</span>`).join('')}</div>` : '';
+    `<span><span class="dot" style="background:${puntoBg(x.id)}"></span>${esc(nombreCuenta(x.id))} ${q(x.monto)} · ${Math.round(x.monto/total*100)}%</span>`).join('')}</div>` : '';
   return `<div class="meta-bar-track"><div class="meta-bar-multi" style="width:${pct}%; height:100%;">${tramos}</div></div>${leyenda}`;
 }
 function aportesMetaPorCuenta(metaId){
@@ -3969,7 +4015,7 @@ function previewUsoMeta(metaId){
     el.innerHTML = cuentas.length ? `<div class="field"><label>¿De qué ahorro sale?</label>${selectorCuentaSimple('f_persona', null)}</div>` : '';
     return;
   }
-  el.innerHTML = `<div class="ocr-estado" style="margin:0 0 14px;">Se descuenta del ahorro de:<br>${reparto.map(r=>`<span class="dot" style="background:${colorCuenta(r.id)[0]}"></span> <b>${esc(nombreCuenta(r.id))}</b>: ${q(r.monto)}`).join('<br>')}
+  el.innerHTML = `<div class="ocr-estado" style="margin:0 0 14px;">Se descuenta del ahorro de:<br>${reparto.map(r=>`<span class="dot" style="background:${puntoBg(r.id)}"></span> <b>${esc(nombreCuenta(r.id))}</b>: ${q(r.monto)}`).join('<br>')}
     ${monto>llevo+0.004?`<br><span class="ocr-dup">Es más de lo ahorrado para esta meta; la diferencia sale del resto de su ahorro.</span>`:''}
     ${monto<llevo-0.004?`<br>Sobran ${q(llevo-monto)}, que se quedan como ahorro general.`:''}</div>`;
 }
@@ -4069,7 +4115,7 @@ function previewPasarMeta(origenId){
   const reparto = repartoPasarMeta(origenId, monto);
   const queda = d ? saldoMeta(d.id) + monto : 0;
   el.innerHTML = `<div class="ocr-estado" style="margin:0 0 14px;">
-    ${reparto.map(r=>`<span class="dot" style="background:${colorCuenta(r.id)[0]}"></span> <b>${esc(nombreCuenta(r.id))}</b>: ${q(r.monto)}`).join('<br>')}
+    ${reparto.map(r=>`<span class="dot" style="background:${puntoBg(r.id)}"></span> <b>${esc(nombreCuenta(r.id))}</b>: ${q(r.monto)}`).join('<br>')}
     ${d?`<br>"${esc(d.nombre)}" quedaría con <b>${q(queda)}</b> de ${q(d.montoObjetivo)}${queda>=Number(d.montoObjetivo||0)-0.004?' ✅':''}`:''}</div>`;
 }
 function confirmarPasarMeta(origenId){
@@ -4177,12 +4223,12 @@ function renderDeudas(){
   const nosDeben = deudas.filter(d=>!d.pagada && d.tipo==='NosDeben');
   document.getElementById('deudasResumen').innerHTML = `
     <div class="balance-grid" style="margin-bottom:16px;">
-      <div class="balance-card bc-grad" style="${fondoIdx(0)}">
+      <div class="balance-card bc-grad" style="${fondoIdx(0, 6)}">
         <div class="name">Debemos</div>
         <div class="bc-block"><div class="big num">${q(debemos.reduce((s,d)=>s+Number(d.monto||0),0))}</div>
         <div class="sub">${debemos.length} pendiente(s)</div></div>
       </div>
-      <div class="balance-card bc-grad" style="${fondoIdx(1)}">
+      <div class="balance-card bc-grad" style="${fondoIdx(1, 9)}">
         <div class="name">Nos deben</div>
         <div class="bc-block"><div class="big num">${q(nosDeben.reduce((s,d)=>s+Number(d.monto||0),0))}</div>
         <div class="sub">${nosDeben.length} pendiente(s)</div></div>
@@ -4200,7 +4246,7 @@ function renderDeudas(){
     const btnAccion = esNosDeben ? '💰 Cobrar' : '💸 Pagar';
     const tagEstado = d.pagada ? (esNosDeben?'✅ Cobrada':'✅ Pagada') : '⏳ Pendiente';
     return `
-    <div class="receipt" style="--bar:${barBg(d.quienDebe, d.division)}">
+    <div class="receipt" style="--bar:${barBg(d.quienDebe, d.division, d.id)}">
       <div class="receipt-row">
         <div>
           <div class="receipt-title ${d.pagada?'strike':''}">${esc(titulo)}</div>
@@ -4338,7 +4384,7 @@ function renderCuotas(){
   const activos = cuotasPlanes.filter(p=>pagadoDePlan(p.id) < Number(p.valorTotal||0));
   const pendienteTotal = activos.reduce((s,p)=>s + (Number(p.valorTotal||0) - pagadoDePlan(p.id)), 0);
   document.getElementById('cuotasResumen').innerHTML = `
-    <div class="balance-card bc-grad" style="${fondoIdx(5)} margin-bottom:16px;">
+    <div class="balance-card bc-grad" style="${fondoIdx(5, 8)} margin-bottom:16px;">
       <div class="name">Pendiente en cuotas</div>
       <div class="bc-block"><div class="big num">${q(pendienteTotal)}</div>
       <div class="sub">${activos.length} financiamiento(s) activo(s)</div></div>
@@ -4510,7 +4556,7 @@ function renderTarjeta(){
   const abonosVivos = tarjetaAbonos.filter(x=>!x.ignorar && restoDeAbono(x)>0.004);
 
   document.getElementById('tarjetaResumen').innerHTML = `
-    <div class="hero tc-hero">
+    <div class="hero tc-hero" style="background:var(--g-hero2);">
       <div class="hero-lbl">Por pagar de la tarjeta</div>
       <div class="hero-big num">${qh(deuda)}</div>
       ${proximo ? `<div class="hero-sub">Próximo pago: <b>${fCorta(proximo.fechaP)}</b> ${chipDias(proximo.dias)}</div>` : `<div class="hero-sub">No deben nada en la tarjeta 🎉</div>`}
@@ -4535,7 +4581,7 @@ function renderTarjeta(){
     <details class="tc-plegable">
       <summary><span>👥 Cuánto debe cada uno</span><span class="tc-resumen">${porCuenta.filter(x=>x.pend>0.004).map(x=>`${esc(x.c.nombre)} ${qc(x.pend)}`).join(' · ') || 'Nadie debe'}</span></summary>
       <div class="tc-plegable-in">${porCuenta.map(x=>`
-        <div class="tc-fila"><span><span class="dot" style="background:${colorCuenta(x.c.id)[0]}"></span> ${esc(x.c.nombre)}${x.abonado>0.004?`<small>ya abonó ${q(x.abonado)}${x.aFavor?` · a favor ${q(x.aFavor)}`:''}</small>`:''}</span><b class="num">${q(x.pend)}</b></div>`).join('')}
+        <div class="tc-fila"><span><span class="dot" style="background:${puntoBg(x.c.id)}"></span> ${esc(x.c.nombre)}${x.abonado>0.004?`<small>ya abonó ${q(x.abonado)}${x.aFavor?` · a favor ${q(x.aFavor)}`:''}</small>`:''}</span><b class="num">${q(x.pend)}</b></div>`).join('')}
       </div>
     </details>
 
@@ -4544,7 +4590,7 @@ function renderTarjeta(){
       <div class="tc-plegable-in">
         <div class="subtle-note" style="margin:0 0 6px;">Lo que le queda a cada uno después de pagar su parte de la tarjeta.</div>
         ${porCuenta.map(x=>`
-        <div class="tc-fila"><span><span class="dot" style="background:${colorCuenta(x.c.id)[0]}"></span> ${esc(x.c.nombre)}<small>libre ${q(x.disp)} − tarjeta ${q(x.pend)}</small></span><b class="num ${x.despues<0?'neg':''}">${q(x.despues)}</b></div>`).join('')}
+        <div class="tc-fila"><span><span class="dot" style="background:${puntoBg(x.c.id)}"></span> ${esc(x.c.nombre)}<small>libre ${q(x.disp)} − tarjeta ${q(x.pend)}</small></span><b class="num ${x.despues<0?'neg':''}">${q(x.despues)}</b></div>`).join('')}
       </div>
     </details>
 
@@ -4561,7 +4607,7 @@ function renderTarjeta(){
       ${ayuda(`Se paga aprox. el ${data.pago}.${hayPendientes?` ${q(data.totalConfirmado)} ya está confirmado; el resto aún no aparece en la tarjeta.`:''}`, 'Detalles del corte')}
       <button class="btn btn-ok btn-small" style="margin-bottom:12px;" onclick="debitarPeriodoTarjeta('${label}')">💸 Debitar ${q(data.totalConfirmado)} confirmado</button>
       ${data.items.map(g=>`
-        <div class="receipt" style="--bar:${barBg(g.quien, g.division)};${g.pendienteProceso?'opacity:.5;':''}">
+        <div class="receipt" style="--bar:${barBg(g.quien, g.division, g.id)};${g.pendienteProceso?'opacity:.5;':''}">
           <div class="receipt-row">
             <div class="rc-izq">
               <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(g.descripcion)||'(sin descripción)'}</span>${g.porDividir && !g.liquidacionId ? `<span class="mini flag">${ic('bandera',11)} Por dividir</span>` : ''}${miniLoDebe(g)}${g.liquidacionId ? '<span class="mini">En cuentas</span>' : ''}${g.pendienteProceso?'<span class="mini flag">🕓 No procesa</span>':''}${g.vinculoPlanId?'<span class="mini plan">Plan</span>':''}</div>
@@ -4738,7 +4784,7 @@ function renderSuscripciones(){
   document.getElementById('subsResumen').innerHTML = `
     <div class="balance-grid" style="margin-bottom:6px;">
       ${porCuenta.map(({c,t,pend})=>`
-        <div class="balance-card bc-grad" style="${fondoCuenta(c.id)}">
+        <div class="balance-card bc-grad" style="${fondoCuenta(c.id, 1)}">
           <div class="name">${esc(c.nombre)}</div>
           <div class="bc-block"><div class="lbl">Falta pagar este mes</div><div class="big num">${q(pend)}</div></div>
           <div class="bc-divider"></div>
@@ -4766,7 +4812,7 @@ function renderSuscripciones(){
   list.innerHTML = ordenadas.map(s=>{
     const debitadaEsteMes = s.ultimoDebito && s.ultimoDebito.startsWith(prefijo);
     return `
-    <div class="receipt" style="--bar:${barBg(s.quienPaga, s.division)}">
+    <div class="receipt" style="--bar:${barBg(s.quienPaga, s.division, s.id)}">
       <div class="receipt-row">
         <div>
           <div class="receipt-title ${s.activa?'':'strike'}">${esc(s.servicio)}</div>
@@ -4855,11 +4901,11 @@ function renderReembolsos(){
     return;
   }
   list.innerHTML = reembolsos.map(r=>`
-    <div class="receipt" style="--bar:linear-gradient(180deg, ${colorCuenta(r.pagador)[0]}, ${colorCuenta(r.beneficiario)[0]})">
+    <div class="receipt" style="--bar:${franja([r.pagador, r.beneficiario], r.id)}">
       <div class="receipt-row">
         <div class="rc-izq">
           <div class="rc-titulo"><span class="receipt-title rc-desc">${esc(r.motivo)||'Transferencia'}</span></div>
-          <div class="receipt-sub rc-linea"><span class="dot" style="background:${colorCuenta(r.pagador)[0]}"></span><span>${esc(nombreCuenta(r.pagador))} → ${esc(nombreCuenta(r.beneficiario))}</span><span class="dot" style="background:${colorCuenta(r.beneficiario)[0]}"></span></div>
+          <div class="receipt-sub rc-linea"><span class="dot" style="background:${puntoBg(r.pagador)}"></span><span>${esc(nombreCuenta(r.pagador))} → ${esc(nombreCuenta(r.beneficiario))}</span><span class="dot" style="background:${puntoBg(r.beneficiario)}"></span></div>
           <div class="receipt-sub">${fechaHora(r)}</div>
         </div>
         <div class="rc-der">
@@ -4950,10 +4996,39 @@ function guardarEdicionReembolso(id){
 // Barras redondeadas, la actual resaltada, línea punteada del promedio y burbuja con el valor actual.
 function cssVar(n, def){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || def; }
 function rgba(hex, a){ const [r,g,b] = hexRgb(hex); return `rgba(${r},${g},${b},${a})`; }
-function acentos(){ return [cssVar('--acc-a','#B38D97'), cssVar('--acc-b','#3581B8')]; }
 function gradV(chart, c1, c2){
   const a = chart.chartArea; if(!a) return c2;
   const g = chart.ctx.createLinearGradient(0, a.bottom, 0, a.top); g.addColorStop(0, c1); g.addColorStop(1, c2); return g;
+}
+// Tonos de una vista: los de la cuenta, o los dos colores combinados si es de todos.
+function tonosVista(v){
+  if(v==='Pareja'){ const [[m1,,c1],[m2,,c2]] = gradTema(temaVisible).combo; return [c1, m1, m2, c2]; }
+  const [m,,c,a] = palCuenta(idxCuenta(v)); return [a, m, m, c];
+}
+// parte: hasta dónde llega la línea (1 = todo el ancho), para que siempre se vean todos los tonos.
+function gradH(chart, tonos, parte){
+  const a = chart.chartArea; if(!a) return tonos[1];
+  const g = chart.ctx.createLinearGradient(a.left, 0, a.left + (a.right-a.left)*Math.max(.05, parte||1), 0); tonos.forEach((t,i)=>g.addColorStop(i/(tonos.length-1), t)); return g;
+}
+function gradArriba(chart, tonos, valor){
+  const a = chart.chartArea; if(!a) return tonos[1];
+  const y = chart.scales.y ? chart.scales.y.getPixelForValue(valor) : a.top, alto = isFinite(y) ? Math.min(a.bottom-4, y) : a.top;
+  const g = chart.ctx.createLinearGradient(0, a.bottom, 0, alto); tonos.forEach((t,i)=>g.addColorStop(i/(tonos.length-1), t)); return g;
+}
+// Cada categoría: su color con una parte clara y otra profunda; el orden cambia para que no se repita.
+function tonosCat(color, i){
+  const claro = mix(color,'#FFFFFF',.42), hondo = mix(color,'#1A1030',.34);
+  return [[claro,color,hondo],[hondo,color,claro],[color,claro,hondo],[claro,hondo,color],[hondo,claro,color]][i%5];
+}
+function gradCatCSS(color, i){ return `linear-gradient(90deg, ${tonosCat(color,i).join(', ')})`; }
+// Un solo gradiente que da la vuelta a la dona, con los tonos de cada tramo.
+function gradDona(chart, data, colores){
+  const a = chart.chartArea, tot = data.reduce((t,x)=>t+x,0);
+  if(!a || !tot || !chart.ctx.createConicGradient) return null;
+  const g = chart.ctx.createConicGradient(-Math.PI/2, (a.left+a.right)/2, (a.top+a.bottom)/2); let ini = 0;
+  data.forEach((x,i)=>{ const fin = Math.min(1, ini + x/tot), t = tonosCat(colores[i], i), e = (fin-ini)*.001;
+    g.addColorStop(ini+e, t[0]); g.addColorStop((ini+fin)/2, t[1]); g.addColorStop(fin-e, data.length===1 ? t[0] : t[2]); ini = fin; });
+  return g;
 }
 const plugPromedio = { id:'promedio', afterDatasetsDraw(chart, args, o){
   if(!o || o.valor==null || !chart.scales.y) return;
@@ -5064,7 +5139,7 @@ function pintarSegChart(chart){
   if(filtroChart[chart]!=='Pareja' && !cuentaPorId(filtroChart[chart])) filtroChart[chart]='Pareja';
   const opts = [{v:'Pareja', t:etiquetaGeneral()}].concat(cuentas.map(c=>({v:c.id, t:c.nombre, dot:true})));
   document.getElementById(SEG_CHART[chart]).innerHTML = opts.map(o=>
-    `<button class="${o.v===filtroChart[chart]?'active':''}" onclick="setFiltroPersonaChart('${chart}','${o.v}')">${o.dot?`<span class="dot" style="background:${colorCuenta(o.v)[0]}"></span> `:''}${esc(o.t)}</button>`
+    `<button class="${o.v===filtroChart[chart]?'active':''}" onclick="setFiltroPersonaChart('${chart}','${o.v}')">${o.dot?`<span class="dot" style="background:${puntoBg(o.v)}"></span> `:''}${esc(o.t)}</button>`
   ).join('');
 }
 function setFiltroPersonaChart(chart, v){
@@ -5096,7 +5171,7 @@ function renderTop3Gastos(){
   const sumaTop = top3.reduce((t,g)=>t+Number(g.monto||0),0);
   const sumaMes = delMes.reduce((t,g)=>t+Number(g.monto||0),0);
   cont.innerHTML = `<div class="subtle-note" style="margin:-4px 0 12px;">Estos ${top3.length} suman <b>${q(sumaTop)}</b>${sumaMes>0?`, el ${Math.round(sumaTop/sumaMes*100)}% de lo gastado este mes`:''}.</div>` + top3.map((g,i)=>`
-    <div class="receipt" style="--bar:${barBg(g.quienPaga, g.division)}">
+    <div class="receipt" style="--bar:${barBg(g.quienPaga, g.division, g.id)}">
       <div class="receipt-row">
         <div>
           <div class="receipt-title">${medallas[i]||`<span style="display:inline-block; min-width:22px; color:var(--text-soft);">${i+1}.</span>`} ${esc(g.descripcion)||'(sin descripción)'}</div>
@@ -5125,7 +5200,7 @@ function renderChartAcumulado(){
   const pm = new Date(visualAnio, visualMes-1, 1), cruza = enAnalisis(prefijoMes(new Date(visualAnio, visualMes, 1))+'-01') && !enAnalisis(prefijoMes(pm)+'-01');
   const anterior = cruza ? [] : acumularMes(pm.getFullYear(), pm.getMonth());
   const labels = Array.from({length:diasEnMes}, (_,i)=>i+1);
-  const color = colorChart(v);
+  const color = tonosVista(v)[2];
   const ultimo = acumulado.filter(x=>x!=null).slice(-1)[0] || 0, idxUlt = acumulado.filter(x=>x!=null).length - 1;
   const antMismo = anterior[Math.min(idxUlt, anterior.length-1)] || 0;
   cabezaChart('chartAcumulado', `<div class="ch-num num">${qc(ultimo)}</div>${antMismo>0?pastilla((ultimo-antMismo)/antMismo*100, true)+'<span class="ch-nota">vs. mes anterior al mismo día</span>':''}`);
@@ -5133,7 +5208,7 @@ function renderChartAcumulado(){
   chartAcumuladoInst = new Chart(document.getElementById('chartAcumulado').getContext('2d'), {
     type:'line',
     data:{ labels, datasets:[
-      { label:nombreVista(v), data:acumulado, borderColor:color, borderWidth:2.6, pointRadius:0, pointHoverRadius:5, tension:.35, fill:true,
+      { label:nombreVista(v), data:acumulado, borderColor:c=>gradH(c.chart, tonosVista(v), idxUlt/(diasEnMes-1)), borderWidth:3.4, pointRadius:0, pointHoverRadius:5, tension:.35, fill:true,
         backgroundColor:c=>gradV(c.chart, rgba(color,0), rgba(color,.32)) },
       { label:'Mes anterior', data:anterior.slice(0, diasEnMes), borderColor:'rgba(127,127,127,.55)', borderDash:[5,5], borderWidth:1.6, pointRadius:0, tension:.35, fill:false } ] },
     options:{ interaction:{ mode:'index', intersect:false }, plugins:{ legend:{ display:false }, tooltip:tooltipBonito(),
@@ -5161,7 +5236,7 @@ function renderChartCategoria(){
   const colores = orden.map((_,i)=>CAT_COLORS[i%CAT_COLORS.length]);
   chartCategoriaInst = new Chart(cv.getContext('2d'), {
     type:'doughnut',
-    data:{ labels:orden, datasets:[{ data, backgroundColor:colores, borderWidth:0, borderRadius:8, spacing:3, hoverOffset:6 }] },
+    data:{ labels:orden, datasets:[{ data, backgroundColor:c=>gradDona(c.chart, data, colores) || colores[c.dataIndex], borderWidth:0, borderRadius:8, spacing:3, hoverOffset:6 }] },
     options:{ cutout:'74%', maintainAspectRatio:true, aspectRatio:1.6,
       plugins:{ legend:{ display:false }, tooltip:tooltipBonito(), centro:{ titulo:'Total del mes', texto:qc(total) } },
       onClick:(evt, els)=>{ if(els.length) irAGastosPorCategoria(orden[els[0].index], v==='Pareja'?null:v); }
@@ -5172,7 +5247,7 @@ function renderChartCategoria(){
     return `<button type="button" class="cl-fila" onclick="irAGastosPorCategoria(decodeURIComponent('${encodeURIComponent(c)}'), ${v==='Pareja'?'null':`'${v}'`})">
       <span class="cl-ic" style="background:${rgba(colores[i],.18)}">${e3d(c==='Sin categoría'?'⚠️':catEmoji(c))}</span>
       <span class="cl-txt"><span class="cl-top"><b>${esc(c==='Sin categoría'?c:nombreCatSinEmoji(c))}</b><span class="num">${qc(data[i])}</span></span>
-        <span class="cl-barra"><span style="width:${pct.toFixed(1)}%; background:${colores[i]}"></span></span></span>
+        <span class="cl-barra"><span style="width:${pct.toFixed(1)}%; background:${gradCatCSS(colores[i], i)}"></span></span></span>
       <span class="cl-pct">${Math.round(pct)}%</span></button>`;
   }).join('');
 }
@@ -5192,14 +5267,14 @@ function renderChartMensual(){
   const ing = meses.map(m=>ingresosVista.filter(i=>i.fecha&&i.fecha.startsWith(m.prefijo)).reduce((s,i)=>s+Number(i.monto||0),0));
   const gas = meses.map(m=>gastosParaVista(v).filter(g=>g.fecha&&g.fecha.startsWith(m.prefijo)).reduce((s,g)=>s+gastoDeVista(g,v),0));
   const previos = gas.slice(0,-1).filter(x=>x>0), prom = previos.length ? previos.reduce((t,x)=>t+x,0)/previos.length : null;
-  const [ca, cb] = acentos(), ult = gas.length-1;
+  const tv = tonosVista(v), ult = gas.length-1;
   cabezaChart('chartMensual', `<div class="ch-lbl">Gastos de este mes</div><div class="ch-num num">${qc(gas[ult])}</div>${prom?pastilla((gas[ult]-prom)/prom*100, true)+'<span class="ch-nota">vs. promedio de los meses anteriores</span>':''}
-    <div class="ch-ley"><span><i style="background:${cb}"></i>Gastos</span><span><i style="background:rgba(127,127,127,.35)"></i>Meses anteriores</span><span><i class="ln" style="background:${cssVar('--ok','#3E8E7E')}"></i>Ingresos</span></div>`);
+    <div class="ch-ley"><span><i style="background:linear-gradient(135deg, ${tv.join(', ')})"></i>Gastos</span><span><i style="background:rgba(127,127,127,.35)"></i>Meses anteriores</span><span><i class="ln" style="background:${cssVar('--ok','#3E8E7E')}"></i>Ingresos</span></div>`);
   if(chartMensualInst) chartMensualInst.destroy();
   chartMensualInst = new Chart(document.getElementById('chartMensual').getContext('2d'), {
     data:{ labels: meses.map(m=>m.label), datasets:[
       { type:'bar', label:'Gastos', data:gas, borderRadius:12, borderSkipped:false, barPercentage:.72, categoryPercentage:.8, order:2,
-        backgroundColor:c=> c.dataIndex===ult ? gradV(c.chart, ca, cb) : 'rgba(127,127,127,.26)' },
+        backgroundColor:c=> c.dataIndex===ult ? gradArriba(c.chart, tonosVista(v), gas[ult]) : 'rgba(127,127,127,.26)' },
       { type:'line', label:'Ingresos', data:ing, borderColor:cssVar('--ok','#3E8E7E'), backgroundColor:cssVar('--ok','#3E8E7E'), borderWidth:2, pointRadius:3.5, pointHoverRadius:5, tension:.35, order:1 } ] },
     options:{ interaction:{ mode:'index', intersect:false },
       plugins:{ legend:{ display:false }, tooltip:tooltipBonito(), promedio: prom ? { valor:prom, texto:'prom.' } : {}, burbuja:{ index:ult, texto:qc(gas[ult]) } },
@@ -5217,12 +5292,12 @@ function renderChartAhorro(){
   let acc = cuentas.filter(c=>mia(c.id)).reduce((t,c)=>t+ahorroInicial(c.id),0); const labels=[], data=[], c0 = corte();
   if(c0){ movs.filter(a=>(a.fecha||'')<c0).forEach(a=>{ acc += a.d; }); labels.push(fmtFecha(c0)); data.push(Math.round(acc*100)/100); }
   movs.filter(a=>!c0 || (a.fecha||'')>=c0).forEach(a=>{ acc += a.d; labels.push(fmtFecha(a.fecha)); data.push(Math.round(acc*100)/100); });
-  const color = colorChart(v);
+  const color = tonosVista(v)[2];
   cabezaChart('chartAhorro', data.length ? `<div class="ch-lbl">Ahorro total</div><div class="ch-num num">${qc(acc)}</div>` : '');
   if(chartAhorroInst) chartAhorroInst.destroy();
   chartAhorroInst = new Chart(document.getElementById('chartAhorro').getContext('2d'), {
     type:'line',
-    data:{ labels, datasets:[{ label:'Ahorro · '+nombreVista(v), data, borderColor:color, borderWidth:2.6, pointRadius:0, pointHoverRadius:5, tension:.35, fill:true,
+    data:{ labels, datasets:[{ label:'Ahorro · '+nombreVista(v), data, borderColor:c=>gradH(c.chart, tonosVista(v)), borderWidth:3.4, pointRadius:0, pointHoverRadius:5, tension:.35, fill:true,
       backgroundColor:c=>gradV(c.chart, rgba(color,0), rgba(color,.32)) }] },
     options:{ interaction:{ mode:'index', intersect:false }, plugins:{ legend:{ display:false }, tooltip:tooltipBonito(),
       burbuja: data.length ? { index:data.length-1, texto:qc(acc) } : {} },
@@ -5257,11 +5332,11 @@ function renderAjustesForm(){
     ${b.cuentas.map((c,i)=>`
       <div class="aj-cuenta">
         <div class="aj-fila">
-          <span class="dot-lg" style="background:${pal[c.color%pal.length][0]}"></span>
+          <span class="dot-lg" style="background:${puntoPal(palCuenta(c.color, b.temaDisp))}"></span>
           <input class="aj-input" value="${esc(c.nombre)}" placeholder="Nombre de la cuenta" oninput="ajustesBorrador.cuentas[${i}].nombre=this.value">
           ${b.cuentas.length>1?`<button class="btn btn-ghost btn-small" onclick="quitarCuentaBorrador(${i})" aria-label="Quitar cuenta">${IC.trash}</button>`:''}
         </div>
-        <div class="aj-swatches">${pal.map((p,k)=>`<button class="swatch ${k===c.color?'on':''}" style="background:${p[0]}" onclick="ajustesBorrador.cuentas[${i}].color=${k}; renderAjustesForm()" aria-label="Color ${k+1}"></button>`).join('')}</div>
+        <div class="aj-swatches">${pal.map((p,k)=>`<button class="swatch ${k===c.color?'on':''}" style="background:${puntoPal(palCuenta(k, b.temaDisp))}" onclick="ajustesBorrador.cuentas[${i}].color=${k}; renderAjustesForm()" aria-label="Color ${k+1}"></button>`).join('')}</div>
         <div class="aj-fila"><span class="aj-mini">Saldo inicial (Q)</span>
           <input class="aj-input" type="number" step="0.01" inputmode="decimal" value="${b.saldos[c.id]||0}" oninput="ajustesBorrador.saldos['${c.id}']=parseFloat(this.value)||0"></div>
         <div class="aj-fila"><span class="aj-mini">Pistas 📷</span>
@@ -5275,7 +5350,7 @@ function renderAjustesForm(){
     <div class="tema-grid">
       ${Object.entries(TEMAS).map(([k,t])=>`
         <button class="tema-btn ${k===b.temaDisp?'on':''}" onclick="elegirTemaBorrador('${k}')">
-          <span class="tema-sw" style="background:${gradHero(k)}">${[0,1,2].map(i=>`<i style="background:${gradCuenta(k,i)}"></i>`).join('')}</span>
+          <span class="tema-sw" style="background:${gradCombo(k)}">${[0,1,2].map(i=>`<i style="background:${puntoPal(palCuenta(i,k))}"></i>`).join('')}</span>
           ${t.nombre}
         </button>`).join('')}
     </div>
@@ -5289,6 +5364,7 @@ function renderAjustesForm(){
       <div class="segmented" style="margin:0;">
         <button class="${letraActual()==='quicksand'?'active':''}" style="font-family:'Quicksand',sans-serif; font-size:13px;" onclick="setLetra('quicksand')">Redondeada</button>
         <button class="${letraActual()==='jakarta'?'active':''}" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:13px;" onclick="setLetra('jakarta')">Profesional</button>
+        <button class="${letraActual()==='elegante'?'active':''}" style="font-family:'Playfair Display',serif; font-size:13px;" onclick="setLetra('elegante')">Elegante</button>
       </div></div>
 
     <div class="field"><label>Sonidos</label>
@@ -6584,7 +6660,7 @@ function renderHacerCuentas(){
 
     <div class="field"><label>¿Entre quiénes?</label>
       <div class="division-box">${cuentas.map(c=>`<label class="chip"><input type="checkbox" ${hc.part.includes(c.id)?'checked':''} onchange="hcCambiarPart('${c.id}', this.checked)">
-        <span class="dot" style="background:${colorCuenta(c.id)[0]}"></span> ${esc(c.nombre)}</label>`).join('')}</div></div>
+        <span class="dot" style="background:${puntoBg(c.id)}"></span> ${esc(c.nombre)}</label>`).join('')}</div></div>
 
     <div class="field"><label>Reparto para todos los gastos</label>
       <div class="segmented" style="margin-bottom:8px;">
@@ -6594,7 +6670,7 @@ function renderHacerCuentas(){
       </div>
       <div class="division-panel" style="margin-top:0;">
         ${hc.part.map(id=>`<div class="div-fila">
-          <span class="chip" style="cursor:default;"><span class="dot" style="background:${colorCuenta(id)[0]}"></span> ${esc(nombreCuenta(id))}</span>
+          <span class="chip" style="cursor:default;"><span class="dot" style="background:${puntoBg(id)}"></span> ${esc(nombreCuenta(id))}</span>
           <span class="div-pct"><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${hc.global[id]??''}" onchange="hcPctGlobal('${id}', this.value)"> %</span>
           <span class="div-monto num">${hc.modo==='libre'?q(hcLibreBase()[id]):''}</span>
         </div>`).join('')}
@@ -6619,10 +6695,10 @@ function hcGastoHTML(g){
   return `<div class="hc-gasto ${on?'on':''}">
     <label class="hc-fila"><input type="checkbox" ${on?'checked':''} onchange="hcToggle('${g.id}', this.checked)">
       <span class="hc-txt"><b>${g.porDividir?`<span class="hc-flag">${ic('bandera',12)}</span>`:''}${esc(g.descripcion)||'(sin descripción)'}${g.loDebe?` <span class="mini flag">Lo debe ${esc(nombreCuenta(g.loDebe))}</span>`:''}${g.esTC?' <span class="mini">Tarjeta</span>':''}${g.ahorroDe?' <span class="mini ahorro">Ahorro</span>':''}</b>
-        <small>${fechaHora(g)} · pagó <span class="dot" style="background:${colorCuenta(g.quienPaga)[0]}"></span> ${esc(nombreCuenta(g.quienPaga))}</small></span>
+        <small>${fechaHora(g)} · pagó <span class="dot" style="background:${puntoBg(g.quienPaga)}"></span> ${esc(nombreCuenta(g.quienPaga))}</small></span>
       <span class="num">${qh(g.monto)}</span></label>
     ${on ? `<div class="hc-reparto">${repartoMonto('dividido', hc.part, pc, Number(g.monto||0)).map(x=>
-        `<span><span class="dot" style="background:${colorCuenta(x.id)[0]}"></span>${esc(nombreCuenta(x.id))} ${pc[x.id]}% · ${q(x.monto)}</span>`).join('')}
+        `<span><span class="dot" style="background:${puntoBg(x.id)}"></span>${esc(nombreCuenta(x.id))} ${pc[x.id]}% · ${q(x.monto)}</span>`).join('')}
       ${dos ? `<span class="hc-propio">${esc(nombreCuenta(hc.part[0]))} <input type="number" inputmode="numeric" min="0" max="100" step="1" value="${pc[hc.part[0]]}" onchange="hcPctPropio('${g.id}', this.value)"> %
         ${hc.propio[g.id]?`<button class="btn btn-ghost btn-small" onclick="hcQuitarPropio('${g.id}')">↺</button>`:''}</span>` : ''}
     </div>` : ''}
@@ -6673,7 +6749,7 @@ function hcBarraHTML(r){
       ? r.deudas.map(d=>`<b>${esc(nombreCuenta(d.de))}</b> le pasa <b class="num">${q(d.monto)}</b> a <b>${esc(nombreCuenta(d.a))}</b>`).join('<br>')
       : (r.sel.length ? '✓ Ya están a mano con estos gastos.' : '')}
       ${r.tc.length ? `<div class="hc-barra-tc">${ic('tarjeta',14)} ${r.tc.length} compra${r.tc.length===1?'':'s'} con tarjeta (${q(r.totalTC)}): cada uno paga su parte cuando se debite el corte.</div>` : ''}</div>
-    <div class="hc-barra-libres">${quienes.map(c=>`<span><span class="dot" style="background:${colorCuenta(c.id)[0]}"></span>${esc(c.nombre)} <b class="num" style="${r.despues[c.id]<0?'color:var(--danger)':''}">${q(r.despues[c.id])}</b></span>`).join('')}<small>libre después</small></div>
+    <div class="hc-barra-libres">${quienes.map(c=>`<span><span class="dot" style="background:${puntoBg(c.id)}"></span>${esc(c.nombre)} <b class="num" style="${r.despues[c.id]<0?'color:var(--danger)':''}">${q(r.despues[c.id])}</b></span>`).join('')}<small>libre después</small></div>
     ${hc.detalle ? `<div class="hc-barra-det">${quienes.map(c=>`<div><b>${esc(c.nombre)}</b>: pagó ${q(r.pago[c.id])} · le toca ${q(r.toca[c.id])} · libre ${q(r.antes[c.id])} → ${q(r.despues[c.id])}</div>`).join('')}</div>` : ''}
     ${cuentas.some(c=>r.despues[c.id]<0)?`<div class="ocr-dup" style="margin-top:4px;">Alguien queda en negativo. Prueba moviendo los porcentajes.</div>`:''}
     <div class="hc-barra-btns">
@@ -6899,7 +6975,7 @@ function deshacerCuentas(lid){
 function tarjetaLiquidacionHTML(l){
   const pend = l.estado==='pendiente';
   const deudas = (l.deudas||[]).map(d=>`${esc(nombreCuenta(d.de))} → ${esc(nombreCuenta(d.a))}: <b>${q(d.monto)}</b>`).join('<br>') || 'Sin pagos entre ustedes';
-  const barra = (l.deudas&&l.deudas[0]) ? `linear-gradient(180deg, ${colorCuenta(l.deudas[0].de)[0]}, ${colorCuenta(l.deudas[0].a)[0]})` : 'var(--text-soft)';
+  const barra = (l.deudas&&l.deudas[0]) ? franja([l.deudas[0].de, l.deudas[0].a], l.id) : 'var(--text-soft)';
   return `
     <div class="receipt" style="--bar:${barra}">
       <div class="receipt-row">
@@ -6970,7 +7046,7 @@ function nombreQuienSobre(quien){ return quien==='todos' ? 'Los dos' : nombreCue
 function puntoQuienSobre(quien){
   return quien==='todos'
     ? `<span class="sobre-quien">🤝 Los dos</span>`
-    : `<span class="sobre-quien"><span class="dot" style="background:${colorCuenta(quien)[0]}"></span> ${esc(nombreCuenta(quien))}</span>`;
+    : `<span class="sobre-quien"><span class="dot" style="background:${puntoBg(quien)}"></span> ${esc(nombreCuenta(quien))}</span>`;
 }
 function renderSobres(){
   const cont = document.getElementById('sobresList'); if(!cont) return;
@@ -6991,7 +7067,7 @@ function renderSobres(){
     const queda = e.restante>=0 ? `Quedan ${qc(e.restante)}` : `Se pasó ${qc(-e.restante)}`;
     const quien = s.quien==='todos' ? 'Los dos' : esc(nombreCuenta(s.quien));
     return `<button class="sobre sobre-${e.nivel}" onclick="irAGastosPorCategoria(${JSON.stringify(s.categoria).replace(/"/g,'&quot;')}, ${s.quien==='todos'?'null':`'${s.quien}'`})">
-      <div class="sobre-top"><span class="sobre-cat">${catCortaHTML(s.categoria)}</span>${s.quien==='todos'?'':`<span class="dot" style="background:${colorCuenta(s.quien)[0]}; flex-shrink:0;"></span>`}</div>
+      <div class="sobre-top"><span class="sobre-cat">${catCortaHTML(s.categoria)}</span>${s.quien==='todos'?'':`<span class="dot" style="background:${puntoBg(s.quien)}; flex-shrink:0;"></span>`}</div>
       <div class="sobre-barra"><span style="width:${ancho}%"></span></div>
       <div class="sobre-queda num">${queda}</div>
       <div class="sobre-sub">${qc(e.gastado)} de ${qc(e.monto)} · ${quien}${e.restante>0?` · ${qc(e.restante/dias)}/día`:''}</div>
@@ -7544,7 +7620,7 @@ function renderHoy(){
     else { const h = hoyCuenta(c.id); lbl = h.libreReal<=0 ? 'Hoy, mejor no' : 'Hoy'; val = h.libreReal<=0 ? 0 : Math.max(0,h.quedaHoy); neg = h.libreReal<=0 || h.quedaHoy<0; }
     const on = heroAbierto===c.id;
     return `<button class="hero-tile ${on?'on':''}" data-hero="${c.id}" aria-expanded="${on}" onclick="toggleHero('${c.id}')">
-      <span class="hero-tile-top"><span class="dot" style="background:${colorCuenta(c.id)[0]}"></span><span class="nm">${esc(c.nombre)}</span></span>
+      <span class="hero-tile-top"><span class="dot" style="background:${puntoBg(c.id)}"></span><span class="nm">${esc(c.nombre)}</span></span>
       ${heroNum('c_'+met+'_'+c.id, val, 'hero-tile-num'+(neg?' hero-neg':''))}
       <span class="hero-tile-lbl">${lbl==='Hoy'?'Para hoy':lbl==='Hoy, mejor no'?'Hoy, mejor no gastar':'Libre'}</span>
     </button>`;
@@ -7678,7 +7754,7 @@ function pintarResumenCuadre(){
         : `<span class="cq-mal">Faltan <b>${q(-f.dif)}</b> en el banco</span><small>Falta anotar un gasto, o sobra un ingreso</small>`;
     }
     const porRep = cqEsAh(f.id) ? cuentas.map(c=>({ c, m:porReponerDe(c.id) })).filter(x=>x.m>0.004) : [];
-    return `<div class="cq-cuenta ${cqEsAh(f.id)?'ah':''}" style="${cqEsAh(f.id) ? 'background:var(--card,#fff);' : fondoCuenta(f.id)}">
+    return `<div class="cq-cuenta ${cqEsAh(f.id)?'ah':'bc-grad'}" style="${cqEsAh(f.id) ? 'background:var(--card,#fff);' : fondoCuenta(f.id, 3)}">
       <div class="cq-nombre">${cqEsAh(f.id)?ic('ahorro',14)+' ':''}${esc(cqNombre(f.id))}</div>
       <div class="cq-linea"><span>En la app</span><span class="num">${q(f.antes)}${Math.abs(f.efecto)>=0.01?` → <b>${q(f.despues)}</b>`:''}</span></div>
       <div class="cq-linea"><span>En el banco</span><span class="num">${f.real!=null?q(f.real):'—'}</span></div>
@@ -7910,7 +7986,7 @@ function renderProgramadosTC(futuros){
       const total = items.reduce((t,x)=>t+Number(x.monto||0),0);
       const nombre = p.grupoNombre || p.descripcion || '(sin descripción)';
       const esGrupo = !!p.grupoCuotas;
-      return `<div class="receipt" style="--bar:${barBg(p.quien, p.division)}">
+      return `<div class="receipt" style="--bar:${barBg(p.quien, p.division, p.id)}">
         <div class="receipt-row"><div>
           <div class="receipt-title">${esc(nombre)}</div>
           <div class="receipt-sub">${esc(etiquetaQuien(p.quien, p.division, p.porcentajes))}${p.categoria?(' · '+esc(p.categoria)):''}</div>
@@ -8055,7 +8131,7 @@ function abonosRecientesHTML(){
   if(!vivos.length) return '';
   return `<details class="ayuda" style="margin:0 0 14px;"><summary>💳 Abonos de este corte (${vivos.length})</summary><div class="ayuda-txt">
     ${vivos.map(a=>`<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
-      <span>${fmtFecha(a.fecha)} · <span class="dot" style="background:${colorCuenta(a.cuenta)[0]}"></span> ${esc(nombreCuenta(a.cuenta))} · <b>${q(a.monto)}</b>${!a.ignorar && restoDeAbono(a) < Number(a.monto)-0.004 ? ` (queda ${q(restoDeAbono(a))})` : ''}${a.deBanco===false?' · no salió del banco':''}${a.ignorar?' · <i>no cuenta</i>':''}</span>
+      <span>${fmtFecha(a.fecha)} · <span class="dot" style="background:${puntoBg(a.cuenta)}"></span> ${esc(nombreCuenta(a.cuenta))} · <b>${q(a.monto)}</b>${!a.ignorar && restoDeAbono(a) < Number(a.monto)-0.004 ? ` (queda ${q(restoDeAbono(a))})` : ''}${a.deBanco===false?' · no salió del banco':''}${a.ignorar?' · <i>no cuenta</i>':''}</span>
       <span style="display:flex; gap:4px;"><button class="btn btn-ghost btn-small" onclick="toggleIgnorarAbonoTC('${a.id}')" title="${a.ignorar?'Volver a contarlo':'No restarlo de la tarjeta (ej. vino de cuadrar)'}">${a.ignorar?'✅ Contar':'🚫 No contar'}</button>
       ${!a.ignorar ? `<button class="btn btn-ghost btn-small" onclick="saldarAbonoTC('${a.id}')" title="Ya se pagó: quitar lo que queda">🧹</button>` : ''}
       <button class="btn btn-ghost btn-small" onclick="deshacerAbonoTC('${a.id}')">↩️</button></span></div>`).join('')}
@@ -8360,7 +8436,7 @@ function abrirArranque(){
   document.getElementById('modalBody').innerHTML = `
     <p class="hint" style="margin:0 0 14px;">Nada se borra. Lo anterior a esta fecha queda en las listas, pero la tortuguita ya no lo usa.</p>
     <div class="field"><label>Contar desde</label><input id="arr_fecha" type="date" value="${fechaCorte() || hoyISO().slice(0,8)+'01'}"></div>
-    ${cuentas.map((c,i)=>`<div class="arr-cuenta"><b><span class="dot" style="background:${colorCuenta(c.id)[0]}"></span>${esc(c.nombre)}</b>
+    ${cuentas.map((c,i)=>`<div class="arr-cuenta"><b><span class="dot" style="background:${puntoBg(c.id)}"></span>${esc(c.nombre)}</b>
       <div class="field"><label>Sueldo al mes (Q)</label><input id="arr_s${i}" type="number" step="0.01" inputmode="decimal" placeholder="Ej. 5000" value="${sueldoDe(c.id)||''}"></div>
       <div class="field"><label>¿Cuánto hay hoy de verdad, sin el ahorro? (Q)</label><input id="arr_r${i}" type="number" step="0.01" inputmode="decimal" placeholder="Vacío = no cambiar" oninput="previewArranque()"></div>
       <div class="arr-dif" id="arr_d${i}"></div></div>`).join('')}
