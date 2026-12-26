@@ -1023,6 +1023,72 @@
   @media (min-width:1440px){
     #view-visual.active{ grid-template-columns:repeat(3, minmax(0,1fr)); }
   }
+
+  /* ---------- Planeador (solo computadora) ---------- */
+  .solo-pc{ display:none !important; }
+  .pl-barra{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+  .pl-barra .btn{ width:auto; padding:10px 14px; font-size:13.5px; white-space:nowrap; }
+  .pl-barra .btn-ghost{ background:var(--card-solid); color:var(--text); }
+  .pl-barra .btn:disabled{ opacity:.45; cursor:default; }
+  .pl-nombre{ flex:1 1 200px; min-width:160px; max-width:none; padding:10px 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--card-solid); color:var(--text); font-family:var(--font); font-size:16px; font-weight:700; }
+  .pl-estado{ font-size:12.5px; font-weight:700; color:var(--text-soft); white-space:nowrap; }
+  .pl-estado.ojo{ color:var(--warn-fg); }
+  .pl-fx{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .pl-ref{ min-width:64px; text-align:center; font-size:13px; font-weight:700; padding:9px 8px; border-radius:10px; background:var(--tag-bg); }
+  .pl-fx input{ flex:1; min-width:120px; padding:8px 12px; border:1.5px solid var(--line); border-radius:10px; background:var(--card-solid); color:var(--text); font-family:var(--font); font-size:15px; font-weight:600; }
+  .pl-op{ min-width:40px; height:38px; padding:0 11px; border:1.5px solid var(--line); border-radius:10px; background:var(--card-solid); color:var(--text); font-family:var(--font); font-size:16px; font-weight:700; cursor:pointer; }
+  .pl-op:hover{ border-color:var(--brand); }
+  .pl-info{ display:flex; justify-content:space-between; gap:16px; min-height:18px; margin-bottom:8px; }
+  .pl-pista{ font-size:12.5px; font-weight:600; color:var(--text-soft); }
+  .pl-tablero{ position:relative; height:calc(100vh - 268px); min-height:320px; overflow:auto; border:1.5px solid var(--line); border-radius:20px;
+    background-color:var(--card-solid); background-image:radial-gradient(var(--line) 1.2px, transparent 1.3px); background-size:24px 24px; background-attachment:local; }
+  .pl-lienzo{ position:relative; min-width:100%; min-height:100%; }
+  .pl-vacio{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:var(--text-soft); font-size:14px; font-weight:600; }
+  .pl-vacio b{ font-size:18px; color:var(--text); }
+  .pl-vacio .btn{ width:auto; }
+  .pl-bloque{ position:absolute; display:flex; flex-direction:column; border-radius:14px; background:var(--card-solid); border:1.5px solid var(--line); box-shadow:var(--shadow-md); }
+  .pl-cab{ display:flex; align-items:center; gap:4px; height:36px; padding:0 6px 0 12px; cursor:grab; touch-action:none; border-bottom:1px solid var(--line); flex:0 0 auto; }
+  .pl-cab:active{ cursor:grabbing; }
+  .pl-cab input{ flex:1; min-width:0; border:none; background:none; color:var(--text); font-family:var(--font); font-size:13.5px; font-weight:700; padding:4px 0; }
+  .pl-cab input:focus{ outline:none; box-shadow:0 1.5px 0 var(--brand); }
+  .pl-cab button{ border:none; background:none; color:var(--text-soft); padding:6px; cursor:pointer; display:flex; border-radius:8px; }
+  .pl-cab button:hover{ color:var(--text); background:var(--tag-bg); }
+  .pl-esq{ position:absolute; right:-5px; bottom:-5px; width:22px; height:22px; cursor:nwse-resize; touch-action:none; z-index:3; }
+  .pl-esq::after{ content:""; position:absolute; right:7px; bottom:7px; width:9px; height:9px; border-right:3px solid var(--text-soft); border-bottom:3px solid var(--text-soft); border-radius:0 0 4px 0; }
+  .pl-hoja{ outline:none; overflow:hidden; border-radius:0 0 13px 13px; user-select:none; -webkit-user-select:none; }
+  .pl-hoja table{ border-collapse:collapse; table-layout:fixed; }
+  .pl-hoja th{ position:relative; height:24px; padding:0; font-size:11px; font-weight:700; color:var(--text-soft); background:var(--tag-bg); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .pl-hoja th.on{ color:var(--text); box-shadow:inset 0 -2px 0 var(--brand); }
+  .pl-hoja td{ position:relative; height:32px; padding:0 8px; font-size:14px; font-weight:600; border-right:1px solid var(--line); border-bottom:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:cell; }
+  .pl-hoja td.n{ text-align:right; font-variant-numeric:tabular-nums; }
+  .pl-hoja td.f{ font-weight:700; }
+  .pl-hoja td.e{ color:var(--danger); font-size:12px; }
+  .pl-hoja td.sel{ background:rgba(var(--brand-rgb),.14); }
+  .pl-hoja td.act{ box-shadow:inset 0 0 0 2px var(--brand); }
+  .pl-hoja td.edit{ padding:0; overflow:visible; }
+  .pl-hoja td.edit input{ width:100%; height:31px; box-sizing:border-box; border:2px solid var(--brand); background:var(--card-solid); color:var(--text); font-family:var(--font); font-size:14px; font-weight:600; padding:0 6px; outline:none; user-select:text; -webkit-user-select:text; }
+  .pl-ancho{ position:absolute; top:0; right:-4px; width:8px; height:100%; cursor:col-resize; touch-action:none; z-index:2; }
+  html[data-fondo="medianoche"] .pl-hoja td.sel{ background:rgba(255,255,255,.16); }
+  .pl-nota-txt{ flex:1; width:100%; box-sizing:border-box; resize:none; border:none; background:none; color:inherit; font-family:var(--font); font-size:14.5px; font-weight:600; line-height:1.45; padding:10px 12px; border-radius:0 0 13px 13px; }
+  .pl-nota-txt:focus{ outline:none; }
+  .pl-nota{ --text:#3E2446; --text-soft:rgba(62,36,70,.78); --tag-bg:rgba(255,255,255,.5); --line:rgba(62,36,70,.16); color:#3E2446; }
+  .pl-nota .pl-nota-txt::placeholder, .pl-nota input::placeholder{ color:rgba(62,36,70,.62); }
+  .pl-lista{ display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .pl-lista > div{ flex:1; min-width:0; } .pl-lista b{ display:block; font-size:15px; overflow:hidden; text-overflow:ellipsis; }
+  .pl-lista small{ font-size:12px; font-weight:600; color:var(--text-soft); }
+  .pl-lista .btn{ width:auto; }
+  .modal.pl-ancha{ max-width:900px; }
+  .pl-ap{ display:grid; grid-template-columns:26px minmax(0,1.5fr) 116px minmax(0,1.25fr); gap:8px; align-items:center; padding:12px; margin-bottom:10px; border-radius:16px; background:var(--card); box-shadow:var(--shadow-sm); }
+  .pl-ap.no{ opacity:.6; }
+  .pl-ap .pl-ap-mas{ grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:8px; }
+  .pl-ap .pl-ap-mas > *{ flex:1 1 130px; }
+  .pl-ap .pl-ap-aviso{ flex:1 1 100%; font-size:12px; font-weight:600; color:var(--text-soft); }
+  .pl-ap .pl-ap-aviso.ojo{ color:var(--warn-fg); }
+  .pl-ap input:not([type=checkbox]), .pl-ap select, .pl-todos select{ width:100%; min-width:0; box-sizing:border-box; padding:9px 10px; border:1.5px solid var(--line); border-radius:10px; background:var(--card-solid); color:var(--text); font-family:var(--font); font-size:14px; font-weight:600; }
+  .pl-ap input[type=checkbox]{ width:20px; height:20px; accent-color:var(--brand); }
+  .pl-todos{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; font-size:13px; font-weight:700; }
+  .pl-todos select{ width:auto; flex:1 1 140px; }
+  @media (min-width:1024px){ nav.bottomnav button.solo-pc{ display:flex !important; } #view-planeador.solo-pc.active{ display:block !important; } }
 </style>
 </head>
 <body>
@@ -1260,6 +1326,22 @@
       </div>
 
     </section>
+
+    <!-- ============ PLANEADOR (solo computadora) ============ -->
+    <section class="view solo-pc" id="view-planeador">
+      <div class="pl-barra" id="plBarra"></div>
+      <div class="pl-fx">
+        <span class="pl-ref" id="plRef">–</span>
+        <input id="plFx" placeholder="Elige una celda. Para calcular empieza con =   Ej. =A1+B1" aria-label="Contenido de la celda" autocomplete="off" spellcheck="false">
+        <button class="pl-op" data-op="+" title="Sumar" aria-label="Sumar">+</button>
+        <button class="pl-op" data-op="-" title="Restar" aria-label="Restar">−</button>
+        <button class="pl-op" data-op="*" title="Multiplicar" aria-label="Multiplicar">×</button>
+        <button class="pl-op" data-op="/" title="Dividir" aria-label="Dividir">÷</button>
+        <button class="pl-op" data-op="%" title="Porcentaje" aria-label="Porcentaje">%</button>
+      </div>
+      <div class="pl-info"><div class="pl-pista" id="plPista" role="status"></div><span class="pl-estado" id="plEstado"></span></div>
+      <div class="pl-tablero" id="plTablero"><div class="pl-lienzo" id="plLienzo"></div></div>
+    </section>
   </main>
 
   <button class="fab" id="fabBtn" onclick="openAddModal()" aria-label="Agregar"><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1270,6 +1352,7 @@
     <button data-view="movimientos" onclick="switchView('movimientos')" aria-label="Movimientos"><svg class="ico ico-l" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="5"/><path d="M8 8.5l1.2 1.2 2.3-2.2M8 14.5l1.2 1.2 2.3-2.2M14 9h2.5M14 15h2.5"/></svg><span class="nav-lbl">Movim.</span></button>
     <button data-view="compromisos" onclick="switchView('compromisos')" aria-label="Pagos"><svg class="ico ico-l" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="5"/><path d="M2.5 10h19M7 15h3"/></svg><span class="nav-lbl">Pagos</span></button>
     <button data-view="ahorro" onclick="switchView('ahorro')" aria-label="Ahorro"><svg class="ico ico-l" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg><span class="nav-lbl">Ahorro</span></button>
+    <button class="solo-pc" data-view="planeador" onclick="switchView('planeador')" aria-label="Planeador"><svg class="ico ico-l" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="5"/><path d="M3 10h18M9.5 4v16M13 15h4.5"/></svg><span class="nav-lbl">Planeador</span></button>
   </nav>
 </div>
 
@@ -2464,6 +2547,7 @@ function detenerListeners(){
   deudas=[]; cuotasPlanes=[]; cuotasPagos=[]; tarjetaGastos=[]; suscripciones=[];
   reembolsos=[]; tarjetaPagos=[]; liquidaciones=[]; tarjetaAbonos=[]; saldosIniciales={};
   invitaciones=[];
+  plReiniciar();
   cifReiniciar();
 }
 
@@ -2520,6 +2604,7 @@ auth.onAuthStateChanged(user=>{
     currentUser = null;
     ACC.codigo = ACC.llave = ACC.recuperacion = null;
     borrarCacheInicio();
+    plOlvidarCopia();
     detenerListeners();
     mostrarLogin();
   }
@@ -2548,6 +2633,7 @@ function switchView(name){
   if(name==='visual') animarIconos(document.querySelector('.atajos'));
   currentView = name;
   if(name==='visual') renderVisual();
+  if(name==='planeador') plAbrirVista();
 }
 // Accesos directos de Visual: abren el mismo formulario que el + de cada pestaña, sin salir de Visual.
 function atajo(tipo){
@@ -2645,6 +2731,8 @@ function startListeners(){
   escuchar('suscripciones','createdAt','desc', v=>suscripciones=v);
   escuchar('reembolsos','fecha','desc', v=>reembolsos=ordenarRecientes(v));
   escuchar('liquidaciones','createdAt','desc', v=>liquidaciones=v);
+
+  unsubs.push(col('planeador').onSnapshot(snap=>plRecibir(snap.docs.map(d=>({ ...d.data(), id:d.id }))), err=>console.warn('Error leyendo planeador', err)));
 
   unsubs.push(col('config').doc('saldoInicial').onSnapshot(doc=>{
     saldosIniciales = doc.exists ? doc.data() : {};
@@ -5775,6 +5863,7 @@ function openAddModal(){
 })();
 function closeModal(){
   document.getElementById('modalOverlay').classList.remove('active');
+  document.querySelector('#modalOverlay .modal').classList.remove('pl-ancha');
   notasAbierto = false;
   invitacionesAbierto = false;
   if(ajustesAbierto){ ajustesAbierto=false; ajustesBorrador=null; aplicarTema(); renderAll(); }
@@ -8552,6 +8641,735 @@ function deshacerArranque(){
 function pcAgregar(vista, seg){
   ({ movimientos:switchMovSegment, ahorro:switchAhoSegment, compromisos:switchCompSegment })[vista](seg);
   openAddModal();
+}
+
+// ================= PLANEADOR (solo computadora) =================
+// Una hoja en blanco con mini Excel y notas. Nada de lo que se escribe aquí cambia el dinero
+// hasta que se pasa a la app con "Pasar a la app". Se guarda en la colección `planeador`:
+// { nombre, bloques:[hoja|nota], aplicado:[{ t, fijo, items:[{ c, id, clave, m }] }], creado, actualizado }
+// Hoja: { id, tipo:'hoja', titulo, x, y, filas, cols, anchos:{col:px}, celdas:{ 'A1':'texto o =fórmula' } }
+// Nota: { id, tipo:'nota', titulo, x, y, w, h, color, texto }
+const PL_ANCHO = 112, PL_FILA = 32, PL_CAB = 36, PL_NUM = 34, PL_MAXC = 26, PL_MAXF = 200;
+const PL_COLORES = ['#FFF0B8','#FFD9E4','#D3E9FB','#D3F1E2','#E6DBF8'];
+const PL_COPIA = 'caparados_planeador_v1';
+let plBorradores = [];
+let P = null, plSucio = false, plBase = '[]', plHist = [], plRehacer = [];
+let plSel = null;      // { b, r1, c1, r2, c2 }: r1/c1 es la celda activa
+let plEd = null;       // celda que se está escribiendo: { b, r, c, el, ins }
+let plArrastre = null, plCopiaTimer = null, plAp = [];
+
+function plNuevoId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function plVacio(){ return { id:null, nombre:'', bloques:[], aplicado:[], creado:null }; }
+function plReiniciar(){ clearTimeout(plCopiaTimer); plBorradores = []; P = null; plSucio = false; plSel = plEd = null; plHist = []; plRehacer = []; plAp = []; }
+function plBloque(id){ return P.bloques.find(b=>b.id===id); }
+function plLetra(c){ return String.fromCharCode(65+c); }
+function plClave(r, c){ return plLetra(c) + (r+1); }
+
+// ----- Cálculos: lector propio de fórmulas (sin eval) -----
+// Un valor escrito: "1,500", "Q 1,500.50", "-20" o "15%". Si no es número, null.
+function plNumero(t){
+  const m = String(t).trim().match(/^(-)?\s*(?:Q\s*)?(-)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d*)?|\.\d+)\s*(%)?$/i);
+  if(!m) return null;
+  const n = parseFloat(m[3].replace(/,/g,'')) * (m[1]||m[2] ? -1 : 1);
+  return { n: m[4] ? n/100 : n, pct: !!m[4] };
+}
+function plError(cod){ const e = new Error(cod); e.pl = cod; return e; }
+const PL_FUNCS = {
+  SUMA:v=>v.reduce((t,x)=>t+x,0), RESTA:v=>v.slice(1).reduce((t,x)=>t-x, v[0]||0), PRODUCTO:v=>v.length ? v.reduce((t,x)=>t*x,1) : 0,
+  PROMEDIO:v=>{ if(!v.length) throw plError('#DIV/0'); return v.reduce((t,x)=>t+x,0)/v.length; },
+  MIN:v=>v.length ? Math.min(...v) : 0, MAX:v=>v.length ? Math.max(...v) : 0
+};
+Object.assign(PL_FUNCS, { SUM:PL_FUNCS.SUMA, AVERAGE:PL_FUNCS.PROMEDIO });
+// valorDe('A1') → { tipo:'n'|'t'|'v'|'e', ... }
+function plCalcular(expr, valorDe){
+  const s = expr.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/\$/g,'');
+  let i = 0, enFuncion = 0;
+  const salta = ()=>{ while(/\s/.test(s[i]||'')) i++; };
+  const come = ch=>{ salta(); if(s[i]===ch){ i++; return true; } return false; };
+  const lee = re=>{ salta(); const m = re.exec(s.slice(i)); if(!m) return null; i += m[0].length; return m; };
+  const celda = k=>{ const v = valorDe(k); if(v.tipo==='e') throw plError(v.t); if(v.tipo==='t') throw plError('#TEXTO'); return v.tipo==='n' ? v.n : 0; };
+  function suma(){ let a = mult(); for(;;){ if(come('+')) a += mult(); else if(come('-')) a -= mult(); else return a; } }
+  function mult(){
+    let a = signo();
+    for(;;){ if(come('*')) a *= signo(); else if(come('/')){ const d = signo(); if(d===0) throw plError('#DIV/0'); a /= d; } else return a; }
+  }
+  function signo(){ if(come('-')) return -signo(); if(come('+')) return signo(); return pot(); }
+  function pot(){ const a = base(); return come('^') ? Math.pow(a, signo()) : a; }
+  function base(){
+    let v, m;
+    if(come('(')){ v = suma(); if(!come(')')) throw plError('#ERROR'); }
+    else if((m = lee(/^([A-Z]{3,})\s*\(/))){
+      const f = PL_FUNCS[m[1]]; if(!f) throw plError('#ERROR');
+      enFuncion++; v = f(argumentos()); enFuncion--;
+    }
+    else if((m = lee(/^[A-Z]\d{1,3}(?![A-Z\d])/))) v = celda(m[0]);
+    else if((m = lee(enFuncion ? /^Q?\s*(\d+(?:\.\d*)?|\.\d+)/ : /^Q?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d*)?|\.\d+)/))) v = parseFloat(m[1].replace(/,/g,''));
+    else throw plError('#ERROR');
+    while(come('%')) v /= 100;
+    return v;
+  }
+  function argumentos(){
+    const vals = [];
+    if(come(')')) return vals;
+    do{
+      const r = lee(/^([A-Z])(\d{1,3})\s*:\s*([A-Z])(\d{1,3})/);
+      if(r){
+        const c1 = r[1].charCodeAt(0)-65, c2 = r[3].charCodeAt(0)-65, f1 = +r[2]-1, f2 = +r[4]-1;
+        for(let f=Math.min(f1,f2); f<=Math.max(f1,f2); f++) for(let c=Math.min(c1,c2); c<=Math.max(c1,c2); c++){
+          const v = valorDe(plClave(f,c));
+          if(v.tipo==='e') throw plError(v.t);
+          if(v.tipo==='n') vals.push(v.n);
+        }
+      } else vals.push(suma());
+    } while(come(',') || come(';'));
+    if(!come(')')) throw plError('#ERROR');
+    return vals;
+  }
+  const v = suma(); salta();
+  if(i < s.length) throw plError('#ERROR');
+  if(!Number.isFinite(v)) throw plError('#ERROR');
+  return Math.round(v*1e10)/1e10;
+}
+// Calcula toda la hoja; cada celda se calcula una sola vez y se detectan los círculos (A1 usa B1 y B1 usa A1).
+function plValores(b){
+  const listo = {}, abierto = new Set();
+  const valorDe = k=>{
+    if(listo[k]) return listo[k];
+    const t = String((b.celdas||{})[k]==null ? '' : b.celdas[k]).trim();
+    if(!t) return listo[k] = { tipo:'v' };
+    if(t[0]!=='='){ const x = plNumero(t); return listo[k] = x ? { tipo:'n', n:x.n, pct:x.pct } : { tipo:'t', t }; }
+    if(abierto.has(k)) return { tipo:'e', t:'#CÍRCULO' };
+    abierto.add(k);
+    let v;
+    try{ v = { tipo:'n', n:plCalcular(t.slice(1), valorDe), f:true, rango:/:|SUM/i.test(t) }; }
+    catch(e){ if(!e.pl) console.warn('Planeador', e); v = { tipo:'e', t:e.pl||'#ERROR' }; }
+    abierto.delete(k);
+    return listo[k] = v;
+  };
+  return valorDe;
+}
+function plTexto(v){
+  if(v.tipo==='v') return '';
+  if(v.tipo!=='n') return v.t;
+  if(v.pct) return (Math.round(v.n*1e4)/100).toLocaleString('es-GT') + '%';
+  const n = red2(v.n), ent = Number.isInteger(n);
+  return (n===0 ? 0 : n).toLocaleString('es-GT', { minimumFractionDigits:ent?0:2, maximumFractionDigits:2 });
+}
+const PL_ERR = { '#DIV/0':'No se puede dividir entre cero o entre una celda vacía.', '#TEXTO':'La cuenta usa una celda que tiene letras, no un número.', '#CÍRCULO':'La celda se usa a sí misma en la cuenta.', '#ERROR':'La cuenta está mal escrita. Ejemplo: =A1+B1 o =SUMA(A1:A5)' };
+
+// ----- Cambios, deshacer y copia en esta computadora -----
+function plEnsuciar(){
+  plSucio = true; plPintarEstado();
+  // En los espacios cifrados no se deja copia sin cifrar en la computadora.
+  if(!ESPACIO_LEGACY || ESPACIO_CIFRADO) return;
+  clearTimeout(plCopiaTimer);
+  plCopiaTimer = setTimeout(()=>{ if(P && plSucio && currentUser) try{ localStorage.setItem(PL_COPIA, JSON.stringify({ uid:currentUser.uid, P })); }catch(e){} }, 600);
+}
+function plOlvidarCopia(){ clearTimeout(plCopiaTimer); try{ localStorage.removeItem(PL_COPIA); }catch(e){} }
+function plCambio(){
+  const ahora = JSON.stringify(P.bloques); if(ahora===plBase) return;
+  plHist.push(plBase); if(plHist.length>60) plHist.shift();
+  plBase = ahora; plRehacer = []; plEnsuciar();
+}
+function plDeshacer(rehacer){
+  const de = rehacer ? plRehacer : plHist, a = rehacer ? plHist : plRehacer;
+  if(!P || !de.length) return;
+  a.push(plBase); plBase = de.pop(); P.bloques = JSON.parse(plBase);
+  if(plSel && !plBloque(plSel.b)) plSel = null;
+  plEd = null; plEnsuciar(); plRender();
+}
+window.addEventListener('beforeunload', e=>{ if(P && plSucio && P.bloques.length && !(ESPACIO_LEGACY && !ESPACIO_CIFRADO)){ e.preventDefault(); e.returnValue = ''; } });
+
+// ----- Borradores -----
+function plAbrirVista(){
+  if(!P){
+    let c = null;
+    if(ESPACIO_LEGACY && !ESPACIO_CIFRADO) try{ c = JSON.parse(localStorage.getItem(PL_COPIA)||'null'); }catch(e){}
+    if(c && c.uid===currentUser.uid && c.P && Array.isArray(c.P.bloques) && c.P.bloques.length){
+      plCargar(c.P); plSucio = true; plRender(); plPista('Recuperé lo último que no habías guardado.'); return;
+    }
+    plCargar(plVacio());
+  }
+  plRender();
+}
+function plCargar(d){
+  P = { id:d.id||null, nombre:d.nombre||'', bloques:JSON.parse(JSON.stringify(d.bloques||[])), aplicado:JSON.parse(JSON.stringify(d.aplicado||[])), creado:d.creado||null };
+  plBase = JSON.stringify(P.bloques); plHist = []; plRehacer = []; plSel = plEd = null; plSucio = false;
+}
+function plRecibir(lista){
+  plBorradores = lista.sort((a,b)=>(b.actualizado||0)-(a.actualizado||0));
+  if(!P || currentView!=='planeador') return;
+  const d = P.id && plBorradores.find(x=>x.id===P.id);
+  // Si se cambió en otra computadora y aquí no hay nada pendiente, se muestra lo nuevo.
+  const esc_ = document.activeElement && document.activeElement.closest('#view-planeador input, #view-planeador textarea');
+  if(d && !plSucio && !plEd && !plArrastre && !esc_ && (JSON.stringify(d.bloques||[])!==JSON.stringify(P.bloques) || (d.nombre||'')!==P.nombre || (d.aplicado||[]).length!==P.aplicado.length)
+     && !(JSON.stringify(plOrden(d.bloques||[]))===JSON.stringify(plOrden(P.bloques)) && (d.nombre||'')===P.nombre && (d.aplicado||[]).length===P.aplicado.length)){ plCargar(d); plRender(); }
+  else plPintarBarra();
+}
+// Firestore puede devolver las llaves en otro orden: se comparan ordenadas.
+function plOrden(v){
+  if(Array.isArray(v)) return v.map(plOrden);
+  if(v && typeof v==='object') return Object.fromEntries(Object.keys(v).sort().map(k=>[k, plOrden(v[k])]));
+  return v;
+}
+function plDatos(){ return { nombre:P.nombre.trim() || 'Plan sin nombre', bloques:P.bloques, aplicado:P.aplicado, creado:P.creado||Date.now(), actualizado:Date.now() }; }
+function plFijarId(){ if(!P.id) P.id = col('planeador').doc().id; if(!P.creado) P.creado = Date.now(); }
+function plGuardar(){
+  plTerminarEdicion();
+  if(!P.bloques.length && !P.nombre.trim() && !P.id){ plPista('Todavía no hay nada que guardar. Agrega un mini Excel o una nota.'); return; }
+  plFijarId();
+  const id = P.id, d = JSON.parse(JSON.stringify(plDatos()));
+  P.nombre = d.nombre; plSucio = false; plOlvidarCopia();
+  col('planeador').doc(id).set(d).catch(e=>{ if(P && P.id===id) plEnsuciar(); alert('No se pudo guardar el borrador: ' + e.message); });
+  plPintarBarra(); plPista('✓ Borrador guardado.');
+}
+function plSeguro(){ plTerminarEdicion(); return !plSucio || !P.bloques.length || confirm('Hay cambios sin guardar en este plan. ¿Seguir y perderlos?'); }
+function plNuevo(){ if(!plSeguro()) return; plOlvidarCopia(); plCargar(plVacio()); plRender(); }
+function plAbrir(id){
+  const d = plBorradores.find(x=>x.id===id); if(!d || !plSeguro()) return;
+  plOlvidarCopia(); plCargar(d); closeModal(); plRender();
+}
+function plBorrar(id){
+  const d = plBorradores.find(x=>x.id===id), nombre = d ? d.nombre : P.nombre;
+  if(!confirm(`¿Borrar el borrador "${nombre||'Plan sin nombre'}"? No se puede deshacer. Lo que ya pasaste a la app se queda.`)) return;
+  col('planeador').doc(id).delete().catch(e=>alert('No se pudo borrar: ' + e.message));
+  plBorradores = plBorradores.filter(x=>x.id!==id);
+  if(P && P.id===id){ plOlvidarCopia(); plCargar(plVacio()); plRender(); } else plPintarBarra();
+  if(document.getElementById('modalOverlay').classList.contains('active')) plListaBorradores();
+}
+function plListaBorradores(){
+  document.getElementById('modalTitle').textContent = 'Borradores';
+  document.getElementById('modalBody').innerHTML = plBorradores.length ? plBorradores.map(d=>{
+    const n = (d.bloques||[]).length, pas = (d.aplicado||[]).length;
+    return `<div class="pl-lista"><div><b>${esc(d.nombre)}</b><small>${new Date(d.actualizado||0).toLocaleDateString('es-GT',{ day:'numeric', month:'short', year:'numeric' })} · ${n} ${n===1?'cuadro':'cuadros'}${pas?' · ✓ ya pasado a la app':''}${P && P.id===d.id?' · abierto':''}</small></div>
+      <button class="btn btn-ghost btn-small" onclick="plAbrir('${esc(d.id)}')">Editar</button>
+      <button class="btn btn-ghost btn-small" onclick="plBorrar('${esc(d.id)}')" aria-label="Borrar ${esc(d.nombre)}">${IC.trash}</button></div>`; }).join('')
+    : `<div class="empty-state"><span class="ic">📝</span>Aún no tienes borradores guardados.</div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+// ----- Dibujar -----
+function plPista(t){ const e = document.getElementById('plPista'); if(e) e.textContent = t || ''; }
+function plPintarEstado(){
+  const e = document.getElementById('plEstado'); if(!e) return;
+  e.textContent = plSucio ? '● Cambios sin guardar' : P.id ? '✓ Guardado como borrador' : ''; e.classList.toggle('ojo', plSucio);
+}
+function plPintarBarra(){
+  const e = document.getElementById('plBarra'); if(!e || !P) return;
+  const foco = document.activeElement && document.activeElement.id==='plNombre'; if(foco){ plPintarEstado(); return; }
+  e.innerHTML = `<input class="pl-nombre" id="plNombre" maxlength="60" placeholder="Nombre del plan. Ej. Enero 2027" value="${esc(P.nombre)}" oninput="P.nombre=this.value; plEnsuciar()">
+    <button class="btn btn-ghost" onclick="plAgregar('hoja')">＋ Mini Excel</button>
+    <button class="btn btn-ghost" onclick="plAgregar('nota')">＋ Nota</button>
+    <button class="btn btn-ghost" onclick="plNuevo()">Hoja en blanco</button>
+    <button class="btn btn-ghost" onclick="plListaBorradores()">Borradores (${plBorradores.length})</button>
+    ${P.id ? `<button class="btn btn-ghost" onclick="plBorrar('${esc(P.id)}')" aria-label="Borrar este borrador" title="Borrar este borrador">${IC.trash}</button>` : ''}
+    ${P.aplicado.some(a=>!a.fijo) ? `<button class="btn btn-ghost" onclick="plDeshacerPase()">↩ Quitar de la app</button>` : ''}
+    <button class="btn btn-ghost" onclick="plGuardar()">Guardar borrador</button>
+    <button class="btn btn-primary" onclick="plAbrirPase()">Pasar a la app</button>`;
+  plPintarEstado();
+}
+function plAnchoCol(b, c){ return (b.anchos||{})[c] || PL_ANCHO; }
+function plMedida(b){
+  if(b.tipo==='nota') return { w:b.w, h:b.h };
+  let w = PL_NUM + 3; for(let c=0; c<b.cols; c++) w += plAnchoCol(b,c);
+  return { w, h: PL_CAB + 25 + b.filas*PL_FILA + 3 };
+}
+function plTablaHTML(b){
+  const val = plValores(b); let h = `<table style="width:${plMedida(b).w-3}px"><colgroup><col style="width:${PL_NUM}px">`;
+  for(let c=0; c<b.cols; c++) h += `<col style="width:${plAnchoCol(b,c)}px">`;
+  h += '</colgroup><tr><th></th>';
+  for(let c=0; c<b.cols; c++) h += `<th data-hc="${c}">${plLetra(c)}<span class="pl-ancho" data-col="${c}"></span></th>`;
+  h += '</tr>';
+  for(let r=0; r<b.filas; r++){
+    h += `<tr><th data-hr="${r}">${r+1}</th>`;
+    for(let c=0; c<b.cols; c++){
+      const v = val(plClave(r,c)), t = plTexto(v);
+      h += `<td data-r="${r}" data-c="${c}" class="${v.tipo==='n'?'n':v.tipo==='e'?'e':''}${v.f?' f':''}"${t.length>10?` title="${esc(t)}"`:''}>${esc(t)}</td>`;
+    }
+    h += '</tr>';
+  }
+  return h + '</table>';
+}
+function plBloqueHTML(b){
+  const m = plMedida(b), hoja = b.tipo==='hoja', color = PL_COLORES[(b.color||0)%PL_COLORES.length];
+  return `<div class="pl-bloque ${hoja?'':'pl-nota'}" data-b="${esc(b.id)}" style="left:${b.x}px; top:${b.y}px; width:${m.w}px; height:${m.h}px;${hoja?'':` background:${color};`}">
+    <div class="pl-cab"><input maxlength="60" value="${esc(b.titulo||'')}" placeholder="${hoja?'Título. Ej. Gastos de enero':'Nota'}" data-titulo aria-label="Título">
+      ${hoja?'':`<button data-acc="color" title="Cambiar color" aria-label="Cambiar color">🎨</button>`}
+      <button data-acc="copiar" title="Duplicar" aria-label="Duplicar">${ic('copiar',15)}</button>
+      <button data-acc="quitar" title="Quitar" aria-label="Quitar">${IC.trash}</button></div>
+    ${hoja ? `<div class="pl-hoja" tabindex="0">${plTablaHTML(b)}</div>` : `<textarea class="pl-nota-txt" placeholder="Escribe lo que quieras…">${esc(b.texto||'')}</textarea>`}
+    <div class="pl-esq" title="Arrastra para cambiar el tamaño"></div></div>`;
+}
+function plEl(id){ return document.querySelector(`#plLienzo .pl-bloque[data-b="${id}"]`); }
+function plAjustarLienzo(){
+  const l = document.getElementById('plLienzo'); let w = 0, h = 0;
+  P.bloques.forEach(b=>{ const m = plMedida(b); w = Math.max(w, b.x+m.w); h = Math.max(h, b.y+m.h); });
+  l.style.width = w ? (w+60)+'px' : ''; l.style.height = h ? (h+60)+'px' : '';
+}
+function plRender(){
+  if(!P) return;
+  plPintarBarra();
+  document.getElementById('plLienzo').innerHTML = P.bloques.length ? P.bloques.map(plBloqueHTML).join('')
+    : `<div class="pl-vacio"><b>Tu hoja está en blanco</b>Aquí planeas con calma. Nada cambia en la app hasta que tú lo pases.
+       <div style="display:flex; gap:10px;"><button class="btn btn-primary" onclick="plAgregar('hoja')">＋ Mini Excel</button><button class="btn btn-ghost" onclick="plAgregar('nota')">＋ Nota</button></div></div>`;
+  plAjustarLienzo(); plPintarSel();
+}
+function plPintarHoja(b){
+  const e = plEl(b.id); if(!e) return;
+  const m = plMedida(b); e.style.width = m.w+'px'; e.style.height = m.h+'px';
+  e.querySelector('.pl-hoja').innerHTML = plTablaHTML(b);
+  plAjustarLienzo(); plPintarSel();
+}
+function plRango(){ const s = plSel; return { r1:Math.min(s.r1,s.r2), r2:Math.max(s.r1,s.r2), c1:Math.min(s.c1,s.c2), c2:Math.max(s.c1,s.c2) }; }
+function plPintarSel(){
+  document.querySelectorAll('#plLienzo .sel, #plLienzo .act, #plLienzo th.on').forEach(x=>x.classList.remove('sel','act','on'));
+  const ref = document.getElementById('plRef'), fx = document.getElementById('plFx');
+  const b = plSel && plBloque(plSel.b), e = b && plEl(b.id);
+  if(!e){ ref.textContent = '–'; if(!plEd) fx.value = ''; fx.disabled = true; return; }
+  fx.disabled = false;
+  const g = plRango(), varias = g.r1!==g.r2 || g.c1!==g.c2, val = plValores(b), nums = [];
+  for(let r=g.r1; r<=g.r2; r++) for(let c=g.c1; c<=g.c2; c++){
+    const td = e.querySelector(`td[data-r="${r}"][data-c="${c}"]`); if(!td) continue;
+    if(varias) td.classList.add('sel');
+    if(r===plSel.r1 && c===plSel.c1) td.classList.add('act');
+    const v = val(plClave(r,c)); if(v.tipo==='n') nums.push(v.n);
+  }
+  e.querySelectorAll('th[data-hc]').forEach(t=>t.classList.toggle('on', +t.dataset.hc>=g.c1 && +t.dataset.hc<=g.c2));
+  e.querySelectorAll('th[data-hr]').forEach(t=>t.classList.toggle('on', +t.dataset.hr>=g.r1 && +t.dataset.hr<=g.r2));
+  ref.textContent = varias ? plClave(g.r1,g.c1)+':'+plClave(g.r2,g.c2) : plClave(plSel.r1,plSel.c1);
+  if(!plEd) fx.value = (b.celdas||{})[plClave(plSel.r1,plSel.c1)] || '';
+  const uno = val(plClave(plSel.r1,plSel.c1));
+  if(varias) plPista(nums.length ? `Suma: ${plTexto({tipo:'n',n:nums.reduce((t,x)=>t+x,0)})} · Promedio: ${plTexto({tipo:'n',n:nums.reduce((t,x)=>t+x,0)/nums.length})} · Toca + − × ÷ para escribir el resultado.` : '');
+  else plPista(uno.tipo==='e' ? PL_ERR[uno.t] : '');
+}
+
+// ----- Cuadros: agregar, duplicar, quitar -----
+function plLugar(w, h){
+  const ancho = Math.max(document.getElementById('plTablero').clientWidth, w+48);
+  for(let y=24; y<6000; y+=24) for(let x=24; x+w+16<=ancho; x+=24)
+    if(!P.bloques.some(b=>{ const m = plMedida(b); return x < b.x+m.w+16 && x+w+16 > b.x && y < b.y+m.h+16 && y+h+16 > b.y; })) return { x, y };
+  return { x:24, y:24 };
+}
+function plPoner(b){
+  const m = plMedida(b); Object.assign(b, plLugar(m.w, m.h));
+  P.bloques.push(b); plCambio();
+  plSel = b.tipo==='hoja' ? { b:b.id, r1:0, c1:0, r2:0, c2:0 } : plSel;
+  plRender();
+  const e = plEl(b.id); e.scrollIntoView({ block:'nearest', inline:'nearest' });
+  e.querySelector(b.tipo==='hoja' ? '.pl-hoja' : 'textarea').focus({ preventScroll:true });
+}
+function plAgregar(tipo){
+  plTerminarEdicion();
+  plPoner(tipo==='hoja' ? { id:plNuevoId(), tipo, titulo:'', x:0, y:0, filas:8, cols:4, anchos:{}, celdas:{} }
+    : { id:plNuevoId(), tipo, titulo:'', x:0, y:0, w:240, h:200, color:P.bloques.filter(b=>b.tipo==='nota').length%PL_COLORES.length, texto:'' });
+}
+function plUltimaUsada(b){
+  let f = 0, c = 0;
+  Object.keys(b.celdas||{}).forEach(k=>{ f = Math.max(f, +k.slice(1)); c = Math.max(c, k.charCodeAt(0)-64); });
+  return { f, c };
+}
+
+// ----- Celdas: escribir -----
+function plPonerCelda(b, r, c, t){
+  const k = plClave(r,c); t = String(t==null?'':t).replace(/[\r\n]+/g,' ');
+  if(!b.celdas) b.celdas = {};
+  if(t.trim()==='') delete b.celdas[k]; else b.celdas[k] = t.trim().slice(0,500);
+}
+function plEditar(inicial, desdeFx){
+  const b = plSel && plBloque(plSel.b); if(!b || plEd) return;
+  const r = plSel.r1, c = plSel.c1, previo = (b.celdas||{})[plClave(r,c)] || '';
+  plSel.r2 = r; plSel.c2 = c; plPintarSel();
+  if(desdeFx){ plEd = { b:b.id, r, c, el:document.getElementById('plFx') }; return; }
+  const td = plEl(b.id).querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+  td.classList.add('edit'); td.innerHTML = '<input autocomplete="off" spellcheck="false" aria-label="Celda">';
+  const el = td.firstChild; el.value = inicial!=null ? inicial : previo;
+  plEd = { b:b.id, r, c, el };
+  document.getElementById('plFx').value = el.value;
+  el.focus({ preventScroll:true }); el.setSelectionRange(el.value.length, el.value.length);
+}
+function plTerminarEdicion(cancelar){
+  const ed = plEd; if(!ed) return; plEd = null;
+  const b = plBloque(ed.b); if(!b) return;
+  if(!cancelar){ plPonerCelda(b, ed.r, ed.c, ed.el.value); plCambio(); }
+  if(ed.el.id==='plFx') ed.el.blur();
+  plPintarHoja(b);
+}
+function plFoco(){ const e = plSel && plEl(plSel.b); if(e) e.querySelector('.pl-hoja').focus({ preventScroll:true }); }
+function plMover(dr, dc, extender){
+  const b = plBloque(plSel.b), lim = (v,m)=>Math.max(0, Math.min(m-1, v));
+  if(extender){ plSel.r2 = lim(plSel.r2+dr, b.filas); plSel.c2 = lim(plSel.c2+dc, b.cols); }
+  else {
+    // Enter o Tab en la orilla agrega otra fila, como en Excel.
+    if(dr===1 && plSel.r1===b.filas-1 && b.filas<PL_MAXF && (b.celdas||{})[plClave(plSel.r1, plSel.c1)]){ b.filas++; plCambio(); plPintarHoja(b); }
+    plSel.r1 = plSel.r2 = lim(plSel.r1+dr, b.filas); plSel.c1 = plSel.c2 = lim(plSel.c1+dc, b.cols);
+  }
+  plPintarSel();
+}
+// ¿Se está escribiendo una fórmula y aquí cabe una celda? Entonces tocar otra celda la agrega a la cuenta.
+function plAceptaRef(){
+  if(!plEd || plEd.el.value[0]!=='=') return false;
+  if(plEd.ins) return true;
+  return /[=+\-*\/×÷^(,;:]\s*$/.test(plEd.el.value.slice(0, plEd.el.selectionStart));
+}
+function plInsertarRef(txt, nueva){
+  const el = plEd.el;
+  if(nueva || !plEd.ins) plEd.ins = { a:el.selectionStart, b:el.selectionEnd };
+  const { a, b } = plEd.ins;
+  el.value = el.value.slice(0,a) + txt + el.value.slice(b);
+  plEd.ins = { a, b:a+txt.length }; el.setSelectionRange(a+txt.length, a+txt.length);
+  plEspejo();
+}
+function plEspejo(){ if(plEd && plEd.el.id!=='plFx') document.getElementById('plFx').value = plEd.el.value; }
+
+// ----- Botones + − × ÷ % -----
+const PL_NOMBRE_OP = { '+':'SUMA', '-':'RESTA', '*':'PRODUCTO' };
+function plOperar(op){
+  if(plEd){   // escribiendo: agrega el signo
+    const el = plEd.el, a = el.selectionStart, z = el.selectionEnd, vacia = !el.value.trim();
+    const pre = (el.value && el.value[0]!=='=' && plNumero(el.value) && op!=='%') || (vacia && op!=='%') ? '=' : '';
+    el.value = pre + (vacia ? '' : el.value.slice(0,a) + op + el.value.slice(z));
+    const p = vacia ? el.value.length : a + pre.length + 1; el.setSelectionRange(p,p); plEd.ins = null; plEspejo();
+    return;
+  }
+  const b = plSel && plBloque(plSel.b); if(!b){ plPista('Primero elige las celdas de un mini Excel.'); return; }
+  const g = plRango(), val = plValores(b), key = plClave(plSel.r1, plSel.c1);
+  if(g.r1===g.r2 && g.c1===g.c2){
+    const v = val(key), t = (b.celdas||{})[key] || '';
+    if(op==='%'){ plPista('Escribe el porcentaje así: 15%. Para sacar el 15% de A1: =A1*15%'); return; }
+    if(v.tipo==='v'){
+      // Celda vacía: con + suma los números de arriba (o de la izquierda), con lo demás empieza la cuenta.
+      if(op==='+'){
+        let r = g.r1; while(r>0 && val(plClave(r-1,g.c1)).tipo==='n') r--;
+        let c = g.c1; if(r===g.r1) while(c>0 && val(plClave(g.r1,c-1)).tipo==='n') c--;
+        if(r<g.r1 || c<g.c1){
+          const de = r<g.r1 ? plClave(r,g.c1)+':'+plClave(g.r1-1,g.c1) : plClave(g.r1,c)+':'+plClave(g.r1,g.c1-1);
+          plPonerCelda(b, g.r1, g.c1, `=SUMA(${de})`); plCambio(); plPintarHoja(b); return;
+        }
+      }
+      plEditar('='); plPista('Toca una celda, escribe el signo y toca otra. Ejemplo: =A1+B1'); return;
+    }
+    if(v.tipo==='n'){ plEditar(t[0]==='=' ? t+op : '='+t+op); return; }
+    plPista('Esa celda tiene letras. Elige celdas con números.'); return;
+  }
+  if(op==='%'){ plPista('Para sacar un porcentaje escribe, por ejemplo: =A1*15%'); return; }
+  // Varias celdas: + trabaja por columna (resultado abajo). − × ÷ con varias columnas trabajan por fila (resultado a la derecha).
+  const porFila = g.r1===g.r2 || (g.c1!==g.c2 && op!=='+');
+  const grupos = [];
+  for(let i = porFila?g.r1:g.c1; i <= (porFila?g.r2:g.c2); i++){
+    const ks = [];
+    for(let j = porFila?g.c1:g.r1; j <= (porFila?g.c2:g.r2); j++){ const k = porFila ? plClave(i,j) : plClave(j,i); if(val(k).tipo==='n') ks.push({ k, j }); }
+    if(ks.length>1 || (op==='+' && ks.length)) grupos.push({ i, ks });
+  }
+  if(!grupos.length){ plPista('Elige al menos dos celdas con números.'); return; }
+  const dest = porFila ? g.c2+1 : g.r2+1;
+  if(dest >= (porFila?PL_MAXC:PL_MAXF)){ plPista('Ya no hay espacio para el resultado.'); return; }
+  const lugar = i=>porFila ? [i,dest] : [dest,i];
+  const ocupada = grupos.map(x=>plClave(...lugar(x.i))).find(k=>(b.celdas||{})[k]);
+  if(ocupada){ plPista(`El resultado iría en ${ocupada}, pero ya tiene algo. Deja esa celda vacía o escribe la cuenta en otra.`); return; }
+  if(porFila) b.cols = Math.max(b.cols, dest+1); else b.filas = Math.max(b.filas, dest+1);
+  grupos.forEach(({ i, ks })=>{
+    const seguidas = ks.length>2 && ks[ks.length-1].j-ks[0].j===ks.length-1;
+    const f = op==='+' && (g.r1!==g.r2 || g.c1!==g.c2) && ks.length>1 ? `=SUMA(${ks[0].k}:${ks[ks.length-1].k})`
+      : seguidas && PL_NOMBRE_OP[op] ? `=${PL_NOMBRE_OP[op]}(${ks[0].k}:${ks[ks.length-1].k})` : '=' + ks.map(x=>x.k).join(op);
+    plPonerCelda(b, ...lugar(i), f);
+  });
+  const [r,c] = lugar(grupos[0].i); plSel = { b:b.id, r1:r, c1:c, r2:r, c2:c };
+  plCambio(); plPintarHoja(b); plFoco();
+}
+
+// ----- Ratón y teclado -----
+(function plEventos(){
+  const vista = document.getElementById('view-planeador'), lienzo = document.getElementById('plLienzo'), fx = document.getElementById('plFx');
+  const bloqueDe = t=>{ const e = t.closest && t.closest('.pl-bloque'); return e ? plBloque(e.dataset.b) : null; };
+  let marcando = null;   // 'sel' o 'ref' mientras se arrastra sobre celdas
+  lienzo.addEventListener('mousedown', e=>{
+    const td = e.target.closest('td[data-r]');
+    if(!td || e.button!==0){ if(!e.target.closest('.pl-bloque')){ plTerminarEdicion(); plSel = null; plPintarSel(); } return; }
+    if(plEd && plEd.el===e.target) return;
+    const b = bloqueDe(td), r = +td.dataset.r, c = +td.dataset.c;
+    e.preventDefault();
+    if(plEd && plEd.b===b.id && plAceptaRef()){ marcando = { m:'ref', r, c }; plInsertarRef(plClave(r,c)); return; }
+    plTerminarEdicion();
+    if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
+    if(e.shiftKey && plSel && plSel.b===b.id){ plSel.r2 = r; plSel.c2 = c; } else plSel = { b:b.id, r1:r, c1:c, r2:r, c2:c };
+    marcando = { m:'sel', b:b.id }; plPintarSel(); plFoco();
+  });
+  lienzo.addEventListener('mouseover', e=>{
+    if(!marcando) return;
+    const td = e.target.closest('td[data-r]'); if(!td) return;
+    const b = bloqueDe(td), r = +td.dataset.r, c = +td.dataset.c;
+    if(marcando.m==='sel'){ if(plSel && b.id===plSel.b){ plSel.r2 = r; plSel.c2 = c; plPintarSel(); } }
+    else if(plEd && b.id===plEd.b){ const x = marcando; plInsertarRef(x.r===r && x.c===c ? plClave(r,c) : plClave(Math.min(x.r,r),Math.min(x.c,c))+':'+plClave(Math.max(x.r,r),Math.max(x.c,c))); }
+  });
+  window.addEventListener('mouseup', ()=>{ marcando = null; });
+  lienzo.addEventListener('dblclick', e=>{ if(e.target.closest('td[data-r]') && !plEd) plEditar(); });
+
+  // Mover cuadros, cambiarles el tamaño y ensanchar columnas
+  lienzo.addEventListener('pointerdown', e=>{
+    const b = bloqueDe(e.target); if(!b || e.button!==0) return;
+    const el = plEl(b.id), base = { b, el, px:e.clientX, py:e.clientY, id:e.pointerId };
+    if(e.target.closest('.pl-esq')) plArrastre = { ...base, m:'tam', w:b.w, h:b.h, filas:b.filas, cols:b.cols, min:b.tipo==='hoja' ? plUltimaUsada(b) : null };
+    else if(e.target.closest('.pl-ancho')) plArrastre = { ...base, m:'col', c:+e.target.dataset.col, w:plAnchoCol(b, +e.target.dataset.col) };
+    else if(e.target.closest('.pl-cab') && !e.target.closest('button, input')) plArrastre = { ...base, m:'mover', x:b.x, y:b.y };
+    else return;
+    e.preventDefault(); plTerminarEdicion(); el.style.zIndex = 5;
+  });
+  window.addEventListener('pointermove', e=>{
+    const a = plArrastre; if(!a || e.pointerId!==a.id) return;
+    const dx = e.clientX-a.px, dy = e.clientY-a.py, b = a.b;
+    if(a.m==='mover'){ b.x = Math.max(0, Math.round((a.x+dx)/8)*8); b.y = Math.max(0, Math.round((a.y+dy)/8)*8); a.el.style.left = b.x+'px'; a.el.style.top = b.y+'px'; }
+    else if(a.m==='col'){ b.anchos = { ...(b.anchos||{}), [a.c]:Math.max(48, Math.min(480, Math.round(a.w+dx))) }; plPintarHoja(b); }
+    else if(b.tipo==='nota'){ b.w = Math.max(160, Math.round(a.w+dx)); b.h = Math.max(110, Math.round(a.h+dy)); a.el.style.width = b.w+'px'; a.el.style.height = b.h+'px'; }
+    else {
+      // El mini Excel crece o se achica por filas y columnas; nunca esconde celdas con datos.
+      const cols = Math.max(1, a.min.c, Math.min(PL_MAXC, a.cols+Math.round(dx/PL_ANCHO))), filas = Math.max(1, a.min.f, Math.min(PL_MAXF, a.filas+Math.round(dy/PL_FILA)));
+      if(cols!==b.cols || filas!==b.filas){
+        b.cols = cols; b.filas = filas;
+        if(plSel && plSel.b===b.id){ ['r1','r2'].forEach(k=>plSel[k]=Math.min(plSel[k],filas-1)); ['c1','c2'].forEach(k=>plSel[k]=Math.min(plSel[k],cols-1)); }
+        plPintarHoja(b);
+      }
+      plPista(`${cols} ${cols===1?'columna':'columnas'} × ${filas} ${filas===1?'fila':'filas'}`);
+    }
+  });
+  const soltar = ()=>{ const a = plArrastre; if(!a) return; plArrastre = null; a.el.style.zIndex = ''; if(P){ plAjustarLienzo(); plCambio(); } };
+  window.addEventListener('pointerup', soltar); window.addEventListener('pointercancel', soltar);
+
+  lienzo.addEventListener('click', e=>{
+    const bt = e.target.closest('button[data-acc]'); if(!bt) return;
+    plTerminarEdicion();
+    const b = bloqueDe(bt), acc = bt.dataset.acc;
+    if(acc==='color'){ b.color = ((b.color||0)+1)%PL_COLORES.length; plCambio(); plRender(); }
+    if(acc==='copiar') plPoner({ ...JSON.parse(JSON.stringify(b)), id:plNuevoId() });
+    if(acc==='quitar'){ P.bloques = P.bloques.filter(x=>x!==b); if(plSel && plSel.b===b.id) plSel = null; plCambio(); plRender(); plPista('Cuadro quitado. Con Ctrl+Z lo regresas.'); }
+  });
+  lienzo.addEventListener('input', e=>{
+    if(plEd && e.target===plEd.el){ plEd.ins = null; plEspejo(); return; }
+    const b = bloqueDe(e.target); if(!b) return;
+    if(e.target.dataset.titulo!==undefined) b.titulo = e.target.value;
+    else if(e.target.matches('textarea')) b.texto = e.target.value;
+    else return;
+    plEnsuciar();
+  });
+  lienzo.addEventListener('change', e=>{ if(!plEd) plCambio(); });
+  lienzo.addEventListener('focusout', e=>{ if(plEd && e.target===plEd.el) plTerminarEdicion(); });
+  fx.addEventListener('focus', ()=>{ if(plSel && !plEd) plEditar(null, true); });
+  fx.addEventListener('blur', ()=>{ if(plEd && plEd.el===fx) plTerminarEdicion(); });
+  fx.addEventListener('input', ()=>{ if(plEd) plEd.ins = null; });
+  vista.querySelectorAll('.pl-op').forEach(o=>{ o.addEventListener('mousedown', e=>e.preventDefault()); o.addEventListener('click', ()=>plOperar(o.dataset.op)); });
+
+  const FLECHA = { ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1] };
+  document.addEventListener('keydown', e=>{
+    if(currentView!=='planeador' || !P || document.getElementById('modalOverlay').classList.contains('active')) return;
+    const ctrl = e.ctrlKey || e.metaKey, k = e.key;
+    if(ctrl && k.toLowerCase()==='s'){ e.preventDefault(); plGuardar(); return; }
+    if(plEd && e.target===plEd.el){
+      if(k==='Enter' || k==='Tab'){ e.preventDefault(); const s = e.shiftKey ? -1 : 1; plTerminarEdicion(); plMover(k==='Enter'?s:0, k==='Tab'?s:0); plFoco(); }
+      else if(k==='Escape'){ e.preventDefault(); plTerminarEdicion(true); plFoco(); }
+      return;
+    }
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if(ctrl && k.toLowerCase()==='z'){ e.preventDefault(); plDeshacer(e.shiftKey); plFoco(); return; }
+    if(ctrl && k.toLowerCase()==='y'){ e.preventDefault(); plDeshacer(true); plFoco(); return; }
+    if(!plSel || !e.target.closest('.pl-hoja')) return;
+    if(FLECHA[k]){ e.preventDefault(); plMover(...FLECHA[k], e.shiftKey); }
+    else if(k==='Tab'){ e.preventDefault(); plMover(0, e.shiftKey?-1:1); }
+    else if(k==='Enter' || k==='F2'){ e.preventDefault(); plEditar(); }
+    else if(k==='Delete' || k==='Backspace'){ e.preventDefault(); plVaciarSel(); }
+    else if(!ctrl && !e.altKey && k.length===1){ e.preventDefault(); plEditar(k); }
+  });
+  function plVaciarSel(){
+    const b = plBloque(plSel.b), g = plRango();
+    for(let r=g.r1; r<=g.r2; r++) for(let c=g.c1; c<=g.c2; c++) plPonerCelda(b, r, c, '');
+    plCambio(); plPintarHoja(b);
+  }
+  // Copiar y pegar, también desde y hacia Excel o Google Sheets
+  const enHoja = e=>currentView==='planeador' && plSel && !plEd && document.activeElement && document.activeElement.classList.contains('pl-hoja');
+  const copiar = e=>{
+    if(!enHoja(e)) return false;
+    const b = plBloque(plSel.b), g = plRango(), filas = [];
+    for(let r=g.r1; r<=g.r2; r++){ const f = []; for(let c=g.c1; c<=g.c2; c++) f.push((b.celdas||{})[plClave(r,c)]||''); filas.push(f.join('\t')); }
+    e.clipboardData.setData('text/plain', filas.join('\n')); e.preventDefault(); return true;
+  };
+  document.addEventListener('copy', copiar);
+  document.addEventListener('cut', e=>{ if(copiar(e)) plVaciarSel(); });
+  document.addEventListener('paste', e=>{
+    if(!enHoja(e)) return; e.preventDefault();
+    const b = plBloque(plSel.b), g = plRango();
+    const filas = (e.clipboardData.getData('text/plain')||'').replace(/\r/g,'').replace(/\n$/,'').split('\n').map(f=>f.split('\t'));
+    let fuera = false;
+    filas.forEach((f,i)=>f.forEach((t,j)=>{
+      const r = g.r1+i, c = g.c1+j; if(r>=PL_MAXF || c>=PL_MAXC){ fuera = true; return; }
+      b.filas = Math.max(b.filas, r+1); b.cols = Math.max(b.cols, c+1); plPonerCelda(b, r, c, t);
+    }));
+    plCambio(); plPintarHoja(b); if(fuera) plPista(`No cupo todo: el máximo es ${PL_MAXC} columnas y ${PL_MAXF} filas.`);
+  });
+  // Si la ventana se hace angosta, el Planeador no cabe: vuelve a Visual sin perder nada.
+  try{ window.matchMedia('(min-width:1024px)').addEventListener('change', m=>{ if(!m.matches && currentView==='planeador'){ plTerminarEdicion(); switchView('visual'); } }); }catch(e){}
+})();
+
+// ----- Pasar a la app -----
+const PL_DESTINOS = [['plan','🗓️ Plan del mes'],['sub','🔁 Suscripción'],['meta','🎯 Meta'],['deuda','🤝 Deuda'],['gasto','💸 Gasto ya hecho'],['tarjeta','💳 Compra con tarjeta ya hecha'],['ingreso','💰 Ingreso ya recibido'],['ahorro','🐷 Ahorro ya apartado'],['nota','📝 Nota']];
+const PL_COLECCION = { plan:'planificacion', sub:'suscripciones', meta:'metas', deuda:'deudas', gasto:'gastos', tarjeta:'tarjeta_gastos', ingreso:'ingresos', ahorro:'ahorros', nota:'notas' };
+const PL_RESUMEN = /\b(total|totales|subtotal|suma|resta|sobra|sobrante|queda|quedan|libre|diferencia|disponible|promedio)\b/;
+// "Gastos de enero 2027" → enero 2027. Sin año, el próximo enero que venga. Sin mes, el mes actual.
+function plMesDe(texto){
+  const t = ocrQuitarAcentos(texto).toLowerCase(), hoy = new Date();
+  const mes = MESES.findIndex(m=>new RegExp('\\b'+m.toLowerCase()+'\\b').test(t)), a = t.match(/\b(20\d\d)\b/);
+  if(mes<0) return { mes:hoy.getMonth(), anio:hoy.getFullYear() };
+  return { mes, anio: a ? +a[1] : hoy.getFullYear() + (mes<hoy.getMonth() ? 1 : 0) };
+}
+function plClaveItem(texto, monto){ return ocrQuitarAcentos(texto).toLowerCase().trim() + '|' + (monto==null ? '' : red2(monto)); }
+function plLeerPlan(){
+  const ya = new Set(P.aplicado.flatMap(a=>a.items.map(i=>i.clave))), lista = [];
+  const quienDe = ts=>cuentas.find(c=>ts.some(t=>ocrQuitarAcentos(t).toLowerCase().trim()===ocrQuitarAcentos(c.nombre).toLowerCase().trim()));
+  const nuevo = (texto, monto, extra)=>{
+    const clave = plClaveItem(texto, monto);
+    lista.push({ concepto:texto.slice(0,200), monto, dest:'plan', quien:(cuentaPorId(ultimaCuenta())||cuentas[0]).id, fecha:hoyISO(), dia:1, meses:6, tipoDeuda:'Debemos', cat:null, catIng:'', clave, ya:ya.has(clave), ...extra, on: !ya.has(clave) && extra.on });
+  };
+  P.bloques.forEach(b=>{
+    if(b.tipo==='nota'){
+      const t = (b.texto||'').trim(); if(t) nuevo([(b.titulo||'').trim(), t].filter(Boolean).join(': '), null, { dest:'nota', on:false, notaLarga:t.length>180 ? [(b.titulo||'').trim(), t].filter(Boolean).join(': ') : null, ...plMesDe('') });
+      return;
+    }
+    const val = plValores(b), cuando = plMesDe((b.titulo||'') + ' ' + P.nombre);
+    for(let r=0; r<b.filas; r++){
+      const textos = []; let v = null;
+      for(let c=0; c<b.cols; c++){ const x = val(plClave(r,c)); if(x.tipo==='t') textos.push(x.t); else if(x.tipo==='n' && !x.pct) v = x; }
+      const monto = v ? red2(Math.abs(v.n)) : 0; if(!textos.length || !monto) continue;
+      const cta = quienDe(textos), concepto = textos.find(t=>!cta || ocrQuitarAcentos(t).toLowerCase().trim()!==ocrQuitarAcentos(cta.nombre).toLowerCase().trim()) || textos[0];
+      const claro = ocrQuitarAcentos(textos.join(' ')).toLowerCase(), esIng = /\b(salario|sueldo|quincena|planilla|nomina|ingreso|ingresos|aguinaldo|bono)\b/.test(claro);
+      const resumen = PL_RESUMEN.test(claro) || (v.f && v.rango);
+      nuevo(concepto, monto, { dest:esIng?'ingreso':'plan', on:!esIng && !resumen, resumen, ...cuando, ...(cta ? { quien:cta.id } : {}),
+        cat:ocrSugerirCategoria(concepto, gastos), catIng:/\b(salario|sueldo|quincena|planilla|nomina)\b/.test(claro) ? CAT_SALARIO : '' });
+    }
+  });
+  return lista;
+}
+function plAbrirPase(){
+  plTerminarEdicion();
+  plAp = plLeerPlan();
+  if(!plAp.length){ plPista('Para pasar algo a la app, escribe en una fila el nombre y el monto. Ejemplo: Renta | 2200'); return; }
+  document.getElementById('modalTitle').textContent = 'Pasar a la app';
+  document.querySelector('#modalOverlay .modal').classList.add('pl-ancha');
+  plPintarPase();
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function plApSet(i, campo, v, pintar){
+  const x = plAp[i]; x[campo] = v;
+  if(campo==='dest' && v!=='gasto' && v!=='sub' && v!=='deuda' && v!=='tarjeta' && x.quien==='dividido') x.quien = cuentas[0].id;
+  if(pintar) plPintarPase(); else plPintarBotonPase();
+}
+function plApTodos(campo, v){
+  if(!v) return;
+  plAp.forEach(x=>{ if(campo==='mes'){ const [a,m] = v.split('-'); x.anio = +a; x.mes = +m; } else if(campo==='dest'){ if(x.dest!=='nota' && x.dest!=='ingreso') x.dest = v; } else x.quien = v; });
+  plPintarPase();
+}
+function plOpcionesMes(sel){
+  const hoy = new Date(), op = []; let hay = false;
+  for(let i=0; i<24; i++){ const d = new Date(hoy.getFullYear(), hoy.getMonth()+i, 1), v = d.getFullYear()+'-'+d.getMonth(); if(v===sel) hay = true; op.push([v, MESES[d.getMonth()]+' '+d.getFullYear()]); }
+  if(sel && !hay){ const [a,m] = sel.split('-'); op.unshift([sel, MESES[+m]+' '+a]); }
+  return op.map(([v,t])=>`<option value="${v}" ${v===sel?'selected':''}>${t}</option>`).join('');
+}
+function plPintarBotonPase(){ const b = document.getElementById('plPasar'), n = plAp.filter(x=>x.on).length; if(b){ b.disabled = !n; b.textContent = n ? `Agregar ${n} a la app` : 'Marca lo que quieres agregar'; } }
+function plPintarPase(){
+  const fila = (x,i)=>{
+    const set = (campo, pintar)=>`onchange="plApSet(${i},'${campo}',this.value${pintar?',true':''})"`;
+    const divide = ['gasto','sub','deuda','tarjeta'].includes(x.dest) && cuentas.length>1;
+    const quien = `<select aria-label="Cuenta" ${set('quien')}>${cuentas.map(c=>`<option value="${c.id}" ${x.quien===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}${divide?`<option value="dividido" ${x.quien==='dividido'?'selected':''}>➗ Partes iguales</option>`:''}</select>`;
+    const cat = `<select aria-label="Categoría" ${set('cat')}>${opcionesCategoria(CATEGORIAS, plCat(x))}</select>`;
+    const fecha = `<input type="date" aria-label="Fecha" max="${hoyISO()}" value="${esc(x.fecha)}" ${set('fecha')}>`;
+    const mas = { plan: quien + `<select aria-label="Mes" onchange="plApMes(${i}, this.value)">${plOpcionesMes(x.anio+'-'+x.mes)}</select>` + cat,
+      gasto: quien+fecha+cat, tarjeta: quien+fecha+cat,
+      ingreso: quien+fecha+`<select aria-label="Qué es" ${set('catIng')}><option value="">Elige qué es…</option>${opcionesCategoria(CATEGORIAS_INGRESO, x.catIng||null).replace(x.catIng?'':/ selected/g,'')}</select>`,
+      sub: quien+`<select aria-label="Día de cobro" ${set('dia')}>${Array.from({length:31},(_,d)=>`<option value="${d+1}" ${+x.dia===d+1?'selected':''}>Se cobra el ${d+1}</option>`).join('')}</select>`+cat,
+      deuda: `<select aria-label="Tipo de deuda" ${set('tipoDeuda')}><option value="Debemos" ${x.tipoDeuda==='Debemos'?'selected':''}>Nosotros debemos</option><option value="NosDeben" ${x.tipoDeuda==='NosDeben'?'selected':''}>A nosotros nos deben</option></select>`+quien+cat,
+      meta: `<select aria-label="Plazo" ${set('meses')}>${Array.from({length:36},(_,m)=>`<option value="${m+1}" ${+x.meses===m+1?'selected':''}>En ${m+1} ${m?'meses':'mes'}</option>`).join('')}</select>`,
+      ahorro: quien+fecha, nota:'' }[x.dest];
+    const aviso = x.ya ? '✓ Esto ya lo pasaste antes.' : x.resumen ? 'Parece un total: si lo agregas, se contaría doble.' : ['ingreso','gasto','tarjeta','ahorro'].includes(x.dest) ? 'Márcalo solo si ya pasó de verdad: cambia el saldo de una vez.' : '';
+    return `<div class="pl-ap ${x.on?'':'no'}"><input type="checkbox" aria-label="Agregar ${esc(x.concepto)}" ${x.on?'checked':''} onchange="plApSet(${i},'on',this.checked,true)">
+      <input aria-label="Concepto" value="${esc(x.concepto)}" ${set('concepto')}>
+      ${x.dest==='nota' ? '<span></span>' : `<input type="number" step="0.01" min="0" aria-label="Monto en quetzales" value="${x.monto==null?'':x.monto}" ${set('monto')}>`}
+      <select aria-label="A dónde va" ${set('dest', true)}>${PL_DESTINOS.map(([k,t])=>`<option value="${k}" ${x.dest===k?'selected':''}>${t}</option>`).join('')}</select>
+      <div class="pl-ap-mas">${mas}${aviso?`<div class="pl-ap-aviso ${x.ya?'':'ojo'}">${aviso}</div>`:''}</div></div>`;
+  };
+  document.getElementById('modalBody').innerHTML = `
+    <p class="hint" style="margin:0 0 12px;">Marca lo que ya es seguro y revisa a dónde va cada cosa. Lo que no marques se queda en el borrador.</p>
+    <div class="pl-todos"><span>Para todos:</span>
+      <select onchange="plApTodos('dest', this.value)" aria-label="Destino para todos"><option value="">A dónde va…</option>${PL_DESTINOS.filter(x=>x[0]==='plan'||x[0]==='gasto'||x[0]==='sub').map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select>
+      <select onchange="plApTodos('quien', this.value)" aria-label="Cuenta para todos"><option value="">Cuenta…</option>${cuentas.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select>
+      <select onchange="plApTodos('mes', this.value)" aria-label="Mes para todos"><option value="">Mes de los planes…</option>${plOpcionesMes('')}</select></div>
+    ${plAp.map(fila).join('')}
+    <button class="btn btn-primary" id="plPasar" onclick="plConfirmarPase()"></button>`;
+  plPintarBotonPase();
+}
+function plApMes(i, v){ const [a,m] = v.split('-'); plAp[i].anio = +a; plAp[i].mes = +m; }
+// Si no se reconoce la categoría: Suscripciones, Préstamos u Otros, según a dónde va (nunca la primera de la lista).
+function plCat(x){ return x.cat || (x.dest==='sub' ? CAT_SUSCR : x.dest==='deuda' ? CAT_DEUDA : CATEGORIAS.includes('📦 Otros') ? '📦 Otros' : CATEGORIAS[0]); }
+function plDocDe(x){
+  const monto = red2(parseFloat(x.monto)), concepto = String(x.concepto||'').trim(), createdAt = FieldValue.serverTimestamp(), categoria = plCat(x);
+  const falta = t=>{ alert(`"${concepto||'Sin nombre'}": ${t}`); return null; };
+  if(!concepto) return falta('falta el concepto.');
+  if(x.dest==='nota') return { texto:x.notaLarga && x.notaLarga.slice(0,200)===x.concepto ? x.notaLarga : concepto, tipo:'nota', hecho:false, createdAt };
+  if(!montoOk(monto)) return falta('el monto debe ser mayor a 0.');
+  if(['gasto','tarjeta','ingreso','ahorro'].includes(x.dest) && (!x.fecha || x.fecha>hoyISO())) return falta('la fecha no puede ser futura. Si aún no pasa, usa "Plan del mes".');
+  if(x.dest==='ingreso' && !x.catIng) return falta('elige qué es este ingreso.');
+  const ids = cuentas.map(c=>c.id), div = x.quien==='dividido';
+  const reparto = { division:div ? ids : null, porcentajes:div ? pctsEnteros(ids, null) : null };
+  switch(x.dest){
+    case 'plan': return { concepto, monto, mes:MESES[x.mes], anio:x.anio, persona:x.quien, categoria, incluirEnSaldo:true, estado:'Planificado', vecesPospuesto:0, createdAt };
+    case 'sub': return { servicio:concepto, monto, frecuencia:'Mensual', diaCobro:+x.dia, quienPaga:x.quien, ...reparto, categoria, activa:true, fechaInicio:hoyISO(), createdAt };
+    case 'meta': return { nombre:concepto, montoObjetivo:monto, meses:+x.meses, fotoURL:'', estado:'Activa', fechaInicio:hoyISO(), createdAt };
+    case 'deuda': return { tipo:x.tipoDeuda, acreedor:concepto, monto, descripcion:'', quienDebe:x.quien, ...reparto, categoria, pagada:false, fechaRegistro:hoyISO(), createdAt };
+    case 'gasto': return { descripcion:concepto, monto, fecha:x.fecha, quienPaga:x.quien, ...reparto, categoria, capa:capaSegunQuien(x.quien), createdAt };
+    case 'tarjeta': return { descripcion:concepto, monto, fecha:x.fecha, quien:x.quien, ...reparto, categoria, vinculoPlanId:null, createdAt };
+    case 'ingreso': return { descripcion:concepto, monto, fecha:x.fecha, persona:x.quien, categoria:x.catIng, createdAt };
+    case 'ahorro': return { tipo:'Aporte', quien:x.quien, monto, fecha:x.fecha, categoria:CAT_AHORRO, metaId:null, nota:concepto, createdAt };
+  }
+}
+function plConfirmarPase(){
+  const lista = plAp.filter(x=>x.on); if(!lista.length) return;
+  if(lista.length>300){ alert('Son demasiados a la vez. Pasa máximo 300.'); return; }
+  const docs = []; for(const x of lista){ const d = plDocDe(x); if(!d) return; docs.push(d); }
+  // Todo se escribe junto: o entra completo o no entra nada. El borrador recuerda qué se pasó.
+  plFijarId();
+  const b = lote(), pase = { t:Date.now(), items:[] }, id = P.id;
+  docs.forEach((d,i)=>{
+    const c = PL_COLECCION[lista[i].dest], ref = col(c).doc();
+    b.set(ref, d); pase.items.push({ c, id:ref.id, clave:lista[i].clave, m:Number(d.monto||d.montoObjetivo||0) });
+  });
+  P.aplicado.push(pase);
+  const datos = JSON.parse(JSON.stringify(plDatos())); P.nombre = datos.nombre;
+  b.set(col('planeador').doc(id), datos);
+  plSucio = false; plOlvidarCopia();
+  b.commit().catch(e=>{
+    if(P && P.id===id){ P.aplicado = P.aplicado.filter(a=>a.t!==pase.t); plEnsuciar(); plPintarBarra(); }
+    alert('No se pudo pasar a la app: ' + e.message);
+  });
+  sonar('ahorro'); closeModal(); plPintarBarra();
+  const donde = [...new Set(lista.map(x=>PL_DESTINOS.find(d=>d[0]===x.dest)[1].replace(/^\S+\s/,'')))].join(', ');
+  plPista(`✓ ${lista.length===1?'Se agregó 1':'Se agregaron '+lista.length} a la app (${donde}). Con "Quitar de la app" lo deshaces.`);
+}
+// Quita lo último que se pasó, menos lo que ya se usó (un plan pagado, una meta con dinero…).
+function plDeshacerPase(){
+  const pase = P.aplicado.filter(a=>!a.fijo).pop(); if(!pase) return;
+  const listas = { planificacion:planes, suscripciones, metas, deudas, gastos, tarjeta_gastos:tarjetaGastos, ingresos, ahorros, notas };
+  const usado = (c, d, m)=>c==='planificacion' ? d.estado!=='Planificado' || red2(d.monto)!==m : c==='suscripciones' ? !!d.ultimoDebito
+    : c==='metas' ? d.estado==='Usada' || [ahorros,gastos,ingresos].some(l=>l.some(x=>x.metaId===d.id)) : c==='deudas' ? !!d.pagada || red2(d.monto)!==m
+    : c==='gastos' || c==='tarjeta_gastos' ? !!d.liquidacionId || !!d.pagado : false;
+  const hay = pase.items.map(i=>({ i, d:listas[i.c].find(x=>x.id===i.id) })).filter(x=>x.d);
+  const quitar = hay.filter(x=>!usado(x.i.c, x.d, x.i.m)), quedan = hay.length-quitar.length;
+  if(!confirm(`¿Quitar de la app lo último que pasaste? Se borran ${quitar.length}.${quedan?` ${quedan===1?'1 se queda porque ya se usó o cambió':quedan+' se quedan porque ya se usaron o cambiaron'}.`:''} El borrador no se borra.`)) return;
+  const b = lote(), id = P.id, antes = P.aplicado;
+  quitar.forEach(x=>b.delete(col(x.i.c).doc(x.i.id)));
+  const siguen = hay.filter(x=>!quitar.includes(x)).map(x=>x.i);
+  // Lo que ya se usó queda anotado como pasado, para no agregarlo dos veces, pero ya no se ofrece quitarlo.
+  P.aplicado = P.aplicado.filter(a=>a!==pase);
+  if(siguen.length) P.aplicado.push({ t:pase.t, items:siguen, fijo:true });
+  const eraSucio = plSucio;
+  b.set(col('planeador').doc(id), JSON.parse(JSON.stringify(plDatos())));
+  plSucio = false; plOlvidarCopia();
+  b.commit().catch(e=>{ if(P && P.id===id){ P.aplicado = antes; plSucio = eraSucio; plPintarBarra(); } alert('No se pudo quitar: ' + e.message); });
+  plPintarBarra(); plPista(`✓ Se quitaron ${quitar.length} de la app.`);
 }
 
 // ================= ARRANQUE RÁPIDO =================
