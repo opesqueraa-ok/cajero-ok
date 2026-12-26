@@ -8302,9 +8302,9 @@ function tortugaConsejos(){
   const sobraTip = ingTip - gastoTip;
   const notaRaros = raros.length ? ` Ignoré ${raros.length===1?'el mes':'los meses'} de ${raros.join(', ')} porque se salieron de lo normal.` : '';
   if(sobraTip>0){
-    out.push({ ic:'🐢', t:`En un mes normal les sobran ~${qr(sobraTip,'abajo')}`, d:`Entran ~${qr(ingTip,'abajo')} y salen ~${qr(gastoTip)}. A ese paso, en 12 meses juntarían ~${qr(cifraRedonda(sobraTip,'abajo')*12,'abajo')}.${notaRaros}`, pri:1 });
+    out.push({ ic:'🐢', t:`En un mes normal les sobran ${qr(sobraTip,'abajo')}`, d:`Entran ${qr(ingTip,'abajo')} y salen ${qr(gastoTip)}. A ese paso, en 12 meses juntarían ${qr(cifraRedonda(sobraTip,'abajo')*12,'abajo')}.${notaRaros}`, pri:1 });
   } else {
-    out.push({ ic:'🫣', t:'En un mes normal sale más de lo que entra', d:`Entran ~${qr(ingTip,'abajo')} y salen ~${qr(gastoTip)} (faltan ~${qr(-sobraTip,'arriba')}). Revisen las categorías de abajo para ver dónde recortar un poco.${notaRaros}`, pri:1 });
+    out.push({ ic:'🫣', t:'En un mes normal sale más de lo que entra', d:`Entran ${qr(ingTip,'abajo')} y salen ${qr(gastoTip)} (faltan ${qr(-sobraTip,'arriba')}). Revisen las categorías de abajo para ver dónde recortar un poco.${notaRaros}`, pri:1 });
   }
   // Este mes: ritmo y cuánto pueden gastar. "Lo normal a esta altura" = lo que en un mes normal
   // ya se había gastado al mismo día (así la renta del día 2 no parece un exceso).
@@ -8314,12 +8314,12 @@ function tortugaConsejos(){
   const metaAhorro = cifraRedonda(Math.max(0, sobraTip)*0.8, 'abajo');
   const puedenGastar = ingMes - metaAhorro - actual.gasto;
   if(actual.gasto > esperadoHoy*1.15 && actual.gasto-esperadoHoy > 150){
-    out.push({ ic:'🐌', t:'Este mes van un poco rápido', d:`Llevan ~${qr(actual.gasto)} al día ${dia}; lo normal a esta altura es ~${qr(esperadoHoy)}. Si bajan el ritmo unos días, se emparejan.`, pri:2 });
+    out.push({ ic:'🐌', t:'Este mes van un poco rápido', d:`Llevan ${qr(actual.gasto)} al día ${dia}; lo normal a esta altura es ${qr(esperadoHoy)}. Si bajan el ritmo unos días, se emparejan.`, pri:2 });
   } else if(actual.gasto < esperadoHoy*0.85 && dia>=5 && esperadoHoy>0){
-    out.push({ ic:'✨', t:'Van mejor que un mes normal', d:`Llevan ~${qr(actual.gasto)} al día ${dia} y lo normal sería ~${qr(esperadoHoy)}. ¡Bien!`, pri:3 });
+    out.push({ ic:'✨', t:'Van mejor que un mes normal', d:`Llevan ${qr(actual.gasto)} al día ${dia} y lo normal sería ${qr(esperadoHoy)}. ¡Bien!`, pri:3 });
   }
   if(puedenGastar>0){
-    out.push({ ic:'🛍️', t:`Pueden gastar ~${qr(puedenGastar/faltan,'abajo')} al día`, d:`Les quedan ~${qr(puedenGastar,'abajo')} para los ${faltan} días que faltan de ${MESES[hoy.getMonth()]}, guardando ${qc(metaAhorro)} de ahorro. Dense un gusto sin culpa 😉`, pri:2 });
+    out.push({ ic:'🛍️', t:`Pueden gastar ${qr(puedenGastar/faltan,'abajo')} al día`, d:`Les quedan ${qr(puedenGastar,'abajo')} para los ${faltan} días que faltan de ${MESES[hoy.getMonth()]}, guardando ${qc(metaAhorro)} de ahorro. Dense un gusto sin culpa 😉`, pri:2 });
   } else {
     out.push({ ic:'🧘', t:'Este mes, modo tortuga', d:`Para guardar ${qc(metaAhorro)} ya no queda margen en ${MESES[hoy.getMonth()]}. Lo importante es no endeudarse: cualquier ahorro, aunque sea pequeño, cuenta.`, pri:2 });
   }
@@ -8332,7 +8332,7 @@ function tortugaConsejos(){
     const falta = Number(m.montoObjetivo) - saldoMeta(m.id), porMes = cifraRedonda(Math.max(0, sobraTip)*0.6, 'abajo');
     if(porMes<=0) return;
     const n = Math.ceil(falta/porMes), f = new Date(hoy.getFullYear(), hoy.getMonth()+n, 1);
-    out.push({ ic:'🏁', t:`“${m.nombre}”: en ~${n} ${n===1?'mes':'meses'}`, d:`Faltan ~${qr(falta,'arriba')}. Apartando ${qc(porMes)} al mes (60% de lo que les sobra) la logran por ${MESES[f.getMonth()]} ${f.getFullYear()}.`, pri:3 });
+    out.push({ ic:'🏁', t:`“${m.nombre}”: en ${n} ${n===1?'mes':'meses'}`, d:`Faltan ${qr(falta,'arriba')}. Apartando ${qc(porMes)} al mes (60% de lo que les sobra) la logran por ${MESES[f.getMonth()]} ${f.getFullYear()}.`, pri:3 });
   });
   // Categorías: dónde se pasan y dónde van bien (proporcional al día del mes)
   const comparadas = cats.filter(c=>tipCat[c]>=150).map(c=>{
@@ -8340,14 +8340,14 @@ function tortugaConsejos(){
     return { c, esp, real, dif:real-esp };
   });
   const pasada = comparadas.filter(x=>x.dif>100 && x.real>x.esp*1.3).sort((a,b)=>b.dif-a.dif)[0];
-  if(pasada) out.push({ ic:'👀', t:`${nombreCatSinEmoji(pasada.c)} va arriba de lo normal`, d:`Llevan ~${qr(pasada.real)}; a esta altura lo normal es ~${qr(pasada.esp)}. En un mes normal ahí se va ~${qr(tipCat[pasada.c])}.`, pri:2 });
+  if(pasada) out.push({ ic:'👀', t:`${nombreCatSinEmoji(pasada.c)} va arriba de lo normal`, d:`Llevan ${qr(pasada.real)}; a esta altura lo normal es ${qr(pasada.esp)}. En un mes normal ahí se va ${qr(tipCat[pasada.c])}.`, pri:2 });
   const mayor = cats.slice().sort((a,b)=>tipCat[b]-tipCat[a])[0];
   if(mayor && tipCat[mayor]>0 && sobraTip<ingTip){
     const ahorro10 = tipCat[mayor]*0.1;
-    out.push({ ic:'💡', t:`Un 10% menos en ${nombreCatSinEmoji(mayor)} = ~${qr(ahorro10*12,'abajo')} al año`, d:`Es donde más se va el dinero (~${qr(tipCat[mayor])} al mes). Recortar un poquito ahí es lo que más rinde.`, pri:4 });
+    out.push({ ic:'💡', t:`Un 10% menos en ${nombreCatSinEmoji(mayor)} = ${qr(ahorro10*12,'abajo')} al año`, d:`Es donde más se va el dinero (${qr(tipCat[mayor])} al mes). Recortar un poquito ahí es lo que más rinde.`, pri:4 });
   }
   const hormiga = mediana(base.map(m=>m.hormiga));
-  if(hormiga>=200) out.push({ ic:'🐜', t:`Gastos hormiga: ~${qr(hormiga)} al mes`, d:`Las compras de menos de Q50 suman eso en un mes normal (~${qr(hormiga*12)} al año). No es malo, pero conviene saberlo.`, pri:4 });
+  if(hormiga>=200) out.push({ ic:'🐜', t:`Gastos hormiga: ${qr(hormiga)} al mes`, d:`Las compras de menos de Q50 suman eso en un mes normal (${qr(hormiga*12)} al año). No es malo, pero conviene saberlo.`, pri:4 });
   return out.sort((a,b)=>(a.pri||9)-(b.pri||9));
 }
 function renderTortuga(){
@@ -8511,8 +8511,8 @@ function consejosDelMes(out){
     const comp = ids.reduce((t,id)=>t+comprometidoAl(id, hoy.getFullYear(), hoy.getMonth()),0), queda = sueldo - comp;
     const dias = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0).getDate();
     out.push(queda>0
-      ? { ic:'🧭', t:`De sus sueldos quedan ~${qr(queda,'abajo')} para ${nom}`, d:`Ganan ~${qr(sueldo,'abajo')} y ~${qr(comp)} ya tienen destino. Son ~${qr(queda/dias,'abajo')} por día sin tocar el sobrante.`, pri:2 }
-      : { ic:'🧭', t:`Los sueldos no alcanzan para lo planeado en ${nom}`, d:`Ganan ~${qr(sueldo,'abajo')} y hay ~${qr(comp)} con destino. Conviene posponer algún plan.`, pri:0 });
+      ? { ic:'🧭', t:`De sus sueldos quedan ${qr(queda,'abajo')} para ${nom}`, d:`Ganan ${qr(sueldo,'abajo')} y ${qr(comp)} ya tienen destino. Son ${qr(queda/dias,'abajo')} por día sin tocar el sobrante.`, pri:2 }
+      : { ic:'🧭', t:`Los sueldos no alcanzan para lo planeado en ${nom}`, d:`Ganan ${qr(sueldo,'abajo')} y hay ${qr(comp)} con destino. Conviene posponer algún plan.`, pri:0 });
   }
   if(corte() && r.sinExplicar>=100 && r.sinExplicar > (r.ganado+r.gasto)*0.05)
     out.push({ ic:'🔎', t:`Hay ${qr(r.sinExplicar)} sin explicar en ${nom}`, d:'Son ajustes de saldo. Si se acuerdan de qué fueron, edítenlos y pónganles su categoría para que mis consejos sean más exactos.', pri:1 });
