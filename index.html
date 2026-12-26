@@ -1063,6 +1063,9 @@
   .pl-hoja td.n{ text-align:right; font-variant-numeric:tabular-nums; }
   .pl-hoja td.f{ font-weight:700; }
   .pl-hoja td.e{ color:var(--danger); font-size:12px; }
+  .pl-hoja td.neg{ color:var(--danger); }
+  .pl-mes tr:nth-child(2) td{ font-size:16px; font-weight:800; background:var(--ok-bg); }
+  .pl-mes tr:nth-child(3) td{ font-weight:800; background:var(--tag-bg); }
   .pl-hoja td.sel{ background:rgba(var(--brand-rgb),.14); }
   .pl-hoja td.act{ box-shadow:inset 0 0 0 2px var(--brand); }
   .pl-hoja td.edit{ padding:0; overflow:visible; }
@@ -8648,6 +8651,7 @@ function pcAgregar(vista, seg){
 // hasta que se pasa a la app con "Pasar a la app". Se guarda en la colección `planeador`:
 // { nombre, bloques:[hoja|nota], aplicado:[{ t, fijo, items:[{ c, id, clave, m }] }], creado, actualizado }
 // Hoja: { id, tipo:'hoja', titulo, x, y, filas, cols, anchos:{col:px}, celdas:{ 'A1':'texto o =fórmula' } }
+// La hoja "Mi mes" agrega { plantilla:'mes', quien, traidos:[nombres] }.
 // Nota: { id, tipo:'nota', titulo, x, y, w, h, color, texto }
 const PL_ANCHO = 112, PL_FILA = 32, PL_CAB = 36, PL_NUM = 34, PL_MAXC = 26, PL_MAXF = 200;
 const PL_COLORES = ['#FFF0B8','#FFD9E4','#D3E9FB','#D3F1E2','#E6DBF8'];
@@ -8858,6 +8862,7 @@ function plPintarBarra(){
   const e = document.getElementById('plBarra'); if(!e || !P) return;
   const foco = document.activeElement && document.activeElement.id==='plNombre'; if(foco){ plPintarEstado(); return; }
   e.innerHTML = `<input class="pl-nombre" id="plNombre" maxlength="60" placeholder="Nombre del plan. Ej. Enero 2027" value="${esc(P.nombre)}" oninput="P.nombre=this.value; plEnsuciar()">
+    <button class="btn btn-ghost" onclick="plAbrirMes()">＋ Mi mes</button>
     <button class="btn btn-ghost" onclick="plAgregar('hoja')">＋ Mini Excel</button>
     <button class="btn btn-ghost" onclick="plAgregar('nota')">＋ Nota</button>
     <button class="btn btn-ghost" onclick="plNuevo()">Hoja en blanco</button>
@@ -8884,7 +8889,7 @@ function plTablaHTML(b){
     h += `<tr><th data-hr="${r}">${r+1}</th>`;
     for(let c=0; c<b.cols; c++){
       const v = val(plClave(r,c)), t = plTexto(v);
-      h += `<td data-r="${r}" data-c="${c}" class="${v.tipo==='n'?'n':v.tipo==='e'?'e':''}${v.f?' f':''}"${t.length>10?` title="${esc(t)}"`:''}>${esc(t)}</td>`;
+      h += `<td data-r="${r}" data-c="${c}" class="${v.tipo==='n'?'n':v.tipo==='e'?'e':''}${v.f?' f':''}${v.tipo==='n' && v.n<0?' neg':''}"${t.length>10?` title="${esc(t)}"`:''}>${esc(t)}</td>`;
     }
     h += '</tr>';
   }
@@ -8897,7 +8902,7 @@ function plBloqueHTML(b){
       ${hoja?'':`<button data-acc="color" title="Cambiar color" aria-label="Cambiar color">🎨</button>`}
       <button data-acc="copiar" title="Duplicar" aria-label="Duplicar">${ic('copiar',15)}</button>
       <button data-acc="quitar" title="Quitar" aria-label="Quitar">${IC.trash}</button></div>
-    ${hoja ? `<div class="pl-hoja" tabindex="0">${plTablaHTML(b)}</div>` : `<textarea class="pl-nota-txt" placeholder="Escribe lo que quieras…">${esc(b.texto||'')}</textarea>`}
+    ${hoja ? `<div class="pl-hoja ${b.plantilla==='mes'?'pl-mes':''}" tabindex="0">${plTablaHTML(b)}</div>` : `<textarea class="pl-nota-txt" placeholder="Escribe lo que quieras…">${esc(b.texto||'')}</textarea>`}
     <div class="pl-esq" title="Arrastra para cambiar el tamaño"></div></div>`;
 }
 function plEl(id){ return document.querySelector(`#plLienzo .pl-bloque[data-b="${id}"]`); }
@@ -8911,7 +8916,7 @@ function plRender(){
   plPintarBarra();
   document.getElementById('plLienzo').innerHTML = P.bloques.length ? P.bloques.map(plBloqueHTML).join('')
     : `<div class="pl-vacio"><b>Tu hoja está en blanco</b>Aquí planeas con calma. Nada cambia en la app hasta que tú lo pases.
-       <div style="display:flex; gap:10px;"><button class="btn btn-primary" onclick="plAgregar('hoja')">＋ Mini Excel</button><button class="btn btn-ghost" onclick="plAgregar('nota')">＋ Nota</button></div></div>`;
+       <div style="display:flex; gap:10px;"><button class="btn btn-primary" onclick="plAbrirMes()">＋ Mi mes</button><button class="btn btn-ghost" onclick="plAgregar('hoja')">＋ Mini Excel</button><button class="btn btn-ghost" onclick="plAgregar('nota')">＋ Nota</button></div></div>`;
   plAjustarLienzo(); plPintarSel();
 }
 function plPintarHoja(b){
@@ -8967,6 +8972,72 @@ function plUltimaUsada(b){
   let f = 0, c = 0;
   Object.keys(b.celdas||{}).forEach(k=>{ f = Math.max(f, +k.slice(1)); c = Math.max(c, k.charCodeAt(0)-64); });
   return { f, c };
+}
+
+// ----- Cuadro "Mi mes": me va a entrar, voy a poner, voy a gastar → me queda -----
+// Es una hoja normal con `plantilla:'mes'`: arriba las sumas, abajo tres listas (columnas A-B, C-D y E-F).
+// `traidos` guarda los nombres que se copiaron de la app, para no volver a agregarlos al pasar el plan.
+const PL_MES_COLS = [[0,'ingreso'],[2,'poner'],[4,'plan']];
+function plNorm(t){ return ocrQuitarAcentos(String(t||'')).toLowerCase().replace(/\s+/g,' ').trim(); }
+// Lo que la app ya sabe de ese mes. quien: id de cuenta o 'todos'.
+function plDatosMes(quien, anio, mes){
+  const pre = `${anio}-${String(mes+1).padStart(2,'0')}`, hoy = new Date(), esEste = anio===hoy.getFullYear() && mes===hoy.getMonth();
+  const ctas = cuentas.filter(c=>quien==='todos' || c.id===quien), varias = ctas.length>1, entra = [], gasta = [];
+  const parte = (v, d, m, p)=>red2(ctas.reduce((t,c)=>t+parteDe(v, d, m, c.id, p),0));
+  ctas.forEach(c=>{
+    // El sueldo del mes completo: lo que ya entró más lo que falta.
+    const ya = ingresos.filter(i=>i.persona===c.id && !i.ahorroA && esGanado(i) && String(i.fecha||'').startsWith(pre));
+    const cobrado = red2(ya.filter(i=>i.categoria===CAT_SALARIO).reduce((t,i)=>t+Number(i.monto||0),0)), otros = red2(ya.filter(i=>i.categoria!==CAT_SALARIO).reduce((t,i)=>t+Number(i.monto||0),0));
+    entra.push(['Sueldo '+c.nombre, Math.max(sueldoDe(c.id), cobrado)]);
+    if(otros) entra.push(['Otros ingresos'+(varias?' '+c.nombre:''), otros]);
+  });
+  const gastado = red2(gastosConCompras().filter(g=>!g.ahorroDe && String(g.fecha||'').startsWith(pre)).reduce((t,g)=>t+parte(g.quienPaga, g.division, g.monto, g.porcentajes),0));
+  if(gastado) gasta.push([`Ya gastado en ${MESES[mes].toLowerCase()}`, gastado]);
+  planes.filter(p=>p.estado==='Planificado' && ctas.some(c=>c.id===p.persona) && (esEste ? planTocaYa(p) || String(p.pospuestoHasta||'').startsWith(pre)
+      : p.pospuestoHasta ? p.pospuestoHasta.startsWith(pre) : p.mes===MESES[mes] && Number(p.anio)===anio))
+    .forEach(p=>gasta.push([p.concepto, red2(Number(p.monto||0))]));
+  const dia = new Date(anio, mes, 1);
+  suscripciones.filter(s=>subPendienteMes(s, dia)).forEach(s=>{ const m = parte(s.quienPaga, s.division, s.monto, s.porcentajes); if(m) gasta.push([s.servicio, m]); });
+  return { entra, gasta };
+}
+function plAbrirMes(){
+  plTerminarEdicion();
+  const m = plMesDe(P.nombre);
+  document.getElementById('modalTitle').textContent = 'Mi mes';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="field"><label>¿Qué mes?</label><select id="pl_mes" onchange="plPreviaMes()">${plOpcionesMes(m.anio+'-'+m.mes)}</select></div>
+    <div class="field"><label>¿De quién?</label><select id="pl_quien" onchange="plPreviaMes()">${cuentas.length>1?'<option value="todos">Todos juntos</option>':''}${cuentas.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></div>
+    <div class="field-check"><input type="checkbox" id="pl_traer" checked onchange="plPreviaMes()"><label for="pl_traer">Traer sueldo, suscripciones y planes de la app</label></div>
+    <div class="ocr-estado" id="pl_previa" style="margin:0 0 16px;"></div>
+    <button class="btn btn-primary" onclick="plCrearMes()">Crear cuadro</button>`;
+  plPreviaMes();
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function plLeerFormMes(){
+  const [anio, mes] = document.getElementById('pl_mes').value.split('-').map(Number), quien = document.getElementById('pl_quien').value;
+  return { anio, mes, quien, d:document.getElementById('pl_traer').checked ? plDatosMes(quien, anio, mes) : { entra:[], gasta:[] } };
+}
+function plPreviaMes(){
+  const { d } = plLeerFormMes(), s = l=>l.reduce((t,x)=>t+x[1],0), sin = d.entra.filter(x=>!x[1]).map(x=>x[0]);
+  document.getElementById('pl_previa').innerHTML = document.getElementById('pl_traer').checked
+    ? `Entra ${q(s(d.entra))} · Se gasta ${q(s(d.gasta))} · Queda ${q(s(d.entra)-s(d.gasta))}${sin.length?`<br>${esc(sin.join(' y '))}: sin monto en la app. Escríbelo en el cuadro.`:''}<br>No trae las cuotas ni la tarjeta por pagar.`
+    : 'El cuadro empieza vacío y tú lo llenas.';
+}
+function plCrearMes(){
+  const { anio, mes, quien, d } = plLeerFormMes(), largo = Math.min(PL_MAXF-2, Math.max(8, d.entra.length+2, d.gasta.length+3));
+  const b = { id:plNuevoId(), tipo:'hoja', plantilla:'mes', quien, titulo:`Mi mes · ${MESES[mes]} ${anio}${quien==='todos'?'':' · '+nombreCuenta(quien)}`.slice(0,60),
+    x:0, y:0, filas:2+largo, cols:6, anchos:{ 0:176, 1:92, 2:150, 3:92, 4:176, 5:92 }, celdas:{}, traidos:[] };
+  const suma = c=>`=SUMA(${plClave(2,c)}:${plClave(PL_MAXF-1,c)})`;
+  plPonerCelda(b,0,0,'Me queda'); plPonerCelda(b,0,1,'=B2+D2-F2');
+  [['Me va a entrar',0],['Voy a poner',2],['Voy a gastar',4]].forEach(([t,c])=>{ plPonerCelda(b,1,c,t); plPonerCelda(b,1,c+1,suma(c+1)); });
+  [[d.entra,0],[d.gasta,4]].forEach(([l,c])=>l.slice(0,PL_MAXF-2).forEach(([t,m],i)=>{
+    t = String(t||'').replace(/^[=\s]+/,'').slice(0,200) || 'Sin nombre';
+    plPonerCelda(b, 2+i, c, t); if(m) plPonerCelda(b, 2+i, c+1, String(m)); b.traidos.push(plNorm(t));
+  }));
+  closeModal(); plPoner(b);
+  const vacia = d.entra.findIndex(x=>!x[1]), f = d.entra.length && vacia>=0 ? 2+vacia : 2+d.entra.length;
+  plSel = { b:b.id, r1:f, c1:vacia>=0?1:0, r2:f, c2:vacia>=0?1:0 }; plPintarSel(); plFoco();
+  plPista('Escribe el nombre y a la derecha el monto. "Me queda" se suma solo y tu saldo real no cambia.');
 }
 
 // ----- Celdas: escribir -----
@@ -9232,6 +9303,16 @@ function plLeerPlan(){
       return;
     }
     const val = plValores(b), cuando = plMesDe((b.titulo||'') + ' ' + P.nombre);
+    if(b.plantilla==='mes'){
+      const cta = cuentaPorId(b.quien), traidos = new Set(b.traidos||[]);
+      PL_MES_COLS.forEach(([c, tipo])=>{ for(let r=2; r<b.filas; r++){
+        const t = val(plClave(r,c)), v = val(plClave(r,c+1)); if(t.tipo!=='t' || v.tipo!=='n' || !red2(v.n)) continue;
+        const enApp = c!==2 && traidos.has(plNorm(t.t)), dueno = cta || cuentas.find(x=>plNorm(t.t).split(' ').includes(plNorm(x.nombre)));
+        nuevo(t.t, red2(Math.abs(v.n)), { dest:tipo==='plan'?'plan':'ingreso', on:tipo==='plan' && !enApp, enApp, poner:tipo==='poner', ...cuando, ...(dueno ? { quien:dueno.id } : {}),
+          cat:ocrSugerirCategoria(t.t, gastos), catIng:/\b(salario|sueldo|quincena|planilla|nomina)\b/.test(plNorm(t.t)) ? CAT_SALARIO : '' });
+      } });
+      return;
+    }
     for(let r=0; r<b.filas; r++){
       const textos = []; let v = null;
       for(let c=0; c<b.cols; c++){ const x = val(plClave(r,c)); if(x.tipo==='t') textos.push(x.t); else if(x.tipo==='n' && !x.pct) v = x; }
@@ -9285,7 +9366,7 @@ function plPintarPase(){
       deuda: `<select aria-label="Tipo de deuda" ${set('tipoDeuda')}><option value="Debemos" ${x.tipoDeuda==='Debemos'?'selected':''}>Nosotros debemos</option><option value="NosDeben" ${x.tipoDeuda==='NosDeben'?'selected':''}>A nosotros nos deben</option></select>`+quien+cat,
       meta: `<select aria-label="Plazo" ${set('meses')}>${Array.from({length:36},(_,m)=>`<option value="${m+1}" ${+x.meses===m+1?'selected':''}>En ${m+1} ${m?'meses':'mes'}</option>`).join('')}</select>`,
       ahorro: quien+fecha, nota:'' }[x.dest];
-    const aviso = x.ya ? '✓ Esto ya lo pasaste antes.' : x.resumen ? 'Parece un total: si lo agregas, se contaría doble.' : ['ingreso','gasto','tarjeta','ahorro'].includes(x.dest) ? 'Márcalo solo si ya pasó de verdad: cambia el saldo de una vez.' : '';
+    const aviso = x.ya ? '✓ Esto ya lo pasaste antes.' : x.enApp && x.dest!=='ingreso' ? 'Ya está en la app: si lo marcas, quedaría doble. Si cambió el monto, edítalo allá.' : x.enApp ? 'Vino de la app. Márcalo solo cuando te entre de verdad y no lo hayas anotado.' : x.poner && x.dest==='ingreso' ? 'Es dinero que piensas poner. Márcalo solo si es dinero nuevo y ya entró a la cuenta.' : x.resumen ? 'Parece un total: si lo agregas, se contaría doble.' : ['ingreso','gasto','tarjeta','ahorro'].includes(x.dest) ? 'Márcalo solo si ya pasó de verdad: cambia el saldo de una vez.' : '';
     return `<div class="pl-ap ${x.on?'':'no'}"><input type="checkbox" aria-label="Agregar ${esc(x.concepto)}" ${x.on?'checked':''} onchange="plApSet(${i},'on',this.checked,true)">
       <input aria-label="Concepto" value="${esc(x.concepto)}" ${set('concepto')}>
       ${x.dest==='nota' ? '<span></span>' : `<input type="number" step="0.01" min="0" aria-label="Monto en quetzales" value="${x.monto==null?'':x.monto}" ${set('monto')}>`}
