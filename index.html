@@ -1092,6 +1092,102 @@
   .pl-todos{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; font-size:13px; font-weight:700; }
   .pl-todos select{ width:auto; flex:1 1 140px; }
   @media (min-width:1024px){ nav.bottomnav button.solo-pc{ display:flex !important; } #view-planeador.solo-pc.active{ display:block !important; } }
+
+  .pl-hoja td.usa{ background:rgba(var(--brand-rgb),.10); }
+  .pl-hoja td.apunta{ background:rgba(var(--brand-rgb),.16); outline:2px dashed var(--brand); outline-offset:-2px; }
+  html[data-fondo="medianoche"] .pl-hoja td:is(.usa,.apunta){ background:rgba(255,255,255,.14); outline-color:#fff; }
+
+  /* ===================== Controles suaves: lo que se toca sobresale, lo que contiene va hundido ===================== */
+  :root{
+    --ctl:#FFFFFF; --seg-bg:#ECEAED; --seg-on:#FFFFFF; --aro:#FFFFFF;
+    --alza:0 0 0 1px rgba(var(--brand-rgb),.05), 0 1px 2px rgba(var(--brand-rgb),.08), 0 4px 10px -2px rgba(var(--brand-rgb),.14);
+    --hundido:inset 0 1px 2px rgba(var(--brand-rgb),.10), inset 0 0 0 .5px rgba(var(--brand-rgb),.03);
+    --prog-bg:#E8F3FD; --prog-fg:#1B66A3; --listo-bg:#D3F3DD; --listo-fg:#1F6B40;
+  }
+  html[data-modo="oscuro"]{
+    --ctl:#322F38; --seg-bg:#26232B; --seg-on:#413D49; --aro:rgba(255,255,255,.30);
+    --alza:inset 0 1px 0 rgba(255,255,255,.09), 0 0 0 1px rgba(255,255,255,.04), 0 3px 8px rgba(0,0,0,.32);
+    --hundido:inset 0 1px 3px rgba(0,0,0,.40);
+    --prog-bg:rgba(92,164,232,.18); --prog-fg:#A6D0F7; --listo-bg:rgba(88,196,130,.18); --listo-fg:#9BE0B6;
+  }
+  html[data-fondo="medianoche"]{ --ctl:rgba(255,255,255,.13); --seg-bg:rgba(255,255,255,.08); --seg-on:rgba(255,255,255,.22); --hundido:inset 0 1px 3px rgba(0,0,0,.28); }
+
+  /* Botones blancos que sobresalen */
+  .btn{ border-radius:14px; }
+  .btn-small{ border-radius:12px; }
+  .btn-ghost{ background:var(--ctl); color:var(--text); border:none; box-shadow:var(--alza); }
+  .btn-ghost:active, .cat-chip:active, .hc-chip:active{ box-shadow:var(--hundido); }
+  /* Botón estrella: gradiente del tema con aro blanco y brillo de su color */
+  .btn.btn-vivo, .arr-card .btn-primary, html[data-fondo] :is(.btn.btn-vivo, .arr-card .btn-primary){
+    background:var(--g-boton); color:rgb(var(--tinta)); border:none; text-shadow:var(--halo);
+    box-shadow:0 0 0 2px var(--aro), 0 0 0 3px rgba(var(--brand-rgb),.05), var(--s-hero); }
+  .btn-vivo:hover{ opacity:1; filter:brightness(1.03) saturate(1.06); }
+
+  /* Selectores: riel hundido y ficha blanca que se desliza */
+  .segmented{ border-radius:16px; box-shadow:var(--hundido); }
+  .segmented button{ position:relative; isolation:isolate; border-radius:12px; padding:10px; }
+  .segmented button.active{ background:none; box-shadow:none; }
+  .segmented button.active::before{ content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--seg-on); box-shadow:var(--alza); }
+  .hero-seg button.active{ box-shadow:0 1px 3px rgba(0,0,0,.14); }
+
+  /* Campos */
+  .field input:not([type=range], [type=checkbox], [type=radio]), .field select, .field textarea, .aj-input, .cat-pick, .cat-buscar, .nota-nueva input,
+  .cq-item input, .cq-item select, .pago-monto-input, .sub-monto{
+    border-color:rgba(var(--brand-rgb),.13); box-shadow:0 1px 2px rgba(var(--brand-rgb),.05); transition:border-color 160ms ease-out, box-shadow 160ms ease-out; }
+  .field :is(input:not([type=range], [type=checkbox], [type=radio]), select, textarea), .aj-input, .cat-buscar, .cat-pick{ border-radius:14px; }
+  html[data-modo="oscuro"] :is(.field input:not([type=range], [type=checkbox], [type=radio]), .field select, .field textarea, .aj-input, .cat-pick, .cat-buscar, .nota-nueva input, .cq-item input, .cq-item select, .pago-monto-input, .sub-monto){ border-color:var(--line); }
+  :is(.field input:not([type=range], [type=checkbox], [type=radio]), .field select, .field textarea, .aj-input, .cat-buscar, .nota-nueva input, .cq-item input, .cq-item select, .pago-monto-input, .pl-nombre, .pl-fx input, .fg-buscar):focus{
+    outline:none; border-color:var(--brand); box-shadow:0 0 0 4px rgba(var(--brand-rgb),.13); }
+  .fg-buscar, .fg-sel{ border-color:transparent; border-radius:16px; }
+  .fg-buscar{ background-color:var(--seg-bg); box-shadow:var(--hundido); }
+  .fg-sel{ background-color:var(--ctl); box-shadow:var(--alza); }
+  .cat-chip{ border-color:transparent; background:var(--ctl); box-shadow:var(--alza); }
+  .cat-chip.on{ background:var(--brand); }
+  .hc-chip{ border-color:transparent; box-shadow:var(--alza); }
+
+  /* Subir una captura: orilla punteada */
+  .btn-subir{ width:100%; min-height:50px; background:transparent; color:var(--text-soft); box-shadow:none; border:1.5px dashed rgba(var(--brand-rgb),.32); }
+  .btn-subir .ico{ width:20px; height:20px; }
+  html[data-modo="oscuro"] .btn-subir{ border-color:rgba(255,255,255,.28); }
+
+  /* Estados: círculo punteado = en camino, punto = listo */
+  .mini.planificado, .tag.planificado{ background:var(--prog-bg); color:var(--prog-fg); }
+  .mini.ejecutado, .tag.ejecutado, .tag.pagado{ background:var(--listo-bg); color:var(--listo-fg); }
+  :is(.mini, .tag):is(.planificado, .ejecutado, .pagado, .pendiente)::before{ content:""; display:inline-block; box-sizing:border-box; flex-shrink:0; width:6px; height:6px; border-radius:50%; background:currentColor; margin-right:4px; vertical-align:1px; }
+  .mini:is(.planificado, .ejecutado)::before{ margin-right:1px; }
+  html[data-modo="claro"] .tag.pendiente{ color:#7A5A2C; }
+  /* En Medianoche el fondo cambia de negro a azul claro: los estados llevan fondo oscuro para leerse en todo lugar */
+  html[data-fondo="medianoche"] :is(.mini, .tag):is(.planificado, .ejecutado, .pagado, .pendiente){ background:rgba(4,12,44,.55); }
+  :is(.mini, .tag):is(.planificado, .pendiente)::before{ width:9px; height:9px; background:none; border:1.5px dashed currentColor; vertical-align:-1px; }
+
+  /* Planeador: barra flotante con grupos */
+  .pl-barra{ padding:7px; border-radius:22px; background:var(--card-solid); box-shadow:var(--alza), 0 14px 30px -12px rgba(var(--brand-rgb),.20); }
+  .pl-barra .btn{ border-radius:13px; }
+  .pl-barra .btn-ghost{ background:none; box-shadow:none; }
+  .pl-barra .btn-ghost:hover{ background:var(--seg-bg); }
+  .pl-grupo{ display:flex; align-items:center; gap:4px; }
+  .pl-grupo.hundido{ padding:4px; border-radius:17px; background:var(--seg-bg); box-shadow:var(--hundido); }
+  .pl-grupo.hundido .btn-ghost, .pl-grupo.hundido .pl-op{ background:var(--ctl); box-shadow:var(--alza); padding:8px 13px; }
+  .pl-sep{ width:1px; height:26px; background:var(--line); margin:0 4px; }
+  .pl-nombre{ border-color:transparent; background:none; border-radius:14px; }
+  .pl-nombre:hover{ background:var(--seg-bg); }
+  .pl-ref{ padding:12px 8px; border-radius:14px; background:var(--seg-bg); box-shadow:var(--hundido); }
+  .pl-fx input{ height:44px; box-sizing:border-box; border-color:transparent; border-radius:14px; box-shadow:var(--alza); }
+  .pl-op{ height:36px; border:none; border-radius:13px; transition:transform 100ms ease-out; }
+  .pl-op:active{ transform:scale(.93); }
+  .pl-bloque{ border-width:1px; border-radius:16px; }
+  /* Globo con el nombre y el atajo del teclado */
+  @media (hover:hover) and (min-width:1024px){
+    [data-tip]{ position:relative; }
+    [data-tip]::after{ content:attr(data-tip); position:absolute; left:50%; top:calc(100% + 9px); z-index:40; transform:translate(-50%, -4px) scale(.96); opacity:0; pointer-events:none;
+      padding:7px 12px; border-radius:12px; background:var(--globo, #fff); color:var(--globo-txt, #4A434C); box-shadow:0 0 0 1px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.16);
+      font-family:var(--font); font-size:12.5px; font-weight:700; line-height:1.2; letter-spacing:0; white-space:nowrap; text-shadow:none; transition:opacity 120ms ease-out, transform 160ms cubic-bezier(.2,.8,.2,1); }
+    [data-tip]:is(:hover, :focus-visible)::after{ opacity:1; transform:translate(-50%, 0) scale(1); transition-delay:350ms; }
+    [data-tip].tip-izq::after{ left:auto; right:0; transform:translateY(-4px) scale(.96); }
+    [data-tip].tip-izq:is(:hover, :focus-visible)::after{ transform:none; }
+    html[data-modo="oscuro"]{ --globo:#3B3743; --globo-txt:#F2EEF5; }
+  }
+  @media (prefers-reduced-motion: reduce){ [data-tip]::after{ transition:none; } }
 </style>
 </head>
 <body>
@@ -1131,9 +1227,9 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="top-btn nota-btn" onclick="abrirNotas()" aria-label="Notas"><svg class="ico ico-l" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span class="nota-badge" id="notasBadge" style="display:none;"></span></button>
-      <button class="top-btn" onclick="abrirAjustes(false)" aria-label="Ajustes"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-      <button class="top-btn" onclick="doLogout()" aria-label="Salir"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      <button class="top-btn nota-btn" onclick="abrirNotas()" aria-label="Notas" data-tip="Notas"><svg class="ico ico-l" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span class="nota-badge" id="notasBadge" style="display:none;"></span></button>
+      <button class="top-btn" onclick="abrirAjustes(false)" aria-label="Ajustes" data-tip="Ajustes"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="top-btn tip-izq" onclick="doLogout()" aria-label="Salir" data-tip="Salir"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
   </header>
 
@@ -1336,11 +1432,11 @@
       <div class="pl-fx">
         <span class="pl-ref" id="plRef">–</span>
         <input id="plFx" placeholder="Elige una celda. Para calcular empieza con =   Ej. =A1+B1" aria-label="Contenido de la celda" autocomplete="off" spellcheck="false">
-        <button class="pl-op" data-op="+" title="Sumar" aria-label="Sumar">+</button>
-        <button class="pl-op" data-op="-" title="Restar" aria-label="Restar">−</button>
-        <button class="pl-op" data-op="*" title="Multiplicar" aria-label="Multiplicar">×</button>
-        <button class="pl-op" data-op="/" title="Dividir" aria-label="Dividir">÷</button>
-        <button class="pl-op" data-op="%" title="Porcentaje" aria-label="Porcentaje">%</button>
+        <div class="pl-grupo hundido"><button class="pl-op" data-op="+" data-tip="Sumar" aria-label="Sumar">+</button>
+        <button class="pl-op" data-op="-" data-tip="Restar" aria-label="Restar">−</button>
+        <button class="pl-op" data-op="*" data-tip="Multiplicar" aria-label="Multiplicar">×</button>
+        <button class="pl-op" data-op="/" data-tip="Dividir" aria-label="Dividir">÷</button>
+        <button class="pl-op tip-izq" data-op="%" data-tip="Porcentaje" aria-label="Porcentaje">%</button></div>
       </div>
       <div class="pl-info"><div class="pl-pista" id="plPista" role="status"></div><span class="pl-estado" id="plEstado"></span></div>
       <div class="pl-tablero" id="plTablero"><div class="pl-lienzo" id="plLienzo"></div></div>
@@ -2197,6 +2293,18 @@ document.addEventListener('pointerdown', e=>{
   sndIniciar();
   const t = e.target.closest && e.target.closest('.bottomnav button, .segmented button, #fabBtn, .chip, .hero-total, .archivadas > summary');
   if(t) sonar('tap');
+}, true);
+// La ficha blanca de los selectores se desliza hasta la opción tocada, aunque la pantalla se vuelva a dibujar.
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('.segmented button'), seg = b && b.parentElement, antes = seg && seg.querySelector('button.active');
+  if(!antes || antes===b || !b.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const de = antes.getBoundingClientRect(), x = e.clientX, y = e.clientY, i = [...seg.children].indexOf(b);
+  requestAnimationFrame(()=>{
+    let s = seg; if(!s.isConnected){ const t = document.elementFromPoint(x, y); s = t && t.closest('.segmented'); }
+    const ya = s && s.children[i]; if(!ya || !ya.classList.contains('active')) return;
+    const a = ya.getBoundingClientRect(); if(!a.width) return;
+    ya.animate([{ transform:`translateX(${de.left-a.left}px) scaleX(${de.width/a.width})` }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.3,1.25,.5,1)', pseudoElement:'::before' });
+  });
 }, true);
 // Al confirmar que se borra o se deshace algo.
 (function(){
@@ -4017,9 +4125,9 @@ function renderMetas(){
     const sobra = usada ? guardado : Math.max(0, Math.round((guardado - Number(m.montoObjetivo||0))*100)/100);
     const destinos = metas.filter(x=>x.id!==m.id && x.estado!=='Usada' && !x.archivada).length;
     const pct = m.montoObjetivo>0 ? Math.min(100, Math.round((llevo/m.montoObjetivo)*100)) : 0;
-    const estadoTag = usada ? `<span class="tag pagado">🛍️ Usada${m.fechaUso?' el '+fmtFecha(m.fechaUso):''}</span>`
+    const estadoTag = usada ? `<span class="tag pagado">Usada${m.fechaUso?' el '+fmtFecha(m.fechaUso):''}</span>`
       : m.estado==='Pausada' ? '<span class="tag">⏸️ Pausada</span>'
-      : (llevo>=m.montoObjetivo ? '<span class="tag pagado">✅ Cumplida</span>' : '');
+      : (llevo>=m.montoObjetivo ? '<span class="tag pagado">Cumplida</span>' : '');
     const porMes = m.meses>0 ? m.montoObjetivo/m.meses : 0;
     const texto = usada
       ? `Se usaron ${q(m.montoUsado||llevo)} del ahorro${m.notaUso?(' · '+esc(m.notaUso)):''}${sobra>0.004?` · quedan ${q(sobra)} guardados`:''}`
@@ -4342,7 +4450,7 @@ function renderDeudas(){
     const esNosDeben = d.tipo==='NosDeben';
     const titulo = esNosDeben ? `${d.acreedor} nos debe` : d.acreedor;
     const btnAccion = esNosDeben ? '💰 Cobrar' : '💸 Pagar';
-    const tagEstado = d.pagada ? (esNosDeben?'✅ Cobrada':'✅ Pagada') : '⏳ Pendiente';
+    const tagEstado = d.pagada ? (esNosDeben?'Cobrada':'Pagada') : 'Pendiente';
     return `
     <div class="receipt" style="--bar:${barBg(d.quienDebe, d.division, d.id)}">
       <div class="receipt-row">
@@ -4916,9 +5024,9 @@ function renderSuscripciones(){
           <div class="receipt-title ${s.activa?'':'strike'}">${esc(s.servicio)}</div>
           <div class="receipt-sub">${esc(s.frecuencia)} · día ${s.diaCobro} · ${esc(etiquetaQuien(s.quienPaga, s.division, s.porcentajes))}</div>
           <div class="receipt-sub">Próximo cobro: ${proximoCobro(s)}</div>
-          <span class="tag ${s.activa?'pagado':''}">${s.activa?'🟢 Activa':'⚪ Inactiva'}</span>
-          ${!s.activa ? '' : debitadaEsteMes ? '<span class="tag pagado">✅ Debitada este mes</span>'
-            : subPendienteMes(s) ? '<span class="tag pendiente">⏳ Pendiente este mes</span>'
+          <span class="tag ${s.activa?'pagado':''}">${s.activa?'Activa':'Inactiva'}</span>
+          ${!s.activa ? '' : debitadaEsteMes ? '<span class="tag pagado">Debitada este mes</span>'
+            : subPendienteMes(s) ? '<span class="tag pendiente">Pendiente este mes</span>'
             : `<span class="tag">📅 No toca este mes${s.ultimoDebito?' · última: '+fmtFecha(s.ultimoDebito):''}</span>`}
         </div>
         <label class="sub-monto" title="Toca para cambiar el monto"><span>Q</span><input type="number" step="0.01" inputmode="decimal" value="${Number(s.monto||0).toFixed(2)}" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="cambiarMontoSub('${s.id}', this)" aria-label="Monto de ${esc(s.servicio)}"></label>
@@ -6370,7 +6478,7 @@ function bloqueCaptura(modo){
   return `
     <div class="ocr-box">
       <input type="file" id="ocrArchivo" accept="image/*" style="display:none" onchange="leerCaptura(this, '${modo}')">
-      <button class="btn btn-ghost" style="width:100%;" onclick="document.getElementById('ocrArchivo').click()">📷 Llenar desde captura del banco</button>
+      <button class="btn btn-ghost btn-subir" onclick="document.getElementById('ocrArchivo').click()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.6a4 4 0 0 1-.5 7.9"/><path d="M12 20.5v-8M9 15l3-3 3 3"/></svg> Llenar desde captura del banco</button>
       <div id="ocrZona"></div>
       <input type="hidden" id="f_hora_ocr" value="">
     </div>`;
@@ -7083,7 +7191,7 @@ function tarjetaLiquidacionHTML(l){
           <div class="receipt-title">🧮 Cuentas del ${fmtFecha(l.fecha)}</div>
           <div class="receipt-sub">${(l.gastos||[]).length} gasto(s) · total ${q(l.total)}</div>
           <div class="receipt-sub" style="margin-top:4px;">${deudas}</div>
-          <span class="tag ${pend?'pendiente':'pagado'}">${pend?'⏳ Falta que pague':'✅ A mano'+(l.fechaPago?' · '+fmtFecha(l.fechaPago):'')}</span>
+          <span class="tag ${pend?'pendiente':'pagado'}">${pend?'Falta que pague':'A mano'+(l.fechaPago?' · '+fmtFecha(l.fechaPago):'')}</span>
         </div>
       </div>
       <details class="ayuda" style="margin:8px 0 0;"><summary>Ver gastos</summary><div class="ayuda-txt">
@@ -8862,15 +8970,16 @@ function plPintarBarra(){
   const e = document.getElementById('plBarra'); if(!e || !P) return;
   const foco = document.activeElement && document.activeElement.id==='plNombre'; if(foco){ plPintarEstado(); return; }
   e.innerHTML = `<input class="pl-nombre" id="plNombre" maxlength="60" placeholder="Nombre del plan. Ej. Enero 2027" value="${esc(P.nombre)}" oninput="P.nombre=this.value; plEnsuciar()">
-    <button class="btn btn-ghost" onclick="plAbrirMes()">＋ Mi mes</button>
-    <button class="btn btn-ghost" onclick="plAgregar('hoja')">＋ Mini Excel</button>
-    <button class="btn btn-ghost" onclick="plAgregar('nota')">＋ Nota</button>
-    <button class="btn btn-ghost" onclick="plNuevo()">Hoja en blanco</button>
-    <button class="btn btn-ghost" onclick="plListaBorradores()">Borradores (${plBorradores.length})</button>
-    ${P.id ? `<button class="btn btn-ghost" onclick="plBorrar('${esc(P.id)}')" aria-label="Borrar este borrador" title="Borrar este borrador">${IC.trash}</button>` : ''}
-    ${P.aplicado.some(a=>!a.fijo) ? `<button class="btn btn-ghost" onclick="plDeshacerPase()">↩ Quitar de la app</button>` : ''}
-    <button class="btn btn-ghost" onclick="plGuardar()">Guardar borrador</button>
-    <button class="btn btn-primary" onclick="plAbrirPase()">Pasar a la app</button>`;
+    <div class="pl-grupo hundido"><button class="btn btn-ghost" onclick="plAbrirMes()">＋ Mi mes</button>
+      <button class="btn btn-ghost" onclick="plAgregar('hoja')">＋ Mini Excel</button>
+      <button class="btn btn-ghost" onclick="plAgregar('nota')">＋ Nota</button></div>
+    <div class="pl-grupo"><button class="btn btn-ghost" onclick="plNuevo()">Hoja en blanco</button>
+      <button class="btn btn-ghost" onclick="plListaBorradores()">Borradores (${plBorradores.length})</button>
+      ${P.id ? `<button class="btn btn-ghost" onclick="plBorrar('${esc(P.id)}')" aria-label="Borrar este borrador" data-tip="Borrar este borrador">${IC.trash}</button>` : ''}
+      ${P.aplicado.some(a=>!a.fijo) ? `<button class="btn btn-ghost" onclick="plDeshacerPase()">↩ Quitar de la app</button>` : ''}
+      <span class="pl-sep"></span>
+      <button class="btn btn-ghost" onclick="plGuardar()" data-tip="Guardar: Ctrl + S">Guardar</button>
+      <button class="btn btn-primary btn-vivo" onclick="plAbrirPase()">Pasar a la app</button></div>`;
   plPintarEstado();
 }
 function plAnchoCol(b, c){ return (b.anchos||{})[c] || PL_ANCHO; }
@@ -9050,18 +9159,23 @@ function plEditar(inicial, desdeFx){
   const b = plSel && plBloque(plSel.b); if(!b || plEd) return;
   const r = plSel.r1, c = plSel.c1, previo = (b.celdas||{})[plClave(r,c)] || '';
   plSel.r2 = r; plSel.c2 = c; plPintarSel();
-  if(desdeFx){ plEd = { b:b.id, r, c, el:document.getElementById('plFx') }; return; }
+  if(desdeFx){ plEd = { b:b.id, r, c, el:document.getElementById('plFx'), libre:true }; plMarcarRefs(); return; }
   const td = plEl(b.id).querySelector(`td[data-r="${r}"][data-c="${c}"]`);
   td.classList.add('edit'); td.innerHTML = '<input autocomplete="off" spellcheck="false" aria-label="Celda">';
   const el = td.firstChild; el.value = inicial!=null ? inicial : previo;
-  plEd = { b:b.id, r, c, el };
+  plEd = { b:b.id, r, c, el, libre: inicial==null };   // libre: las flechas mueven el cursor del texto (F2 o doble clic)
   document.getElementById('plFx').value = el.value;
   el.focus({ preventScroll:true }); el.setSelectionRange(el.value.length, el.value.length);
+  plMarcarRefs();
 }
 function plTerminarEdicion(cancelar){
   const ed = plEd; if(!ed) return; plEd = null;
   const b = plBloque(ed.b); if(!b) return;
-  if(!cancelar){ plPonerCelda(b, ed.r, ed.c, ed.el.value); plCambio(); }
+  if(!cancelar){
+    let t = ed.el.value;   // cierra los paréntesis que falten, como Excel
+    if(t.trim()[0]==='='){ const n = t.split('(').length - t.split(')').length; if(n>0) t = t.trim() + ')'.repeat(n); }
+    plPonerCelda(b, ed.r, ed.c, t); plCambio();
+  }
   if(ed.el.id==='plFx') ed.el.blur();
   plPintarHoja(b);
 }
@@ -9074,8 +9188,9 @@ function plMover(dr, dc, extender){
     if(dr===1 && plSel.r1===b.filas-1 && b.filas<PL_MAXF && (b.celdas||{})[plClave(plSel.r1, plSel.c1)]){ b.filas++; plCambio(); plPintarHoja(b); }
     plSel.r1 = plSel.r2 = lim(plSel.r1+dr, b.filas); plSel.c1 = plSel.c2 = lim(plSel.c1+dc, b.cols);
   }
-  plPintarSel();
+  plPintarSel(); plALaVista(b, plSel.r2, plSel.c2);
 }
+function plALaVista(b, r, c){ const td = plEl(b.id).querySelector(`td[data-r="${r}"][data-c="${c}"]`); if(td) td.scrollIntoView({ block:'nearest', inline:'nearest' }); }
 // ¿Se está escribiendo una fórmula y aquí cabe una celda? Entonces tocar otra celda la agrega a la cuenta.
 function plAceptaRef(){
   if(!plEd || plEd.el.value[0]!=='=') return false;
@@ -9090,7 +9205,41 @@ function plInsertarRef(txt, nueva){
   plEd.ins = { a, b:a+txt.length }; el.setSelectionRange(a+txt.length, a+txt.length);
   plEspejo();
 }
-function plEspejo(){ if(plEd && plEd.el.id!=='plFx') document.getElementById('plFx').value = plEd.el.value; }
+function plEspejo(){ if(plEd && plEd.el.id!=='plFx') document.getElementById('plFx').value = plEd.el.value; plMarcarRefs(); }
+// Flechas mientras se escribe, como en Excel: en una fórmula eligen la celda (con Shift, un rango);
+// en un dato recién escrito lo guardan y pasan a la celda de al lado. Devuelve false si solo deben mover el cursor.
+function plFlecha(dr, dc, extender){
+  const ed = plEd, b = plBloque(ed.b), alFinal = ed.el.selectionEnd===ed.el.value.length;
+  if(plAceptaRef() && (ed.ins || !ed.libre || alFinal)){
+    const lim = (v,m)=>Math.max(0, Math.min(m-1, v)), p = ed.ins && ed.ap;
+    const de = p ? [p.r2, p.c2] : [ed.r, ed.c];
+    let r = lim(de[0]+dr, b.filas), c = lim(de[1]+dc, b.cols);
+    if(r===ed.r && c===ed.c && !extender){ r = lim(r+dr, b.filas); c = lim(c+dc, b.cols); }   // salta la celda donde se escribe
+    if(r===ed.r && c===ed.c && !extender) return true;
+    plApuntar(p && extender ? { r1:p.r1, c1:p.c1, r2:r, c2:c } : { r1:r, c1:c, r2:r, c2:c });
+    plALaVista(b, r, c); return true;
+  }
+  if(ed.libre || extender) return false;
+  plTerminarEdicion(); plMover(dr, dc); plFoco(); return true;
+}
+function plApuntar(a){
+  const r1 = Math.min(a.r1,a.r2), r2 = Math.max(a.r1,a.r2), c1 = Math.min(a.c1,a.c2), c2 = Math.max(a.c1,a.c2);
+  plEd.ap = a; plInsertarRef(plClave(r1,c1) + (r1===r2 && c1===c2 ? '' : ':'+plClave(r2,c2)));
+}
+// Pinta las celdas que usa la fórmula que se está escribiendo; la que se está eligiendo lleva borde punteado.
+function plMarcarRefs(){
+  document.querySelectorAll('#plLienzo .usa, #plLienzo .apunta').forEach(x=>x.classList.remove('usa','apunta'));
+  if(!plEd || plEd.el.value[0]!=='=') return;
+  const e = plEl(plEd.b); if(!e) return;
+  const marcar = (r1,c1,r2,c2,cl)=>e.querySelectorAll('td[data-r]').forEach(td=>{ const r = +td.dataset.r, c = +td.dataset.c;
+    if(r>=Math.min(r1,r2) && r<=Math.max(r1,r2) && c>=Math.min(c1,c2) && c<=Math.max(c1,c2)) td.classList.add(cl); });
+  for(const m of plEd.el.value.toUpperCase().matchAll(/\b([A-Z])(\d{1,3})(?::([A-Z])(\d{1,3}))?\b/g)){
+    const c = m[1].charCodeAt(0)-65, r = m[2]-1; marcar(r, c, m[4] ? m[4]-1 : r, m[3] ? m[3].charCodeAt(0)-65 : c, 'usa');
+  }
+  if(plEd.ins && plEd.ap) marcar(plEd.ap.r1, plEd.ap.c1, plEd.ap.r2, plEd.ap.c2, 'apunta');
+  plPista(plEd.ins ? 'Escribe + − × ÷ para seguir, o Enter para terminar. Shift + flechas elige varias celdas.'
+    : plAceptaRef() ? 'Muévete con ← ↑ ↓ → para elegir la celda, o tócala.' : '');
+}
 
 // ----- Botones + − × ÷ % -----
 const PL_NOMBRE_OP = { '+':'SUMA', '-':'RESTA', '*':'PRODUCTO' };
@@ -9156,10 +9305,10 @@ function plOperar(op){
   lienzo.addEventListener('mousedown', e=>{
     const td = e.target.closest('td[data-r]');
     if(!td || e.button!==0){ if(!e.target.closest('.pl-bloque')){ plTerminarEdicion(); plSel = null; plPintarSel(); } return; }
-    if(plEd && plEd.el===e.target) return;
+    if(plEd && plEd.el===e.target){ plEd.libre = true; plEd.ins = null; return; }
     const b = bloqueDe(td), r = +td.dataset.r, c = +td.dataset.c;
     e.preventDefault();
-    if(plEd && plEd.b===b.id && plAceptaRef()){ marcando = { m:'ref', r, c }; plInsertarRef(plClave(r,c)); return; }
+    if(plEd && plEd.b===b.id && plAceptaRef()){ marcando = { m:'ref', r, c }; plApuntar({ r1:r, c1:c, r2:r, c2:c }); return; }
     plTerminarEdicion();
     if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
     if(e.shiftKey && plSel && plSel.b===b.id){ plSel.r2 = r; plSel.c2 = c; } else plSel = { b:b.id, r1:r, c1:c, r2:r, c2:c };
@@ -9170,7 +9319,7 @@ function plOperar(op){
     const td = e.target.closest('td[data-r]'); if(!td) return;
     const b = bloqueDe(td), r = +td.dataset.r, c = +td.dataset.c;
     if(marcando.m==='sel'){ if(plSel && b.id===plSel.b){ plSel.r2 = r; plSel.c2 = c; plPintarSel(); } }
-    else if(plEd && b.id===plEd.b){ const x = marcando; plInsertarRef(x.r===r && x.c===c ? plClave(r,c) : plClave(Math.min(x.r,r),Math.min(x.c,c))+':'+plClave(Math.max(x.r,r),Math.max(x.c,c))); }
+    else if(plEd && b.id===plEd.b) plApuntar({ r1:marcando.r, c1:marcando.c, r2:r, c2:c });
   });
   window.addEventListener('mouseup', ()=>{ marcando = null; });
   lienzo.addEventListener('dblclick', e=>{ if(e.target.closest('td[data-r]') && !plEd) plEditar(); });
@@ -9225,7 +9374,7 @@ function plOperar(op){
   lienzo.addEventListener('focusout', e=>{ if(plEd && e.target===plEd.el) plTerminarEdicion(); });
   fx.addEventListener('focus', ()=>{ if(plSel && !plEd) plEditar(null, true); });
   fx.addEventListener('blur', ()=>{ if(plEd && plEd.el===fx) plTerminarEdicion(); });
-  fx.addEventListener('input', ()=>{ if(plEd) plEd.ins = null; });
+  fx.addEventListener('input', ()=>{ if(plEd){ plEd.ins = null; plMarcarRefs(); } });
   vista.querySelectorAll('.pl-op').forEach(o=>{ o.addEventListener('mousedown', e=>e.preventDefault()); o.addEventListener('click', ()=>plOperar(o.dataset.op)); });
 
   const FLECHA = { ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1] };
@@ -9236,6 +9385,8 @@ function plOperar(op){
     if(plEd && e.target===plEd.el){
       if(k==='Enter' || k==='Tab'){ e.preventDefault(); const s = e.shiftKey ? -1 : 1; plTerminarEdicion(); plMover(k==='Enter'?s:0, k==='Tab'?s:0); plFoco(); }
       else if(k==='Escape'){ e.preventDefault(); plTerminarEdicion(true); plFoco(); }
+      else if(k==='F2'){ e.preventDefault(); plEd.libre = !plEd.libre; plEd.ins = null; plMarcarRefs(); }
+      else if(FLECHA[k] && !ctrl && !e.altKey){ if(plFlecha(...FLECHA[k], e.shiftKey)) e.preventDefault(); }
       return;
     }
     if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
