@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="CaparaDos">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
 <style>
   /* ===== Tokens: el tema (JS) pone --brand y los acentos; el modo (claro/oscuro) pone las superficies ===== */
   :root{
@@ -844,11 +844,12 @@
   .tort-3d.salta img{ animation:tortSalta .45s ease; }
   @keyframes tortNada{ 0%,100%{ transform:translateY(0) rotate(0); } 50%{ transform:translateY(-4px) rotate(-3deg); } }
   @keyframes tortSalta{ 0%{ transform:scale(1); } 35%{ transform:scale(.86) rotate(-6deg); } 70%{ transform:scale(1.08) rotate(3deg); } 100%{ transform:scale(1); } }
-  .tort-pie-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
-  .tort-puntos{ display:flex; gap:6px; align-items:center; }
+  .tort-puntos{ display:flex; gap:6px; align-items:center; margin-top:12px; }
   .tort-puntos i{ width:7px; height:7px; border-radius:50%; background:var(--line); display:block; transition:all .2s; }
   .tort-puntos i.on{ width:18px; border-radius:4px; background:var(--ok); }
-  .tort-ver{ background:var(--seg-bg); border:0; border-radius:999px; padding:7px 12px; color:var(--text); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px; }
+  .tort-ver{ position:absolute; top:12px; right:12px; z-index:1; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:var(--ctl, var(--seg-bg)); box-shadow:var(--alza); color:var(--text-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .tort-ver::after{ content:""; position:absolute; inset:-6px; border-radius:50%; }   /* zona de toque de 44 px */
+  .monto{ font-style:italic; font-weight:800; color:var(--monto); white-space:nowrap; }
   .tort-card.open .tort-ver .cp-chev{ transform:rotate(180deg); }
   .tort-ver .cp-chev{ transition:transform .2s; display:inline-flex; }
   .tort-d{ font-size:13px; color:var(--text-soft); font-weight:600; line-height:1.45; margin-top:3px; }
@@ -1186,11 +1187,12 @@
 
   /* ===================== Soft UI: esquinas amplias, sombras difusas y un gradiente para la acción principal ===================== */
   :root{
-    --radius:24px;
+    --radius:24px; --monto:#0F7A5A;
     --shadow-sm:0 0 0 1px rgba(var(--brand-rgb),.035), 0 2px 4px rgba(var(--brand-rgb),.04), 0 10px 26px -8px rgba(var(--brand-rgb),.14);
     --shadow-md:0 0 0 1px rgba(var(--brand-rgb),.04), 0 4px 10px rgba(var(--brand-rgb),.05), 0 20px 44px -14px rgba(var(--brand-rgb),.22);
   }
   html[data-modo="oscuro"]{
+    --monto:#7FE3B8;
     --shadow-sm:inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px rgba(255,255,255,.03), 0 10px 26px -8px rgba(0,0,0,.5);
     --shadow-md:inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(255,255,255,.04), 0 20px 44px -14px rgba(0,0,0,.62);
   }
@@ -1199,7 +1201,7 @@
   .btn-ok{ box-shadow:0 6px 16px -6px rgba(var(--brand-rgb),.35); }
   .segmented{ border-radius:18px; }
   .segmented button{ border-radius:14px; }
-  .tort-card{ border:none; border-radius:24px; }
+  .tort-card{ position:relative; border:none; border-radius:24px; }
   .modal{ border-radius:26px 26px 0 0; }
   .field :is(input:not([type=range], [type=checkbox], [type=radio]), select, textarea), .aj-input, .cat-buscar, .cat-pick, .nota-nueva input{ border-radius:16px; }
   .field .div-pct input, .field .hc-propio input{ border-radius:12px; }
@@ -1261,14 +1263,14 @@
   .seg-lado button{ display:flex; align-items:center; justify-content:center; gap:6px; }
 
   /* Tortuguita 3D: se arrastra de lado para girarla */
-  .tort-3d{ width:138px; height:138px; margin:-12px -12px -10px -6px; touch-action:pan-y; cursor:grab; }
+  .tort-3d{ width:172px; height:172px; margin:2px -16px -10px -14px; touch-action:pan-y; cursor:grab; }
   .tort-3d:active{ cursor:grabbing; }
   .tort-3d canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
-  @media (max-width:370px){ .tort-3d{ width:112px; height:112px; } .mr-cuadro{ padding:10px 8px; gap:8px; } .mr-cuadro b{ font-size:15px; } }
+  @media (max-width:370px){ .tort-3d{ width:140px; height:140px; } .mr-cuadro{ padding:10px 8px; gap:8px; } .mr-cuadro b{ font-size:15px; } }
 
   /* Todo lo que se toca con el dedo mide al menos 44 px */
   @media (max-width:1023px), (pointer:coarse){
-    .btn, .btn-small, .segmented button, .hero-seg button, .hero-mini-btn, .tort-ver, .tc-btn, .cat-chip, .chip, .fg-buscar, .fg-sel{ min-height:44px; }
+    .btn, .btn-small, .segmented button, .hero-seg button, .hero-mini-btn, .tc-btn, .cat-chip, .chip, .fg-buscar, .fg-sel{ min-height:44px; }
     .btn-small{ min-width:44px; padding-inline:14px; }
     .segmented button{ padding-block:8px; }
     details.ayuda > summary, .archivadas > summary{ min-height:44px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; }
@@ -5751,7 +5753,7 @@ function renderAjustesForm(){
     ${ESPACIO_LEGACY ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="abrirInvitaciones()">${ic('invitar',16)} Invitar a alguien</button>` : ''}
     <button class="btn btn-ghost" style="width:100%; margin-bottom:12px;" onclick="cerrarAjustesSinGuardar(); abrirArranque()">${ic('hoja',16)} Empezar limpio y sueldos</button>
     <button class="btn btn-primary" onclick="guardarAjustes()">Guardar ajustes</button>
-    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 28 dic 2026 · v11 · con sonidos${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
+    <div class="hint" style="text-align:center; margin:14px 0 0;">Versión 28 dic 2026 · v12 · con sonidos${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
 }
 function agregarCuentaBorrador(){
   const b = ajustesBorrador; if(b.cuentas.length>=MAX_CUENTAS) return;
@@ -8502,7 +8504,7 @@ in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
   const FS = `#version 300 es
 precision highp float;
 out vec4 o;
-uniform vec2 uRes; uniform float uYaw, uT, uSalto, uParpadeo, uNoche;
+uniform vec2 uRes, uMira; uniform float uYaw, uIncl, uT, uSalto, uParpadeo, uNoche;
 float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float elip(vec3 p,vec3 r){ float k0=length(p/r), k1=length(p/(r*r)); return k0*(k0-1.)/k1; }
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
@@ -8514,7 +8516,7 @@ float lineas(vec3 p){
   float k=abs(mod(a+.5236,1.0472)-.5236)*length(p.xz);
   return max(l, smoothstep(.058,.032,k)*step(h,tapa));
 }
-vec3 cabeza(vec3 p){ p-=vec3(0.,-.215+.018*sin(uT*1.7),.90); p.yz=rot(-.05-.05*sin(uT*.9))*p.yz; p.xz=rot(.13*sin(uT*.6))*p.xz; return p; }
+vec3 cabeza(vec3 p){ p-=vec3(0.,-.215+.018*sin(uT*1.7),.90); p.yz=rot(-.05-.05*sin(uT*.9)+uMira.y)*p.yz; p.xz=rot(.13*sin(uT*.6)+uMira.x)*p.xz; return p; }
 vec2 mapa(vec3 p){
   // caparazón
   float y0=ondaY(p.xz);
@@ -8546,8 +8548,8 @@ void main(){
   vec3 ro=vec3(0.,1.35,6.2), at=vec3(0.,.10,0.), f=normalize(at-ro), rt=normalize(cross(f,vec3(0.,1.,0.))), up=cross(rt,f);
   vec3 rd=normalize(f*4.05+uv.x*rt+uv.y*up);
   float sq=1.+.10*sin(uSalto*6.2832)*(1.-uSalto), alto=.42*sin(uSalto*3.1416);
-  mat2 R=rot(uYaw);
-  vec3 O=ro, D=rd; O.y=(O.y-alto-piso)/sq+piso; D.y/=sq; O.xz=R*O.xz; D.xz=R*D.xz;
+  mat2 R=rot(uYaw), I=rot(uIncl);
+  vec3 O=ro, D=rd; O.y=(O.y-alto-piso)/sq+piso; D.y/=sq; O.yz=I*O.yz; D.yz=I*D.yz; O.xz=R*O.xz; D.xz=R*D.xz;
   // esfera que la envuelve: lo de afuera no se calcula
   float B=dot(O,D)/dot(D,D), C=(dot(O,O)-1.72*1.72)/dot(D,D), dd=B*B-C;
   vec4 col=vec4(0.); float cerca=1e3;
@@ -8556,7 +8558,7 @@ void main(){
     for(int i=0;i<72;i++){ h=mapa(O+D*t); float k=h.x/(t*px*.27); cerca=min(cerca,k); if(h.x<.0012){ ok=true; break; } t+=h.x*.86; if(t>fin) break; }
     if(ok){
       vec3 p=O+D*t, n=normal(p), v=-normalize(D);
-      vec3 L=vec3(-.50,.78,.62), L2=vec3(.8,.25,.35); L.xz=R*L.xz; L2.xz=R*L2.xz; L=normalize(L); L2=normalize(L2);
+      vec3 L=vec3(-.50,.78,.62), L2=vec3(.8,.25,.35); L.yz=I*L.yz; L2.yz=I*L2.yz; L.xz=R*L.xz; L2.xz=R*L2.xz; L=normalize(L); L2=normalize(L2);
       vec3 a; float bri=.22, sp=26.;
       if(h.y<1.5){ float l=lineas(p); a=mix(mix(vec3(.86,.50,.13),vec3(.95,.72,.27),smoothstep(.1,1.05,p.y)),vec3(.98,.84,.52),l); bri=.30; }
       else if(h.y<2.5) a=vec3(1.,.88,.58);
@@ -8585,6 +8587,35 @@ void main(){
   const BASE = -.5;
   let cv = null, gl = null, U = {}, falla = false, img = null, visible = false, pedido = 0, antes = 0;
   let yaw = BASE, vel = 0, dedo = null, movio = false, soltado = 0, salto = 1, parpadeo = 0, lentos = 0;
+  // Hacia dónde mira, de -1 a 1 en cada eje: al cursor en computadora, o según se incline el celular.
+  const mira = { x:0, y:0 }, cursor = { x:0, y:0, hay:false }, giro = { x:0, y:0, bx:0, by:0, t:0, hay:false };
+  const limite = v=>Math.max(-1, Math.min(1, v));
+  function seguirCursor(){
+    addEventListener('pointermove', e=>{ if(e.pointerType==='mouse'){ cursor.x = e.clientX; cursor.y = e.clientY; cursor.hay = true; } }, { passive:true });
+    document.documentElement.addEventListener('mouseleave', ()=>{ cursor.hay = false; });
+  }
+  function alInclinar(e){
+    if(e.beta==null || e.gamma==null) return;
+    // Se usa la dirección de la gravedad (no los ángulos) para que no brinque con el celular parado.
+    const g = Math.PI/180, x = Math.cos(e.beta*g)*Math.sin(e.gamma*g), y = Math.sin(e.beta*g), t = performance.now();
+    if(!giro.hay || t-giro.t>1000){ giro.bx = x; giro.by = y; giro.hay = true; }
+    // El punto de reposo se acomoda poco a poco a como la persona sostiene el celular.
+    else { const k = Math.min(1, (t-giro.t)/5000); giro.bx += (x-giro.bx)*k; giro.by += (y-giro.by)*k; }
+    giro.t = t; giro.x = limite((x-giro.bx)*3); giro.y = limite((giro.by-y)*3);
+  }
+  // iPhone solo da el sensor después de un permiso que se pide con un toque; Android lo da sin preguntar.
+  const pideSensor = typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function';
+  let sensor = false;
+  function escuchar(){ if(!sensor){ sensor = true; addEventListener('deviceorientation', alInclinar); } }
+  function activarSensor(){
+    if(sensor || quieta || !gl || !pideSensor) return;
+    DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') escuchar(); }).catch(()=>{});
+  }
+  function haciaDonde(ahora){
+    if(cursor.hay){ const c = cv.getBoundingClientRect(); return { x:limite((cursor.x-c.left-c.width/2)/520), y:limite((cursor.y-c.top-c.height/2)/420), n:1 }; }
+    if(giro.hay && ahora-giro.t<1000) return { x:giro.x, y:giro.y, n:.45 };
+    return { x:0, y:0, n:0 };
+  }
   function iniciar(){
     cv = document.createElement('canvas'); cv.width = cv.height = 420; cv.setAttribute('aria-hidden','true');
     gl = cv.getContext('webgl2', { alpha:true, premultipliedAlpha:true, antialias:false, powerPreference:'low-power' });
@@ -8595,7 +8626,7 @@ void main(){
     gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
     const l = gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-    ['uRes','uYaw','uT','uSalto','uParpadeo','uNoche'].forEach(k=>U[k] = gl.getUniformLocation(pr,k));
+    ['uRes','uMira','uIncl','uYaw','uT','uSalto','uParpadeo','uNoche'].forEach(k=>U[k] = gl.getUniformLocation(pr,k));
     cv.addEventListener('webglcontextlost', e=>{ e.preventDefault(); falla = true; cv.remove(); if(img) img.style.display = ''; });
     cv.addEventListener('pointerdown', e=>{ dedo = { id:e.pointerId, x:e.clientX, x0:e.clientX, t:e.timeStamp }; movio = false; vel = 0; });
     cv.addEventListener('pointermove', e=>{
@@ -8607,13 +8638,14 @@ void main(){
     });
     const fin = e=>{ if(dedo && e.pointerId===dedo.id){ dedo = null; soltado = performance.now(); vel = Math.max(-14, Math.min(14, vel)); } };
     cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+    if(!quieta){ seguirCursor(); if(!pideSensor) escuchar(); }
     new IntersectionObserver(l=>{ visible = l[l.length-1].isIntersecting; if(visible) pedir(); }).observe(cv);
     document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pedir(); });
   }
   function dibujar(t){
     const abre = parpadeo ? Math.min(1, Math.abs(t-parpadeo-.09)/.09) : 1;
     gl.viewport(0,0,cv.width,cv.height); gl.uniform2f(U.uRes,cv.width,cv.height);
-    gl.uniform1f(U.uYaw, yaw + (dedo || quieta ? 0 : .10*Math.sin(t*.55))); gl.uniform1f(U.uT, t); gl.uniform1f(U.uSalto, salto>=1 ? 0 : salto);
+    gl.uniform1f(U.uYaw, yaw + (dedo || quieta ? 0 : .10*Math.sin(t*.55))); gl.uniform1f(U.uT, t); gl.uniform2f(U.uMira, -mira.x*.32, mira.y*.30); gl.uniform1f(U.uIncl, mira.y*.16); gl.uniform1f(U.uSalto, salto>=1 ? 0 : salto);
     gl.uniform1f(U.uParpadeo, abre); gl.uniform1f(U.uNoche, esOscuro() ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
@@ -8628,9 +8660,12 @@ void main(){
     if(lentos>12 && cv.width>200){ cv.width = cv.height = Math.round(cv.width*.7); lentos = 0; }
     antes = ahora; const t = ahora/1000;
     if(salto<1) salto = Math.min(1, salto + dt*1.7);
+    // Con el cursor mira de frente hacia él; con el celular se balancea alrededor de su postura normal.
+    const h = haciaDonde(ahora), suave = Math.min(1, dt*7), centro = h.n===1 ? -h.x*.85 : BASE - h.x*.95;
+    mira.x += (h.x-mira.x)*suave; mira.y += (h.y-mira.y)*suave;
     if(!dedo){
       yaw += vel*dt; vel *= Math.exp(-dt*2.4);
-      if(ahora-soltado>1800){ const v = 2*Math.PI, d = (((yaw-BASE+Math.PI)%v)+v)%v-Math.PI; yaw -= d*Math.min(1, dt*2.6); }   // vuelve a mirar al frente
+      if(ahora-soltado>1800){ const v = 2*Math.PI, d = (((yaw-centro+Math.PI)%v)+v)%v-Math.PI; yaw -= d*Math.min(1, dt*(h.n ? 5 : 2.6)); }   // vuelve a mirar al frente
     }
     if(!parpadeo && Math.random()<dt/3.2) parpadeo = t; else if(parpadeo && t-parpadeo>.2) parpadeo = 0;
     dibujar(t); pedir();
@@ -8642,6 +8677,7 @@ void main(){
       img = boton.querySelector('img'); if(img) img.style.display = 'none';
       boton.appendChild(cv); if(quieta) dibujar(0); pedir();
     },
+    activarSensor,
     saltar(){ if(!quieta){ salto = 0; pedir(); } },
     arrastro(){ const m = movio; movio = false; return m; }
   };
@@ -8753,34 +8789,35 @@ function tortugaConsejos(){
   if(hormiga>=200) out.push({ ic:'🐜', t:`Gastos hormiga: ${qr(hormiga)} al mes`, d:`Las compras de menos de Q50 suman eso en un mes normal (${qr(hormiga*12)} al año). No es malo, pero conviene saberlo.`, pri:4 });
   return out.sort((a,b)=>(a.pri||9)-(b.pri||9));
 }
+// Texto de un consejo con los montos resaltados.
+function conMontos(t){ return esc(t).replace(/-?Q[\u00A0 ]?\d[\d,]*(?:\.\d+)?/g, m=>`<em class="monto">${m}</em>`); }
 function renderTortuga(){
   const cont = document.getElementById('tortugaCard'); if(!cont) return;
   let lista;
   try{ lista = tortugaConsejos(); }catch(e){ console.warn('Tortuguita', e); cont.innerHTML=''; return; }
   if(!lista.length){ cont.innerHTML=''; return; }
   tortugaIdx = tortugaIdx % lista.length;
-  const item = x=>`<div class="tort-item"><span class="tort-ic">${e3d(x.ic)}</span><div><b>${esc(x.t)}</b><div class="tort-d">${esc(x.d)}</div></div></div>`;
+  const item = x=>`<div class="tort-item"><span class="tort-ic">${e3d(x.ic)}</span><div><b>${conMontos(x.t)}</b><div class="tort-d">${conMontos(x.d)}</div></div></div>`;
   const principal = lista[tortugaIdx];
-  const puntos = lista.length>1 && lista.length<=8 ? `<span class="tort-puntos">${lista.map((x,i)=>`<i class="${i===tortugaIdx?'on':''}"></i>`).join('')}</span>` : '<span></span>';
+  const puntos = lista.length>1 && lista.length<=8 ? `<span class="tort-puntos">${lista.map((x,i)=>`<i class="${i===tortugaIdx?'on':''}"></i>`).join('')}</span>` : '';
   cont.innerHTML = `<div class="tort-card ${tortugaAbierta?'open':''}">
     <div class="tort-main">
       <div class="tort-txt">
         <div class="tort-cab">${e3d(principal.ic)}<span>La tortuguita dice</span></div>
-        <b class="tort-tit">${esc(principal.t)}</b>
-        <div class="tort-d">${esc(principal.d)}</div>
+        <b class="tort-tit">${conMontos(principal.t)}</b>
+        <div class="tort-d">${conMontos(principal.d)}</div>
+        ${puntos}
       </div>
       <button type="button" class="tort-3d" onclick="otroConsejo(this)" aria-label="Otro consejo"><img src="${TORTUGA_3D}" alt="Tortuguita" draggable="false"></button>
     </div>
-    <div class="tort-pie-row">${puntos}
-      <button type="button" class="tort-ver" onclick="toggleTortuga()" aria-expanded="${tortugaAbierta}">${tortugaAbierta?'Ocultar':'Ver todos'} <span class="cp-chev">${ic('chev',14)}</span></button>
-    </div>
+    <button type="button" class="tort-ver" onclick="toggleTortuga()" aria-expanded="${tortugaAbierta}" aria-label="${tortugaAbierta?'Ocultar los consejos':'Ver todos los consejos'}"><span class="cp-chev">${ic('chev',16)}</span></button>
     ${tortugaAbierta ? `<div class="tort-lista">${lista.map(item).join('')}
       <div class="tort-pie">Toca la tortuga para otro consejo. Cifras redondeadas: son estimaciones, no promesas.</div></div>` : ''}
   </div>`;
   tortuga3D.montar(cont.querySelector('.tort-3d'));
 }
 function toggleTortuga(){ tortugaAbierta = !tortugaAbierta; renderTortuga(); }
-function otroConsejo(){ if(tortuga3D.arrastro()) return; tortugaIdx++; renderTortuga(); tortuga3D.saltar(); }
+function otroConsejo(){ if(tortuga3D.arrastro()) return; tortuga3D.activarSensor(); tortugaIdx++; renderTortuga(); tortuga3D.saltar(); }
 
 // ================= DATOS REALES: EMPEZAR LIMPIO Y MI MES =================
 // Desde la "fecha de corte" cuentan los análisis (tortuguita, comparaciones, gráficas). Lo de antes
