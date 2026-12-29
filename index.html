@@ -562,58 +562,58 @@
   }
 
   /* ---------- Visual ---------- */
-  .hero{ background:var(--g-hero, var(--brand)); color:rgb(var(--tinta)); border-radius:30px; padding:24px 16px 16px; margin-bottom:24px;
+  .hero{ background:var(--g-hero, var(--brand)); color:rgb(var(--tinta)); border-radius:30px; padding:26px 16px 16px; margin-bottom:20px;
     box-shadow:var(--s-hero, 0 10px 30px rgba(var(--brand-rgb),.28)); }
   .hero.entra{ animation:heroIn 450ms cubic-bezier(.2,.8,.2,1); }
   @keyframes heroIn{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } }
   .hero button{ font-family:var(--font); color:inherit; }
-  .hero-total{ display:flex; flex-direction:column; align-items:center; width:100%; background:none; border:none; padding:4px 0 24px; cursor:pointer; }
-  .hero-sub{ font-size:var(--t-nota); font-weight:600; color:rgba(var(--tinta),.9); margin-top:4px; }
-  .hero-lbl{ display:inline-flex; align-items:center; gap:4px; font-size:var(--t-nota); font-weight:700; color:rgba(var(--tinta),.96); }
+  .hero-total{ display:flex; flex-direction:column; align-items:center; width:100%; background:none; border:none; padding:4px 0 22px; cursor:pointer; }
+  .hero-sub{ font-size:13px; font-weight:600; color:rgba(var(--tinta),.9); margin-top:4px; }
+  .hero-lbl{ display:inline-flex; align-items:center; gap:4px; font-size:13.5px; font-weight:700; color:rgba(var(--tinta),.96); }
   .hero-chev{ transition:transform 300ms ease; }
   .hero-total.open .hero-chev{ transform:rotate(180deg); }
-  .hero-big{ font-size:var(--t-num); font-weight:700; letter-spacing:-0.025em; line-height:1.15; margin-top:2px; white-space:nowrap; }
-  .hero-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .hero-big{ font-size:44px; font-weight:700; letter-spacing:-0.025em; line-height:1.15; margin-top:2px; white-space:nowrap; }
+  .hero-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .hero-grid > :last-child:nth-child(odd){ grid-column:1 / -1; }
-  .hero-tile{ text-align:left; background:rgba(var(--velo),.40); border:1.5px solid rgba(var(--tinta),.10); border-radius:20px; padding:16px 16px 16px; cursor:pointer; min-width:0;
+  .hero-tile{ text-align:left; background:rgba(var(--velo),.40); border:1.5px solid rgba(var(--tinta),.10); border-radius:20px; padding:16px 14px 14px; cursor:pointer; min-width:0;
     transition:background-color 200ms ease, border-color 200ms ease, transform 100ms ease-out; }
   .hero.entra .hero-tile{ animation:tileIn 500ms cubic-bezier(.2,.8,.2,1) backwards; }
   .hero.entra .hero-tile:nth-child(2){ animation-delay:60ms; } .hero.entra .hero-tile:nth-child(3){ animation-delay:120ms; } .hero.entra .hero-tile:nth-child(4){ animation-delay:180ms; }
   @keyframes tileIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
   .hero-tile:active{ transform:scale(.97); }
   .hero-tile.on{ background:rgba(var(--velo),.48); border-color:rgba(var(--tinta),.35); }
-  .hero-tile-top{ display:flex; align-items:center; gap:8px; font-size:var(--t-txt); font-weight:700; color:rgba(var(--tinta),.9); min-width:0; }
+  .hero-tile-top{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; color:rgba(var(--tinta),.9); min-width:0; }
   .hero-tile-top .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .hero-tile-top .dot{ width:12px; height:12px; flex-shrink:0; box-shadow:0 0 0 2px rgba(var(--tinta),.25); }
-  .hero-tile-num{ display:block; font-size:var(--t-tit); font-weight:700; letter-spacing:-0.02em; margin-top:8px; white-space:nowrap; }
-  .hero-tile-lbl{ display:block; font-size:var(--t-nota); font-weight:600; color:rgba(var(--tinta),.98); margin-top:4px; }
+  .hero-tile-num{ display:block; font-size:24px; font-weight:700; letter-spacing:-0.02em; margin-top:8px; white-space:nowrap; }
+  .hero-tile-lbl{ display:block; font-size:12px; font-weight:600; color:rgba(var(--tinta),.98); margin-top:4px; }
   .hero-neg{ color:var(--negativo); }
   .hero-panel{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows 380ms cubic-bezier(.2,.8,.2,1), opacity 260ms ease; }
   .hero-panel.open{ grid-template-rows:1fr; opacity:1; }
   .hero-panel-in{ overflow:hidden; min-height:0; }
-  .hero-detalle{ background:rgba(var(--velo),.36); border-radius:18px; padding:4px 16px; margin:2px 0 16px; }
-  .hero-grid + .hero-panel .hero-detalle{ margin:16px 0 0; }
-  .hero-fila{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; font-size:var(--t-nota); font-weight:600; color:rgba(var(--tinta),.9); }
+  .hero-detalle{ background:rgba(var(--velo),.36); border-radius:18px; padding:4px 14px; margin:2px 0 12px; }
+  .hero-grid + .hero-panel .hero-detalle{ margin:12px 0 0; }
+  .hero-fila{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; font-size:13.5px; font-weight:600; color:rgba(var(--tinta),.9); }
   .hero-item + .hero-item{ border-top:1px solid rgba(var(--tinta),.12); }
   button.hero-fila{ width:100%; background:none; border:none; text-align:left; cursor:pointer; font-family:var(--font); }
-  .hero-fila .hero-info{ display:inline-block; width:6px; height:6px; border-radius:50%; background:rgba(var(--tinta),.45); margin-left:8px; flex-shrink:0; transition:opacity 200ms; }
+  .hero-fila .hero-info{ display:inline-block; width:6px; height:6px; border-radius:50%; background:rgba(var(--tinta),.45); margin-left:7px; flex-shrink:0; transition:opacity 200ms; }
   .hero-item.ver .hero-info{ opacity:0; }
   .hero-nota{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows 300ms cubic-bezier(.2,.8,.2,1), opacity 220ms ease; }
   .hero-item.ver .hero-nota{ grid-template-rows:1fr; opacity:1; }
-  .hero-nota > div{ overflow:hidden; min-height:0; font-size:var(--t-nota); font-weight:600; color:rgba(var(--tinta),.9); line-height:1.4; }
-  .hero-nota > div > div{ padding:0 0 8px 24px; }
-  .hero-fila b{ color:rgb(var(--tinta)); font-size:var(--t-txt); font-weight:700; white-space:nowrap; }
-  .hero-fila small{ display:block; font-size:var(--t-nota); color:rgba(var(--tinta),.9); font-weight:600; margin-top:1px; }
-  .hero-fila .ico{ opacity:.8; margin-right:8px; }
+  .hero-nota > div{ overflow:hidden; min-height:0; font-size:12px; font-weight:600; color:rgba(var(--tinta),.9); line-height:1.4; }
+  .hero-nota > div > div{ padding:0 0 10px 22px; }
+  .hero-fila b{ color:rgb(var(--tinta)); font-size:15px; font-weight:700; white-space:nowrap; }
+  .hero-fila small{ display:block; font-size:11.5px; color:rgba(var(--tinta),.9); font-weight:600; margin-top:1px; }
+  .hero-fila .ico{ opacity:.8; margin-right:6px; }
   .hero-fila-lbl{ display:flex; align-items:center; min-width:0; }
-  .hero-mini-btn{ background:rgba(var(--tinta),.14); border:none; border-radius:999px; padding:4px 8px; font-size:var(--t-nota); font-weight:700; cursor:pointer; margin-left:8px; display:inline-flex; align-items:center; gap:4px; }
-  .hero-barra{ height:6px; border-radius:6px; background:rgba(var(--tinta),.18); overflow:hidden; margin-top:8px; width:100%; }
+  .hero-mini-btn{ background:rgba(var(--tinta),.14); border:none; border-radius:999px; padding:5px 10px; font-size:12px; font-weight:700; cursor:pointer; margin-left:8px; display:inline-flex; align-items:center; gap:4px; }
+  .hero-barra{ height:6px; border-radius:6px; background:rgba(var(--tinta),.18); overflow:hidden; margin-top:6px; width:100%; }
   .hero-barra span{ display:block; height:100%; border-radius:6px; background:rgb(var(--tinta)); opacity:.85; }
-  .hero-ver{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0 4px; font-size:var(--t-nota); font-weight:700; color:rgba(var(--tinta),.9); border-top:1px solid rgba(var(--tinta),.12); }
-  .hero-seg{ display:inline-flex; background:rgba(var(--velo),.18); border-radius:999px; padding:4px; gap:2px; }
-  .hero-seg button{ border:none; background:none; border-radius:999px; padding:4px 8px; font-size:var(--t-nota); font-weight:700; color:rgba(var(--tinta),.75); cursor:pointer; }
+  .hero-ver{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0 4px; font-size:12px; font-weight:700; color:rgba(var(--tinta),.9); border-top:1px solid rgba(var(--tinta),.12); }
+  .hero-seg{ display:inline-flex; background:rgba(var(--velo),.18); border-radius:999px; padding:3px; gap:2px; }
+  .hero-seg button{ border:none; background:none; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:700; color:rgba(var(--tinta),.75); cursor:pointer; }
   .hero-seg button.active{ background:#fff; color:var(--brand); }
-  .hero details.ayuda{ margin:8px 0 8px; }
+  .hero details.ayuda{ margin:6px 0 8px; }
   .hero details.ayuda summary{ background:rgba(var(--tinta),.12); color:rgba(var(--tinta),.85); }
   .hero details.ayuda[open] summary{ background:rgba(var(--tinta),.2); color:rgb(var(--tinta)); }
   .hero .ayuda-txt{ background:rgba(var(--velo),.15); box-shadow:none; color:rgba(var(--tinta),.85); }
@@ -1272,13 +1272,7 @@
   @media (max-width:370px){ .tort-3d{ width:140px; height:140px; } .mr-cuadro{ padding:8px 8px; gap:8px; } .mr-cuadro b{ font-size:var(--t-txt); } }
 
   /* ===================== Jerarquía y cuadrícula de 8 ===================== */
-  .hero{ padding:24px 16px 16px; }
-  .hero-total{ align-items:flex-start; padding:0 8px 24px; text-align:left; }
-  .hero-lbl{ font-size:var(--t-txt); }
-  .hero-big{ line-height:1.2; margin-top:4px; letter-spacing:-.04em; }
-  .hero-total .hero-barra{ height:8px; margin:8px 0; }
-  .hero-sub{ margin-top:0; line-height:1.4; }
-  .hero-fila, .tc-fila{ min-height:48px; box-sizing:border-box; padding-block:8px; }
+  .tc-fila{ min-height:48px; box-sizing:border-box; padding-block:8px; }
   .btn{ min-height:48px; padding:8px 16px; }
   .btn-small{ min-height:32px; padding:4px 16px; }
   .field input:not([type=range], [type=checkbox], [type=radio]), .field select, .aj-input, .cat-pick{ min-height:48px; padding-block:8px; }
@@ -5782,7 +5776,7 @@ function renderAjustesForm(){
     ${ESPACIO_LEGACY ? `<button class="btn btn-ghost" style="width:100%; margin-bottom:16px;" onclick="abrirInvitaciones()">${ic('invitar',16)} Invitar a alguien</button>` : ''}
     <button class="btn btn-ghost" style="width:100%; margin-bottom:16px;" onclick="cerrarAjustesSinGuardar(); abrirArranque()">${ic('hoja',16)} Empezar limpio y sueldos</button>
     <button class="btn btn-primary" onclick="guardarAjustes()">Guardar ajustes</button>
-    <div class="hint" style="text-align:center; margin:16px 0 0;">Versión 29 dic 2026 · v13 · con sonidos${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
+    <div class="hint" style="text-align:center; margin:16px 0 0;">Versión 29 dic 2026 · v14 · con sonidos${ESPACIO_CIFRADO ? ' · 🔒 espacio cifrado' : ''}</div>`;
 }
 function agregarCuentaBorrador(){
   const b = ajustesBorrador; if(b.cuentas.length>=MAX_CUENTAS) return;
@@ -7964,9 +7958,9 @@ function heroDetalleCuenta(id){
   return `<div class="hero-detalle">
     ${heroFila('balanza','Total', heroB(s.total, k('total')),
       `Lo que hay de verdad en tu cuenta, sin lo ahorrado. <button class="hero-mini-btn" style="margin:4px 0 0;" onclick="abrirCuadre()">Cuadrar con el banco</button>`)}
-    ${heroFila('sobre','Libre', heroB(h.libreReal, k('libre')), 'El total menos lo planificado, las suscripciones que faltan este mes y la tarjeta por pagar.')}
+    ${heroFila('sobre','Libre', heroB(s.disponible, k('libre')), 'El total menos lo planificado y las suscripciones que faltan este mes.')}
     ${heroFila('visual','Hoy', `<b class="num ${h.quedaHoy<0||h.libreReal<=0?'hero-neg':''}" data-anim="${k('hoy')}" data-valor="${Math.round(hoyVal*100)/100}">${qh(hoyVal)}</b>`,
-      `${hoyTxt} Se toma lo libre y se divide entre los días que quedan del mes.`,
+      `${hoyTxt} Se toma lo libre, se le resta lo que falta pagar de la tarjeta y se divide entre los días que quedan del mes.`,
       h.libreReal>0?`<div class="hero-barra" style="margin:-4px 0 10px;"><span style="width:${usado}%; ${h.quedaHoy<0?'background:var(--negativo)':''}"></span></div>`:'')}
     ${heroFila('movs','Planificado', heroB(s.porPagar, k('plan')), s.porPagarSubs>0.004?`Incluye ${q(s.porPagarSubs)} de suscripciones que faltan este mes.`:'')}
     ${heroFila('tarjeta','Por pagar de tarjeta', heroB(tc, k('tc')))}
@@ -7983,7 +7977,7 @@ function heroDetalleTodos(){
   const tc = cuentas.reduce((t,c)=>t+calcularTarjetaPendienteSinPlan(c.id),0);
   const hoy = cuentas.reduce((t,c)=>{ const h=hoyCuenta(c.id); return t + (h.libreReal<=0?0:Math.max(0,h.quedaHoy)); },0);
   return `<div class="hero-detalle">
-    ${heroFila('balanza','Total', heroB(sum('total'), 'p_todos_total'), 'Lo que hay de verdad en las cuentas, sin lo ahorrado.')}
+    ${heroFila('sobre','Libre', heroB(sum('disponible'), 'p_todos_libre'))}
     ${heroFila('visual','Hoy', heroB(hoy, 'p_todos_hoy'))}
     ${heroFila('movs','Planificado', heroB(sum('porPagar'), 'p_todos_plan'), sum('porPagarSubs')>0.004?`Incluye ${q(sum('porPagarSubs'))} de suscripciones que faltan este mes.`:'')}
     ${heroFila('tarjeta','Por pagar de tarjeta', heroB(tc, 'p_todos_tc'))}
@@ -7997,7 +7991,7 @@ function renderHoy(){
   const total = cuentas.reduce((t,c)=>t+calcularSaldo(c.id).total,0);
   const tiles = cuentas.map(c=>{
     let lbl, val, neg;
-    if(met==='libre'){ const d = hoyCuenta(c.id).libreReal; lbl='Libre'; val=d; neg=d<0; }
+    if(met==='libre'){ const d = calcularSaldo(c.id).disponible; lbl='Libre'; val=d; neg=d<0; }
     else { const h = hoyCuenta(c.id); lbl = h.libreReal<=0 ? 'Hoy, mejor no' : 'Hoy'; val = h.libreReal<=0 ? 0 : Math.max(0,h.quedaHoy); neg = h.libreReal<=0 || h.quedaHoy<0; }
     const on = heroAbierto===c.id;
     return `<button class="hero-tile ${on?'on':''}" data-hero="${c.id}" aria-expanded="${on}" onclick="toggleHero('${c.id}')">
@@ -8007,16 +8001,15 @@ function renderHoy(){
     </button>`;
   }).join('');
   const abiertoTodos = heroAbierto==='todos';
-  // El número principal: lo que queda después de planes, suscripciones y tarjeta por pagar.
-  const libre = red2(cuentas.reduce((t,c)=>t+hoyCuenta(c.id).libreReal,0)), conDestino = red2(total-libre), dias = diasRestantesMes();
-  const parteLibre = total>0 ? Math.max(0, Math.min(100, libre/total*100)) : 0;
+  const sumaMet = met==='libre'
+    ? cuentas.reduce((t,c)=>t+calcularSaldo(c.id).disponible,0)
+    : cuentas.reduce((t,c)=>{ const h=hoyCuenta(c.id); return t + (h.libreReal<=0?0:Math.max(0,h.quedaHoy)); },0);
   const entra = heroEntrada; heroEntrada = false;
   cont.innerHTML = `<div class="hero ${entra?'entra':''}">
     <button class="hero-total ${abiertoTodos?'open':''}" data-hero="todos" aria-expanded="${abiertoTodos}" onclick="toggleHero('todos')">
-      <span class="hero-lbl">${libre<0?'Les falta para este mes':'Libre este mes'} ${ic('chev',16).replace('class="ico"','class="ico hero-chev"')}</span>
-      ${heroNum('libre', Math.abs(libre), 'hero-big'+(libre<0?' hero-neg':''))}
-      <span class="hero-barra"><span style="width:${parteLibre.toFixed(1)}%"></span></span>
-      <span class="hero-sub">${conDestino>0.004 ? `De ${qc(total)} que hay, ${qc(conDestino)} ya tienen destino.` : `Es todo lo que hay en las cuentas.`} ${dias===1?'Es el último día del mes.':`Quedan ${dias} días.`}</span>
+      <span class="hero-lbl">Total ${ic('chev',16).replace('class="ico"','class="ico hero-chev"')}</span>
+      ${heroNum('total', total, 'hero-big'+(total<0?' hero-neg':''))}
+      <span class="hero-sub">${met==='libre'?'Libre':'Para hoy'} ${qh(sumaMet)}</span>
     </button>
     <div class="hero-panel ${abiertoTodos?'open':''}" data-panel="todos"><div class="hero-panel-in">${heroDetalleTodos()}</div></div>
     <div class="hero-grid">${tiles}</div>
